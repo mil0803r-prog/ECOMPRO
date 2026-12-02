@@ -10098,6 +10098,296 @@
    "tv": 62,
    "status": "nuevo",
    "fav": false
+  },
+  "2026-12-02_1": {
+   "date": "2026-12-02",
+   "rank": 1,
+   "source": "ia",
+   "name": "Careta de soldadura automatica",
+   "provider": "grupo luna",
+   "verificado": true,
+   "cats": "herramientas",
+   "costo": 80,
+   "pvp": 150,
+   "v7": 111,
+   "v30": 111,
+   "stock": 389,
+   "score": 66,
+   "scores": {
+    "demanda": 4,
+    "traccion": 1,
+    "margen": 6,
+    "competencia": 8,
+    "riesgo": 9
+   },
+   "oferta": {
+    "u": 2,
+    "precio": 409
+   },
+   "verdict": "111 ventas en 7 dias, 111 en 30 y 111 en total (3 dias con venta en 30), stock 389, creado el 2026-11-28, 1 proveedor en lo leido. 3 anuncios activos en GT en lo leido; no se contaron los anunciantes distintos. Margen REPRECIABLE con flete Q68 (informativo).",
+   "angle": "Sin angulo analizado en esta corrida de recuperacion: se leyeron cifras de venta y cantidad de anuncios, no los textos de los anuncios.",
+   "competition": "3 anuncios activos en GT en lo leido; no se contaron los anunciantes distintos.",
+   "anWA": 0,
+   "anLand": 0,
+   "anTotal": 3,
+   "anNota": "3 anuncios activos (vistos en los ultimos 14 dias) en GT con la busqueda del nombre del producto; es el conteo de anuncios, no de anunciantes. No se verifico en la Biblioteca de Anuncios de Meta (sin navegador).",
+   "tiendas": [],
+   "imgs": [],
+   "vids": [],
+   "provs": [
+    {
+     "prov": "grupo luna",
+     "id": "34300",
+     "nombre": "careta de soldadura automática",
+     "costo": 80,
+     "stock": 389,
+     "v7": 111,
+     "v30": 111,
+     "tv": 111,
+     "ct": "2026-11-28",
+     "alt": ""
+    }
+   ],
+   "foto": "https://cdndropkiller.com/products/9ee08090-7e73-4b8d-838e-267f59a530bb/ba8937fec31f.webp",
+   "risk": "Sin bandera.",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=34300&search_type=id",
+   "dk": "https://app.dropkiller.com/dashboard/products/9ee08090-7e73-4b8d-838e-267f59a530bb",
+   "ct": "2026-11-28",
+   "tv": 111,
+   "status": "nuevo",
+   "fav": false
+  },
+  "2026-12-02_2": {
+   "date": "2026-12-02",
+   "rank": 2,
+   "source": "ia",
+   "name": "Juego de mesa atrapa ranitas",
+   "provider": "shop b",
+   "verificado": false,
+   "cats": "ninos-bebes",
+   "costo": 43,
+   "pvp": 145,
+   "v7": 76,
+   "v30": 80,
+   "stock": 428,
+   "score": 69,
+   "scores": {
+    "demanda": 3,
+    "traccion": 3,
+    "margen": 6,
+    "competencia": 10,
+    "riesgo": 9
+   },
+   "oferta": {
+    "u": 2,
+    "precio": 269
+   },
+   "verdict": "76.17 ventas en 7 dias, 80.17 en 30 y 74 en total (8 dias con venta en 30), stock 428, creado el 2026-11-18, 1 proveedor en lo leido. Cero anuncios activos del mismo producto en GT en lo leido: cuidado, puede que ya lo hayan probado. Margen REPRECIABLE con flete Q68 (informativo).",
+   "angle": "Sin angulo analizado en esta corrida de recuperacion: se leyeron cifras de venta y cantidad de anuncios, no los textos de los anuncios.",
+   "competition": "Cero anuncios activos del mismo producto en GT en lo leido: cuidado, puede que ya lo hayan probado.",
+   "anWA": 0,
+   "anLand": 0,
+   "anTotal": 0,
+   "anNota": "0 anuncios activos (vistos en los ultimos 14 dias) en GT con la busqueda del nombre del producto; es el conteo de anuncios, no de anunciantes. No se verifico en la Biblioteca de Anuncios de Meta (sin navegador).",
+   "tiendas": [],
+   "imgs": [],
+   "vids": [],
+   "provs": [
+    {
+     "prov": "shop b",
+     "id": "33740",
+     "nombre": "juego de mesa atrapa ranitas",
+     "costo": 43,
+     "stock": 428,
+     "v7": 76,
+     "v30": 80,
+     "tv": 74,
+     "ct": "2026-11-18",
+     "alt": ""
+    }
+   ],
+   "foto": "https://cdndropkiller.com/products/2eef8bfd-4b86-4742-bc79-d29aad075294/240e22331416.webp",
+   "risk": "Sin bandera.",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=33740&search_type=id",
+   "dk": "https://app.dropkiller.com/dashboard/products/2eef8bfd-4b86-4742-bc79-d29aad075294",
+   "ct": "2026-11-18",
+   "tv": 74,
+   "status": "nuevo",
+   "fav": false
+  },
+  "2026-12-02_3": {
+   "date": "2026-12-02",
+   "rank": 3,
+   "source": "ia",
+   "name": "Almohadas de motocicleta",
+   "provider": "grupo luna",
+   "verificado": true,
+   "cats": "automotriz",
+   "costo": 75,
+   "pvp": 150,
+   "v7": 51,
+   "v30": 51,
+   "stock": 949,
+   "score": 66,
+   "scores": {
+    "demanda": 2,
+    "traccion": 2,
+    "margen": 6,
+    "competencia": 10,
+    "riesgo": 9
+   },
+   "oferta": {
+    "u": 2,
+    "precio": 379
+   },
+   "verdict": "51 ventas en 7 dias, 51 en 30 y 51 en total (7 dias con venta en 30), stock 949, creado el 2026-11-24, 1 proveedor en lo leido. Cero anuncios activos del mismo producto en GT en lo leido: cuidado, puede que ya lo hayan probado. Margen REPRECIABLE con flete Q68 (informativo).",
+   "angle": "Sin angulo analizado en esta corrida de recuperacion: se leyeron cifras de venta y cantidad de anuncios, no los textos de los anuncios.",
+   "competition": "Cero anuncios activos del mismo producto en GT en lo leido: cuidado, puede que ya lo hayan probado.",
+   "anWA": 0,
+   "anLand": 0,
+   "anTotal": 0,
+   "anNota": "0 anuncios activos (vistos en los ultimos 14 dias) en GT con la busqueda del nombre del producto; es el conteo de anuncios, no de anunciantes. No se verifico en la Biblioteca de Anuncios de Meta (sin navegador).",
+   "tiendas": [],
+   "imgs": [],
+   "vids": [],
+   "provs": [
+    {
+     "prov": "grupo luna",
+     "id": "34069",
+     "nombre": "almohadas de motocicleta",
+     "costo": 75,
+     "stock": 949,
+     "v7": 51,
+     "v30": 51,
+     "tv": 51,
+     "ct": "2026-11-24",
+     "alt": ""
+    }
+   ],
+   "foto": "https://cdndropkiller.com/products/362d8616-cb6c-40cd-9729-d3dc48c42b5c/e7b86941a871.webp",
+   "risk": "Sin bandera.",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=34069&search_type=id",
+   "dk": "https://app.dropkiller.com/dashboard/products/362d8616-cb6c-40cd-9729-d3dc48c42b5c",
+   "ct": "2026-11-24",
+   "tv": 51,
+   "status": "nuevo",
+   "fav": false
+  },
+  "2026-12-02_4": {
+   "date": "2026-12-02",
+   "rank": 4,
+   "source": "ia",
+   "name": "Combo lavadora 2 en 1",
+   "provider": "shop b",
+   "verificado": false,
+   "cats": "herramientas",
+   "costo": 75,
+   "pvp": 195,
+   "v7": 51,
+   "v30": 82,
+   "stock": 718,
+   "score": 68,
+   "scores": {
+    "demanda": 2,
+    "traccion": 4,
+    "margen": 6,
+    "competencia": 10,
+    "riesgo": 9
+   },
+   "oferta": {
+    "u": 2,
+    "precio": 359
+   },
+   "verdict": "51 ventas en 7 dias, 82 en 30 y 82 en total (11 dias con venta en 30), stock 718, creado el 2026-11-14, 1 proveedor en lo leido. Cero anuncios activos del mismo producto en GT en lo leido: cuidado, puede que ya lo hayan probado. Margen REPRECIABLE con flete Q68 (informativo).",
+   "angle": "Sin angulo analizado en esta corrida de recuperacion: se leyeron cifras de venta y cantidad de anuncios, no los textos de los anuncios.",
+   "competition": "Cero anuncios activos del mismo producto en GT en lo leido: cuidado, puede que ya lo hayan probado.",
+   "anWA": 0,
+   "anLand": 0,
+   "anTotal": 0,
+   "anNota": "0 anuncios activos (vistos en los ultimos 14 dias) en GT con la busqueda del nombre del producto; es el conteo de anuncios, no de anunciantes. No se verifico en la Biblioteca de Anuncios de Meta (sin navegador).",
+   "tiendas": [],
+   "imgs": [],
+   "vids": [],
+   "provs": [
+    {
+     "prov": "shop b",
+     "id": "33585",
+     "nombre": "combo lavadora 2 en 1",
+     "costo": 75,
+     "stock": 718,
+     "v7": 51,
+     "v30": 82,
+     "tv": 82,
+     "ct": "2026-11-14",
+     "alt": ""
+    }
+   ],
+   "foto": "https://cdndropkiller.com/products/0e086a28-b703-4990-825e-619b960e3134/b6a2a53dc756.webp",
+   "risk": "Sin bandera.",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=33585&search_type=id",
+   "dk": "https://app.dropkiller.com/dashboard/products/0e086a28-b703-4990-825e-619b960e3134",
+   "ct": "2026-11-14",
+   "tv": 82,
+   "status": "nuevo",
+   "fav": false
+  },
+  "2026-12-02_5": {
+   "date": "2026-12-02",
+   "rank": 5,
+   "source": "ia",
+   "name": "2 lamparas solares decorativas",
+   "provider": "distribuidora gt",
+   "verificado": false,
+   "cats": "hogar-deco",
+   "costo": 74,
+   "pvp": 200,
+   "v7": 52,
+   "v30": 84,
+   "stock": 116,
+   "score": 64,
+   "scores": {
+    "demanda": 2,
+    "traccion": 4,
+    "margen": 6,
+    "competencia": 8,
+    "riesgo": 9
+   },
+   "oferta": {
+    "u": 2,
+    "precio": 369
+   },
+   "verdict": "52 ventas en 7 dias, 84 en 30 y 84 en total (12 dias con venta en 30), stock 116, creado el 2026-11-06, 1 proveedor en lo leido. 4 anuncios activos en GT en lo leido; no se contaron los anunciantes distintos. Margen REPRECIABLE con flete Q68 (informativo).",
+   "angle": "Sin angulo analizado en esta corrida de recuperacion: se leyeron cifras de venta y cantidad de anuncios, no los textos de los anuncios.",
+   "competition": "4 anuncios activos en GT en lo leido; no se contaron los anunciantes distintos.",
+   "anWA": 0,
+   "anLand": 0,
+   "anTotal": 4,
+   "anNota": "4 anuncios activos (vistos en los ultimos 14 dias) en GT con la busqueda del nombre del producto; es el conteo de anuncios, no de anunciantes. No se verifico en la Biblioteca de Anuncios de Meta (sin navegador).",
+   "tiendas": [],
+   "imgs": [],
+   "vids": [],
+   "provs": [
+    {
+     "prov": "distribuidora gt",
+     "id": "33175",
+     "nombre": "2u de lámpara solar decorativa 26078-8",
+     "costo": 74,
+     "stock": 116,
+     "v7": 52,
+     "v30": 84,
+     "tv": 84,
+     "ct": "2026-11-06",
+     "alt": ""
+    }
+   ],
+   "foto": "https://cdndropkiller.com/products/6e4d4cce-f173-43bb-8ff2-2edcd8946af5/b3ae2d3b56d9.webp",
+   "risk": "Sin bandera.",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=33175&search_type=id",
+   "dk": "https://app.dropkiller.com/dashboard/products/6e4d4cce-f173-43bb-8ff2-2edcd8946af5",
+   "ct": "2026-11-06",
+   "tv": 84,
+   "status": "nuevo",
+   "fav": false
   }
  },
  "validations": {
@@ -31160,6 +31450,352 @@
     }
    ],
    "resumen": "De 67 productos de Dropi GT creados desde 2026-08-27 con stock 80 o mas y ventas de 7 y 30 dias de 50 o mas, 49 cumplian ventas 50 a 800 en las tres ventanas; se revisaron los que no estaban usados en los ultimos 20 dias y la mayoria de suplementos y cosmeticos esta saturada (30 a 190 anuncios).",
+   "revisar": "A revisar: confirmar a mano en la Biblioteca de Meta los productos con cero anuncios (pueden estar pautados con otro nombre) y el numero de proveedores de cada uno en Dropi."
+  },
+  "2026-12-02": {
+   "date": "2026-12-02",
+   "source": "ia",
+   "planb": false,
+   "planc": false,
+   "titulo": "Radar Caza Diaria · 2026-12-02 (miercoles) · 5 normales + 0 Plan B + 0 Plan C",
+   "sub": "Guatemala · Dropi · DropKiller · caza hecha el 2026-12-02",
+   "veredicto": "Veredicto. Caza diaria del miercoles 2026-12-02: salieron 5 de 5 productos (5 con filtros normales, 0 de Plan B y 0 de Plan C).",
+   "nota": "Limites de esta caza: las ventas y la competencia son las de hoy y la antiguedad se verifico contra hoy. La competencia es el conteo de anuncios activos en GT (no se contaron anunciantes distintos). Los proveedores se contaron entre lo leido. No se uso la Biblioteca de Meta ni se analizaron los textos de los anuncios. Se dio prioridad a bienestar entre los que cumplian igual.",
+   "fichas": [
+    {
+     "n": 1,
+     "nombre": "Careta de soldadura automatica",
+     "tags": [
+      {
+       "t": "normal",
+       "c": "ok"
+      },
+      {
+       "t": "REPRECIABLE",
+       "c": "am"
+      }
+     ],
+     "foto": "https://cdndropkiller.com/products/9ee08090-7e73-4b8d-838e-267f59a530bb/ba8937fec31f.webp",
+     "v": "111 ventas en 7 dias, 111 en 30 y 111 en total (3 dias con venta en 30), stock 389, creado el 2026-11-28, 1 proveedor en lo leido. 3 anuncios activos en GT en lo leido; no se contaron los anunciantes distintos. Margen REPRECIABLE con flete Q68 (informativo).",
+     "kv": [
+      [
+       "Ventas 7d",
+       111
+      ],
+      [
+       "Ventas 30d",
+       111
+      ],
+      [
+       "Total",
+       111
+      ],
+      [
+       "Stock",
+       389
+      ],
+      [
+       "Costo",
+       "Q80"
+      ],
+      [
+       "PVP sug.",
+       "Q150"
+      ],
+      [
+       "Creado",
+       "2026-11-28"
+      ]
+     ],
+     "secs": [],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=34300&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/9ee08090-7e73-4b8d-838e-267f59a530bb"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "nombre": "Juego de mesa atrapa ranitas",
+     "tags": [
+      {
+       "t": "normal",
+       "c": "ok"
+      },
+      {
+       "t": "REPRECIABLE",
+       "c": "am"
+      }
+     ],
+     "foto": "https://cdndropkiller.com/products/2eef8bfd-4b86-4742-bc79-d29aad075294/240e22331416.webp",
+     "v": "76.17 ventas en 7 dias, 80.17 en 30 y 74 en total (8 dias con venta en 30), stock 428, creado el 2026-11-18, 1 proveedor en lo leido. Cero anuncios activos del mismo producto en GT en lo leido: cuidado, puede que ya lo hayan probado. Margen REPRECIABLE con flete Q68 (informativo).",
+     "kv": [
+      [
+       "Ventas 7d",
+       76.17
+      ],
+      [
+       "Ventas 30d",
+       80.17
+      ],
+      [
+       "Total",
+       74
+      ],
+      [
+       "Stock",
+       428
+      ],
+      [
+       "Costo",
+       "Q43"
+      ],
+      [
+       "PVP sug.",
+       "Q145"
+      ],
+      [
+       "Creado",
+       "2026-11-18"
+      ]
+     ],
+     "secs": [],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=33740&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/2eef8bfd-4b86-4742-bc79-d29aad075294"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "nombre": "Almohadas de motocicleta",
+     "tags": [
+      {
+       "t": "normal",
+       "c": "ok"
+      },
+      {
+       "t": "REPRECIABLE",
+       "c": "am"
+      }
+     ],
+     "foto": "https://cdndropkiller.com/products/362d8616-cb6c-40cd-9729-d3dc48c42b5c/e7b86941a871.webp",
+     "v": "51 ventas en 7 dias, 51 en 30 y 51 en total (7 dias con venta en 30), stock 949, creado el 2026-11-24, 1 proveedor en lo leido. Cero anuncios activos del mismo producto en GT en lo leido: cuidado, puede que ya lo hayan probado. Margen REPRECIABLE con flete Q68 (informativo).",
+     "kv": [
+      [
+       "Ventas 7d",
+       51
+      ],
+      [
+       "Ventas 30d",
+       51
+      ],
+      [
+       "Total",
+       51
+      ],
+      [
+       "Stock",
+       949
+      ],
+      [
+       "Costo",
+       "Q75"
+      ],
+      [
+       "PVP sug.",
+       "Q150"
+      ],
+      [
+       "Creado",
+       "2026-11-24"
+      ]
+     ],
+     "secs": [],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=34069&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/362d8616-cb6c-40cd-9729-d3dc48c42b5c"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "nombre": "Combo lavadora 2 en 1",
+     "tags": [
+      {
+       "t": "normal",
+       "c": "ok"
+      },
+      {
+       "t": "REPRECIABLE",
+       "c": "am"
+      }
+     ],
+     "foto": "https://cdndropkiller.com/products/0e086a28-b703-4990-825e-619b960e3134/b6a2a53dc756.webp",
+     "v": "51 ventas en 7 dias, 82 en 30 y 82 en total (11 dias con venta en 30), stock 718, creado el 2026-11-14, 1 proveedor en lo leido. Cero anuncios activos del mismo producto en GT en lo leido: cuidado, puede que ya lo hayan probado. Margen REPRECIABLE con flete Q68 (informativo).",
+     "kv": [
+      [
+       "Ventas 7d",
+       51
+      ],
+      [
+       "Ventas 30d",
+       82
+      ],
+      [
+       "Total",
+       82
+      ],
+      [
+       "Stock",
+       718
+      ],
+      [
+       "Costo",
+       "Q75"
+      ],
+      [
+       "PVP sug.",
+       "Q195"
+      ],
+      [
+       "Creado",
+       "2026-11-14"
+      ]
+     ],
+     "secs": [],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=33585&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/0e086a28-b703-4990-825e-619b960e3134"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "nombre": "2 lamparas solares decorativas",
+     "tags": [
+      {
+       "t": "normal",
+       "c": "ok"
+      },
+      {
+       "t": "REPRECIABLE",
+       "c": "am"
+      }
+     ],
+     "foto": "https://cdndropkiller.com/products/6e4d4cce-f173-43bb-8ff2-2edcd8946af5/b3ae2d3b56d9.webp",
+     "v": "52 ventas en 7 dias, 84 en 30 y 84 en total (12 dias con venta en 30), stock 116, creado el 2026-11-06, 1 proveedor en lo leido. 4 anuncios activos en GT en lo leido; no se contaron los anunciantes distintos. Margen REPRECIABLE con flete Q68 (informativo).",
+     "kv": [
+      [
+       "Ventas 7d",
+       52
+      ],
+      [
+       "Ventas 30d",
+       84
+      ],
+      [
+       "Total",
+       84
+      ],
+      [
+       "Stock",
+       116
+      ],
+      [
+       "Costo",
+       "Q74"
+      ],
+      [
+       "PVP sug.",
+       "Q200"
+      ],
+      [
+       "Creado",
+       "2026-11-06"
+      ]
+     ],
+     "secs": [],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=33175&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/6e4d4cce-f173-43bb-8ff2-2edcd8946af5"
+      }
+     ]
+    }
+   ],
+   "tabla": [
+    {
+     "n": "careta de soldadura automática",
+     "s": "34300 · grupo luna",
+     "v": "111 / 111 / 111",
+     "st": 389,
+     "ct": "2026-11-28",
+     "r": "Normal",
+     "c": "f"
+    },
+    {
+     "n": "juego de mesa atrapa ranitas",
+     "s": "33740 · shop b",
+     "v": "76.17 / 80.17 / 74",
+     "st": 428,
+     "ct": "2026-11-18",
+     "r": "Normal",
+     "c": "f"
+    },
+    {
+     "n": "almohadas de motocicleta",
+     "s": "34069 · grupo luna",
+     "v": "51 / 51 / 51",
+     "st": 949,
+     "ct": "2026-11-24",
+     "r": "Normal",
+     "c": "f"
+    },
+    {
+     "n": "combo lavadora 2 en 1",
+     "s": "33585 · shop b",
+     "v": "51 / 82 / 82",
+     "st": 718,
+     "ct": "2026-11-14",
+     "r": "Normal",
+     "c": "f"
+    },
+    {
+     "n": "2u de lámpara solar decorativa 26078-8",
+     "s": "33175 · distribuidora gt",
+     "v": "52 / 84 / 84",
+     "st": 116,
+     "ct": "2026-11-06",
+     "r": "Normal",
+     "c": "f"
+    }
+   ],
+   "resumen": "De 69 productos de Dropi GT creados desde 2026-09-03 con stock 80 o mas y ventas de 7 y 30 dias de 50 o mas, 52 cumplian ventas 50 a 800 en las tres ventanas; ningun producto de bienestar nuevo paso la competencia (los de enzimas digestivas ya se usaron hace menos de 20 dias y el resto con 29 a 190 anuncios en Guatemala); se completaron 5 de otras categorias con poca competencia.",
    "revisar": "A revisar: confirmar a mano en la Biblioteca de Meta los productos con cero anuncios (pueden estar pautados con otro nombre) y el numero de proveedores de cada uno en Dropi."
   }
  },
