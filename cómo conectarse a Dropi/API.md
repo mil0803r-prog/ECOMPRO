@@ -15,7 +15,6 @@ En Vercel → **Settings** → **Environment Variables** (marca la clave como **
 |---|---|
 | `DROPI_TOKEN` | Tu clave de integración de Dropi (Sensitive). Nunca sale al navegador |
 | `DROPI_API_BASE` | (Opcional) dirección base de la API. Si no la pones, el tablero prueba `https://api.dropi.gt` y luego `https://api.dropi.co` |
-| `DROPI_LIVE_KEY` | Solo si usas la extensión del navegador (Dropi en vivo). No es la misma que `DROPI_TOKEN` |
 
 ## 3. Cómo es el llamado
 
@@ -53,7 +52,7 @@ El cliente y el teléfono alimentan la **huella del cliente**.
 2. Pulsa **Traer de Dropi (cliente, producto, guía y transportadora)**.
 3. Pulsa el nombre de un cliente para ver su huella.
 
-Con la API no necesitas importar archivos de Excel ni usar la extensión.
+Con la API no necesitas importar archivos de Excel.
 
 ## 6. Límites del tablero
 
