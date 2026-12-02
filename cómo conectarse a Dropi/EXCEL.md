@@ -1,6 +1,6 @@
 # Camino 3: importar con un archivo de Excel o CSV
 
-Sirve cuando no quieres usar la API ni la extensión. No necesita nada en Vercel.
+Sirve cuando no quieres usar la API. No necesita nada en Vercel.
 
 1. En Dropi exporta tus órdenes (con guía, nombre del cliente, producto y transportadora) y ábrelo en Excel si quieres revisarlo.
 2. En el tablero: Logística → Pedidos → **Traer guías, clientes y productos desde Dropi**.
