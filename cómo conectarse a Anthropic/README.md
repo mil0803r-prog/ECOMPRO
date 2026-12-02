@@ -7,7 +7,6 @@ Archivos de esta carpeta:
 - `ejemplo-curl.sh`: prueba rápida desde la terminal.
 - `ejemplo-node.js`: el mismo llamado en Node.js, sin librerías (igual que el tablero).
 - `ejemplo-sdk.js`: el mismo llamado con la librería oficial `@anthropic-ai/sdk`.
-- `DROPI.md`: cómo se conecta el tablero con la API de Dropi.
 
 ---
 

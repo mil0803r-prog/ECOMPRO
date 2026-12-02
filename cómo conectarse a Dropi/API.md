@@ -1,6 +1,6 @@
-# Cómo conectarse a Dropi por la API
+# Cómo conectarse a Dropi por la API (token)
 
-Complemento de esta carpeta. Explica cómo ECOMPRO le pide los pedidos a Dropi con la API, según `api/dropi.js`.
+Explica cómo ECOMPRO le pide los pedidos a Dropi con la API, según `api/dropi.js`.
 
 ## 1. Qué necesitas
 
