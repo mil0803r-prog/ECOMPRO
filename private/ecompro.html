@@ -4930,19 +4930,24 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   function numWa(){var d=String(wn.value||"").replace(/\D/g,"");if(d.length>=7&&d.length<=8)d="502"+d;return d}
   function wmsg(t,mal){wm.textContent=t||"";wm.style.color=mal?"var(--rojo)":"var(--verde)"}
   $("cim-wsv").addEventListener("click",function(){var d=numWa();if(d.length<10){wmsg("Escribe el número completo con código de país (ej. 50255551234).",true);wn.focus();return}try{localStorage.setItem("ec_cim_wa",d)}catch(e){}wn.value=d;wmsg("Número guardado: +"+d+". Si pones 8 dígitos se asume Guatemala (+502).",false)});
-  $("cim-ws").addEventListener("click",function(){
-    if(!OUT.length){wmsg("Primero pulsa «Comprimir y convertir».",true);return}
+  var ENV=false;
+  function enviar(arr){
+    if(!arr.length){wmsg("Primero pulsa «Comprimir y convertir».",true);return}
+    if(ENV){wmsg("Ya hay una ventana de compartir abierta. Ciérrala (o elige el chat) y vuelve a tocar el botón.",true);return}
     var d=numWa();if(d.length>=10)try{localStorage.setItem("ec_cim_wa",d)}catch(e){}
-    var files=OUT.map(function(o){return new File([o.blob],o.name,{type:o.blob.type})});
-    var txt="Imágenes comprimidas ("+files.length+")";
+    var files=arr.map(function(o){return new File([o.blob],o.name,{type:o.blob.type})});
+    var txt=files.length===1?files[0].name:"Imágenes comprimidas ("+files.length+")";
     if(navigator.canShare&&navigator.canShare({files:files})){
-      navigator.share({files:files,text:txt}).then(function(){wmsg("Listo: elige WhatsApp y tu chat"+(d?" (+"+d+")":"")+" en la ventana que se abrió.",false)}).catch(function(e){if(e&&e.name==="AbortError")wmsg("Cancelaste el envío.",true);else wmsg("No se pudo abrir WhatsApp desde este navegador ("+(e&&e.message||e)+"). Usa «Descargar todo en un ZIP».",true)});
+      ENV=true;
+      navigator.share({files:files,text:txt}).then(function(){ENV=false;wmsg("Listo: elige WhatsApp y tu chat"+(d?" (+"+d+")":"")+" en la ventana que se abrió.",false)}).catch(function(e){ENV=false;if(e&&e.name==="AbortError")wmsg("Cancelaste el envío.",true);else if(e&&e.name==="InvalidStateError")wmsg("Ya había una ventana de compartir abierta. Ciérrala y vuelve a tocar el botón.",true);else wmsg("No se pudo abrir WhatsApp desde este navegador ("+(e&&e.message||e)+"). Se baja cada imagen por separado.",true)});
       return}
-    /* navegador sin envío de archivos: se abre tu chat y se baja el ZIP para adjuntarlo */
+    /* navegador sin envío de archivos: se abre tu chat y se bajan las imágenes por separado */
     if(d.length>=10)window.open("https://wa.me/"+d+"?text="+encodeURIComponent(txt),"_blank","noopener");
-    OUT.forEach(function(o,i){setTimeout(function(){var a=document.createElement("a");a.href=URL.createObjectURL(o.blob);a.download=o.name;document.body.appendChild(a);a.click();a.remove()},i*400)});
-    wmsg("Este navegador no puede mandar archivos a WhatsApp por sí solo (WhatsApp Web no lo permite desde una página). "+(d.length>=10?"Abrí tu chat y ":"")+"bajé las "+OUT.length+" imágenes por separado (si el navegador pregunta, permite las descargas múltiples): adjúntalas con el clip 📎 o arrástralas al chat.",false);
-  });
+    arr.forEach(function(o,i){setTimeout(function(){var a=document.createElement("a");a.href=URL.createObjectURL(o.blob);a.download=o.name;document.body.appendChild(a);a.click();a.remove()},i*400)});
+    wmsg("Este navegador no puede mandar archivos a WhatsApp por sí solo (WhatsApp Web no lo permite desde una página). "+(d.length>=10?"Abrí tu chat y ":"")+"bajé "+(arr.length===1?"la imagen":"las "+arr.length+" imágenes por separado")+" (si el navegador pregunta, permite las descargas múltiples): adjúntalas con el clip 📎 o arrástralas al chat.",false);
+  }
+  $("cim-ws").addEventListener("click",function(){enviar(OUT)});
+  function etiqueta(){$("cim-ws").textContent=OUT.length?"📲 Enviar "+(OUT.length===1?"la imagen":"las "+OUT.length+" imágenes")+" a WhatsApp":"📲 Enviar todo a WhatsApp"}
   function E(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function pes(n){return n>=1048576?(n/1048576).toFixed(2).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" KB"}
   /* formato real por los primeros bytes, no por la extensión */
@@ -4970,10 +4975,10 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   q.addEventListener("input",function(){qv.textContent=q.value});
   function pintarLista(){
     lista.innerHTML=ITEMS.map(function(it,i){return '<div class="cim-it"><img alt="" src="'+E(it.url)+'"><div><b>'+E(it.file.name)+'</b><div class="sub">Formato detectado: <b>'+E(it.fmt)+'</b>'+(it.w?' · '+it.w+' × '+it.h+' px':'')+' · '+pes(it.file.size)+'</div><div class="sub" id="cim-r'+i+'"></div></div><button class="btn" type="button" data-q="'+i+'" aria-label="Quitar">✕</button></div>'}).join("");
-    opc.hidden=!ITEMS.length;all.hidden=true;
+    opc.hidden=!ITEMS.length;all.hidden=true;etiqueta();
   }
-  lista.addEventListener("click",function(e){var b=e.target.closest("[data-q]");if(!b)return;var it=ITEMS.splice(+b.dataset.q,1)[0];try{URL.revokeObjectURL(it.url)}catch(x){}OUT=[];pintarLista()});
-  clr.addEventListener("click",function(){ITEMS.forEach(function(it){try{URL.revokeObjectURL(it.url)}catch(x){}});ITEMS=[];OUT=[];msg.textContent="";pintarLista()});
+  lista.addEventListener("click",function(e){var w=e.target.closest("[data-wi]");if(w){var o=OUT[+w.dataset.wi];if(o)enviar([o]);return}var b=e.target.closest("[data-q]");if(!b)return;var it=ITEMS.splice(+b.dataset.q,1)[0];try{URL.revokeObjectURL(it.url)}catch(x){}OUT=[];pintarLista()});
+  clr.addEventListener("click",function(){ITEMS.forEach(function(it){try{URL.revokeObjectURL(it.url)}catch(x){}});ITEMS=[];OUT=[];msg.textContent="";pintarLista();etiqueta()});
   async function agregar(files){
     for(var k=0;k<files.length;k++){
       var f=files[k];var u8=new Uint8Array(await f.slice(0,300).arrayBuffer());var tipo=detectar(u8);
@@ -5028,12 +5033,12 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
         var o=await convertir(it,tipo,cal,maxw,fondo),nom=nombre(it.file.name,TIPOS[tipo][1],usados),url=URL.createObjectURL(o.blob);
         var pc=Math.round((1-o.blob.size/it.file.size)*100);ant+=it.file.size;des+=o.blob.size;ok++;
         OUT.push({name:nom,blob:o.blob});
-        r.innerHTML='<span class="'+(pc>=0?'cim-ok':'cim-mal')+'">'+pes(it.file.size)+' → '+pes(o.blob.size)+' ('+(pc>=0?'-'+pc+' %':'+'+Math.abs(pc)+' %, pesa más')+')</span> · '+o.w+' × '+o.h+' px · <a class="btn" download="'+E(nom)+'" href="'+url+'">Descargar '+E(nom)+'</a>';
+        r.innerHTML='<span class="'+(pc>=0?'cim-ok':'cim-mal')+'">'+pes(it.file.size)+' → '+pes(o.blob.size)+' ('+(pc>=0?'-'+pc+' %':'+'+Math.abs(pc)+' %, pesa más')+')</span> · '+o.w+' × '+o.h+' px · <a class="btn" download="'+E(nom)+'" href="'+url+'">Descargar '+E(nom)+'</a> <button class="btn" type="button" data-wi="'+(OUT.length-1)+'" title="Enviar solo esta imagen a WhatsApp">📲 Enviar</button>';
       }catch(e){r.innerHTML='<span class="cim-mal">No se pudo: '+E(e.message||e)+'</span>'}
     }
     go.disabled=false;
     msg.textContent=ok?"Listo: "+ok+" imagen(es) a "+tipo+". Pesaban "+pes(ant)+" y ahora "+pes(des)+(ant?(des<=ant?" (ahorro de "+Math.round((1-des/ant)*100)+" %).":" (pesan más que el original: prueba otro formato o baja el ancho)."):"."):"No se pudo convertir ninguna.";
-    all.hidden=OUT.length<2;
+    all.hidden=OUT.length<2;etiqueta();
   });
   /* ZIP sin compresión (las imágenes ya vienen comprimidas) */
   var CRC=(function(){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -5374,7 +5379,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 /* botones */
 .btn{border-radius:13px!important;border:1px solid color-mix(in srgb,var(--fg) 12%,transparent)!important;background:color-mix(in srgb,var(--card2) 80%,transparent)!important}
 .btn:hover{border-color:color-mix(in srgb,var(--accent) 60%,transparent)!important;box-shadow:0 8px 20px -10px color-mix(in srgb,var(--accent) 70%,transparent)}
-.btn.vprim,#rd-add,#rd-tg,#rt-add,#rt-tg,#dlt-go,#dlf-go,#cim-go{background:linear-gradient(135deg,var(--accent),var(--accent2))!important;color:#fff!important;border-color:transparent!important;box-shadow:0 10px 24px -10px color-mix(in srgb,var(--accent) 80%,transparent)}
+.btn.vprim,#rd-add,#rd-tg,#rt-add,#rt-tg,#cim-ws,#dlt-go,#dlf-go,#cim-go{background:linear-gradient(135deg,var(--accent),var(--accent2))!important;color:#fff!important;border-color:transparent!important;box-shadow:0 10px 24px -10px color-mix(in srgb,var(--accent) 80%,transparent)}
 .chip{border-radius:99px!important}
 
 /* hero del dashboard */
