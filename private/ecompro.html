@@ -1332,7 +1332,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       <div id="cim-wa" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
           <div class="fld" style="min-width:220px"><label for="cim-wn">Mi número de WhatsApp (con código de país)</label><input id="cim-wn" type="tel" inputmode="tel" maxlength="20" placeholder="Ej. 50255551234" autocomplete="tel"></div>
           <button class="btn" type="button" id="cim-wsv">Guardar número</button>
-          <button class="btn" type="button" id="cim-ws" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff">📲 Enviar todo a WhatsApp</button>
+          <button class="btn" type="button" id="cim-ws" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff">📲 Enviar todo a WhatsApp Web</button>
           <p class="sub" id="cim-wm" role="status" style="margin:0;flex-basis:100%"></p>
         </div>
       <p class="foot" style="margin:12px 0 0">Calidad: en JPG, WebP y AVIF baja el peso al bajar el porcentaje (80 es un buen punto). PNG, BMP e ICO no pierden calidad: ahí pesa el ancho máximo. Si el resultado pesa más que el original, te aviso y conviene dejar el original.</p>
@@ -4930,24 +4930,25 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   function numWa(){var d=String(wn.value||"").replace(/\D/g,"");if(d.length>=7&&d.length<=8)d="502"+d;return d}
   function wmsg(t,mal){wm.textContent=t||"";wm.style.color=mal?"var(--rojo)":"var(--verde)"}
   $("cim-wsv").addEventListener("click",function(){var d=numWa();if(d.length<10){wmsg("Escribe el número completo con código de país (ej. 50255551234).",true);wn.focus();return}try{localStorage.setItem("ec_cim_wa",d)}catch(e){}wn.value=d;wmsg("Número guardado: +"+d+". Si pones 8 dígitos se asume Guatemala (+502).",false)});
-  var ENV=false;
+  function aPng(blob){return new Promise(function(ok,no){var u=URL.createObjectURL(blob),im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no(new Error("no se pudo preparar la imagen"))},"image/png")};im.onerror=function(){URL.revokeObjectURL(u);no(new Error("no se pudo abrir la imagen"))};im.src=u})}
+  function bajar(arr){arr.forEach(function(o,i){setTimeout(function(){var a=document.createElement("a");a.href=URL.createObjectURL(o.blob);a.download=o.name;document.body.appendChild(a);a.click();a.remove()},i*400)})}
+  /* WhatsApp WEB: la página abre tu chat en web.whatsapp.com. Una sola imagen se copia al portapapeles (pegas con Ctrl+V);
+     varias se bajan por separado para arrastrarlas al chat. WhatsApp Web no deja adjuntar archivos desde otra página. */
   function enviar(arr){
     if(!arr.length){wmsg("Primero pulsa «Comprimir y convertir».",true);return}
-    if(ENV){wmsg("Ya hay una ventana de compartir abierta. Ciérrala (o elige el chat) y vuelve a tocar el botón.",true);return}
     var d=numWa();if(d.length>=10)try{localStorage.setItem("ec_cim_wa",d)}catch(e){}
-    var files=arr.map(function(o){return new File([o.blob],o.name,{type:o.blob.type})});
-    var txt=files.length===1?files[0].name:"Imágenes comprimidas ("+files.length+")";
-    if(navigator.canShare&&navigator.canShare({files:files})){
-      ENV=true;
-      navigator.share({files:files,text:txt}).then(function(){ENV=false;wmsg("Listo: elige WhatsApp y tu chat"+(d?" (+"+d+")":"")+" en la ventana que se abrió.",false)}).catch(function(e){ENV=false;if(e&&e.name==="AbortError")wmsg("Cancelaste el envío.",true);else if(e&&e.name==="InvalidStateError")wmsg("Ya había una ventana de compartir abierta. Ciérrala y vuelve a tocar el botón.",true);else wmsg("No se pudo abrir WhatsApp desde este navegador ("+(e&&e.message||e)+"). Se baja cada imagen por separado.",true)});
+    var url="https://web.whatsapp.com/send?"+(d.length>=10?"phone="+d+"&":"")+"text="+encodeURIComponent(arr.length===1?arr[0].name:"Imágenes comprimidas ("+arr.length+")");
+    window.open(url,"_blank","noopener");
+    if(arr.length===1){
+      var okCopia=false;
+      try{if(navigator.clipboard&&window.ClipboardItem){navigator.clipboard.write([new ClipboardItem({"image/png":aPng(arr[0].blob)})]).then(function(){wmsg("Abrí WhatsApp Web"+(d.length>=10?" en tu chat (+"+d+")":"")+" y copié la imagen: haz clic en el cuadro de mensaje y pega con Ctrl+V, luego envía.",false)}).catch(function(){bajar(arr);wmsg("Abrí WhatsApp Web. El navegador no dejó copiar la imagen, así que la bajé: arrástrala al chat o usa el clip 📎.",false)});okCopia=true}}catch(e){}
+      if(!okCopia){bajar(arr);wmsg("Abrí WhatsApp Web. Este navegador no copia imágenes, así que la bajé: arrástrala al chat o usa el clip 📎.",false)}
       return}
-    /* navegador sin envío de archivos: se abre tu chat y se bajan las imágenes por separado */
-    if(d.length>=10)window.open("https://wa.me/"+d+"?text="+encodeURIComponent(txt),"_blank","noopener");
-    arr.forEach(function(o,i){setTimeout(function(){var a=document.createElement("a");a.href=URL.createObjectURL(o.blob);a.download=o.name;document.body.appendChild(a);a.click();a.remove()},i*400)});
-    wmsg("Este navegador no puede mandar archivos a WhatsApp por sí solo (WhatsApp Web no lo permite desde una página). "+(d.length>=10?"Abrí tu chat y ":"")+"bajé "+(arr.length===1?"la imagen":"las "+arr.length+" imágenes por separado")+" (si el navegador pregunta, permite las descargas múltiples): adjúntalas con el clip 📎 o arrástralas al chat.",false);
+    bajar(arr);
+    wmsg("Abrí WhatsApp Web"+(d.length>=10?" en tu chat (+"+d+")":"")+" y bajé las "+arr.length+" imágenes por separado (si el navegador pregunta, permite las descargas múltiples). Selecciónalas en la carpeta de descargas y arrástralas al chat, o usa el clip 📎. Para mandar una por una con Ctrl+V, usa el botón 📲 Enviar de cada imagen.",false);
   }
   $("cim-ws").addEventListener("click",function(){enviar(OUT)});
-  function etiqueta(){$("cim-ws").textContent=OUT.length?"📲 Enviar "+(OUT.length===1?"la imagen":"las "+OUT.length+" imágenes")+" a WhatsApp":"📲 Enviar todo a WhatsApp"}
+  function etiqueta(){$("cim-ws").textContent=OUT.length?"📲 Enviar "+(OUT.length===1?"la imagen":"las "+OUT.length+" imágenes")+" a WhatsApp Web":"📲 Enviar todo a WhatsApp Web"}
   function E(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function pes(n){return n>=1048576?(n/1048576).toFixed(2).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" KB"}
   /* formato real por los primeros bytes, no por la extensión */
@@ -5033,7 +5034,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
         var o=await convertir(it,tipo,cal,maxw,fondo),nom=nombre(it.file.name,TIPOS[tipo][1],usados),url=URL.createObjectURL(o.blob);
         var pc=Math.round((1-o.blob.size/it.file.size)*100);ant+=it.file.size;des+=o.blob.size;ok++;
         OUT.push({name:nom,blob:o.blob});
-        r.innerHTML='<span class="'+(pc>=0?'cim-ok':'cim-mal')+'">'+pes(it.file.size)+' → '+pes(o.blob.size)+' ('+(pc>=0?'-'+pc+' %':'+'+Math.abs(pc)+' %, pesa más')+')</span> · '+o.w+' × '+o.h+' px · <a class="btn" download="'+E(nom)+'" href="'+url+'">Descargar '+E(nom)+'</a> <button class="btn" type="button" data-wi="'+(OUT.length-1)+'" title="Enviar solo esta imagen a WhatsApp">📲 Enviar</button>';
+        r.innerHTML='<span class="'+(pc>=0?'cim-ok':'cim-mal')+'">'+pes(it.file.size)+' → '+pes(o.blob.size)+' ('+(pc>=0?'-'+pc+' %':'+'+Math.abs(pc)+' %, pesa más')+')</span> · '+o.w+' × '+o.h+' px · <a class="btn" download="'+E(nom)+'" href="'+url+'">Descargar '+E(nom)+'</a> <button class="btn" type="button" data-wi="'+(OUT.length-1)+'" title="Abre WhatsApp Web y copia esta imagen para pegarla con Ctrl+V">📲 Enviar</button>';
       }catch(e){r.innerHTML='<span class="cim-mal">No se pudo: '+E(e.message||e)+'</span>'}
     }
     go.disabled=false;
