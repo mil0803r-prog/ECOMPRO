@@ -1328,13 +1328,13 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         </div>
         <p class="sub" id="cim-m" role="status" style="margin:8px 0 0"></p>
         <div id="cim-all" hidden style="margin-top:8px"><button class="btn" type="button" id="cim-zip">Descargar todo en un ZIP</button></div>
-        <div id="cim-wa" hidden style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+      </div>
+      <div id="cim-wa" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
           <div class="fld" style="min-width:220px"><label for="cim-wn">Mi número de WhatsApp (con código de país)</label><input id="cim-wn" type="tel" inputmode="tel" maxlength="20" placeholder="Ej. 50255551234" autocomplete="tel"></div>
           <button class="btn" type="button" id="cim-wsv">Guardar número</button>
           <button class="btn" type="button" id="cim-ws" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff">📲 Enviar todo a WhatsApp</button>
           <p class="sub" id="cim-wm" role="status" style="margin:0;flex-basis:100%"></p>
         </div>
-      </div>
       <p class="foot" style="margin:12px 0 0">Calidad: en JPG, WebP y AVIF baja el peso al bajar el porcentaje (80 es un buen punto). PNG, BMP e ICO no pierden calidad: ahí pesa el ancho máximo. Si el resultado pesa más que el original, te aviso y conviene dejar el original.</p>
     </div>
   </section>
@@ -4970,7 +4970,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   q.addEventListener("input",function(){qv.textContent=q.value});
   function pintarLista(){
     lista.innerHTML=ITEMS.map(function(it,i){return '<div class="cim-it"><img alt="" src="'+E(it.url)+'"><div><b>'+E(it.file.name)+'</b><div class="sub">Formato detectado: <b>'+E(it.fmt)+'</b>'+(it.w?' · '+it.w+' × '+it.h+' px':'')+' · '+pes(it.file.size)+'</div><div class="sub" id="cim-r'+i+'"></div></div><button class="btn" type="button" data-q="'+i+'" aria-label="Quitar">✕</button></div>'}).join("");
-    opc.hidden=!ITEMS.length;all.hidden=true;wa.hidden=true;wa.style.display="none";
+    opc.hidden=!ITEMS.length;all.hidden=true;
   }
   lista.addEventListener("click",function(e){var b=e.target.closest("[data-q]");if(!b)return;var it=ITEMS.splice(+b.dataset.q,1)[0];try{URL.revokeObjectURL(it.url)}catch(x){}OUT=[];pintarLista()});
   clr.addEventListener("click",function(){ITEMS.forEach(function(it){try{URL.revokeObjectURL(it.url)}catch(x){}});ITEMS=[];OUT=[];msg.textContent="";pintarLista()});
@@ -5033,7 +5033,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
     }
     go.disabled=false;
     msg.textContent=ok?"Listo: "+ok+" imagen(es) a "+tipo+". Pesaban "+pes(ant)+" y ahora "+pes(des)+(ant?(des<=ant?" (ahorro de "+Math.round((1-des/ant)*100)+" %).":" (pesan más que el original: prueba otro formato o baja el ancho)."):"."):"No se pudo convertir ninguna.";
-    all.hidden=OUT.length<2;wa.hidden=!OUT.length;wa.style.display=OUT.length?"flex":"none";
+    all.hidden=OUT.length<2;
   });
   /* ZIP sin compresión (las imágenes ya vienen comprimidas) */
   var CRC=(function(){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
