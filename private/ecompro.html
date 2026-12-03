@@ -1328,6 +1328,12 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         </div>
         <p class="sub" id="cim-m" role="status" style="margin:8px 0 0"></p>
         <div id="cim-all" hidden style="margin-top:8px"><button class="btn" type="button" id="cim-zip">Descargar todo en un ZIP</button></div>
+        <div id="cim-wa" hidden style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <div class="fld" style="min-width:220px"><label for="cim-wn">Mi número de WhatsApp (con código de país)</label><input id="cim-wn" type="tel" inputmode="tel" maxlength="20" placeholder="Ej. 50255551234" autocomplete="tel"></div>
+          <button class="btn" type="button" id="cim-wsv">Guardar número</button>
+          <button class="btn" type="button" id="cim-ws" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff">📲 Enviar todo a WhatsApp</button>
+          <p class="sub" id="cim-wm" role="status" style="margin:0;flex-basis:100%"></p>
+        </div>
       </div>
       <p class="foot" style="margin:12px 0 0">Calidad: en JPG, WebP y AVIF baja el peso al bajar el porcentaje (80 es un buen punto). PNG, BMP e ICO no pierden calidad: ahí pesa el ancho máximo. Si el resultado pesa más que el original, te aviso y conviene dejar el original.</p>
     </div>
@@ -4919,6 +4925,24 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   var $=function(i){return document.getElementById(i)};if(!$("cim-f"))return;
   var dz=$("cim-dz"),inp=$("cim-f"),lista=$("cim-lista"),opc=$("cim-opc"),fmt=$("cim-fmt"),q=$("cim-q"),qv=$("cim-qv"),wsel=$("cim-w"),bg=$("cim-bg"),go=$("cim-go"),clr=$("cim-clr"),msg=$("cim-m"),all=$("cim-all"),zipb=$("cim-zip");
   var ITEMS=[],OUT=[];
+  var wa=$("cim-wa"),wn=$("cim-wn"),wm=$("cim-wm");
+  try{wn.value=localStorage.getItem("ec_cim_wa")||""}catch(e){}
+  function numWa(){var d=String(wn.value||"").replace(/\D/g,"");if(d.length>=7&&d.length<=8)d="502"+d;return d}
+  function wmsg(t,mal){wm.textContent=t||"";wm.style.color=mal?"var(--rojo)":"var(--verde)"}
+  $("cim-wsv").addEventListener("click",function(){var d=numWa();if(d.length<10){wmsg("Escribe el número completo con código de país (ej. 50255551234).",true);wn.focus();return}try{localStorage.setItem("ec_cim_wa",d)}catch(e){}wn.value=d;wmsg("Número guardado: +"+d+". Si pones 8 dígitos se asume Guatemala (+502).",false)});
+  $("cim-ws").addEventListener("click",function(){
+    if(!OUT.length){wmsg("Primero pulsa «Comprimir y convertir».",true);return}
+    var d=numWa();if(d.length>=10)try{localStorage.setItem("ec_cim_wa",d)}catch(e){}
+    var files=OUT.map(function(o){return new File([o.blob],o.name,{type:o.blob.type})});
+    var txt="Imágenes comprimidas ("+files.length+")";
+    if(navigator.canShare&&navigator.canShare({files:files})){
+      navigator.share({files:files,text:txt}).then(function(){wmsg("Listo: elige WhatsApp y tu chat"+(d?" (+"+d+")":"")+" en la ventana que se abrió.",false)}).catch(function(e){if(e&&e.name==="AbortError")wmsg("Cancelaste el envío.",true);else wmsg("No se pudo abrir WhatsApp desde este navegador ("+(e&&e.message||e)+"). Usa «Descargar todo en un ZIP».",true)});
+      return}
+    /* navegador sin envío de archivos: se abre tu chat y se baja el ZIP para adjuntarlo */
+    if(d.length>=10)window.open("https://wa.me/"+d+"?text="+encodeURIComponent(txt),"_blank","noopener");
+    zipb.click();
+    wmsg("Este navegador no puede mandar archivos a WhatsApp por sí solo (WhatsApp Web no lo permite desde una página). "+(d.length>=10?"Abrí tu chat y ":"")+"bajé un ZIP con todas las imágenes: adjúntalo con el clip 📎 o arrástralo al chat.",false);
+  });
   function E(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function pes(n){return n>=1048576?(n/1048576).toFixed(2).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" KB"}
   /* formato real por los primeros bytes, no por la extensión */
@@ -4946,7 +4970,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   q.addEventListener("input",function(){qv.textContent=q.value});
   function pintarLista(){
     lista.innerHTML=ITEMS.map(function(it,i){return '<div class="cim-it"><img alt="" src="'+E(it.url)+'"><div><b>'+E(it.file.name)+'</b><div class="sub">Formato detectado: <b>'+E(it.fmt)+'</b>'+(it.w?' · '+it.w+' × '+it.h+' px':'')+' · '+pes(it.file.size)+'</div><div class="sub" id="cim-r'+i+'"></div></div><button class="btn" type="button" data-q="'+i+'" aria-label="Quitar">✕</button></div>'}).join("");
-    opc.hidden=!ITEMS.length;all.hidden=true;
+    opc.hidden=!ITEMS.length;all.hidden=true;wa.hidden=true;wa.style.display="none";
   }
   lista.addEventListener("click",function(e){var b=e.target.closest("[data-q]");if(!b)return;var it=ITEMS.splice(+b.dataset.q,1)[0];try{URL.revokeObjectURL(it.url)}catch(x){}OUT=[];pintarLista()});
   clr.addEventListener("click",function(){ITEMS.forEach(function(it){try{URL.revokeObjectURL(it.url)}catch(x){}});ITEMS=[];OUT=[];msg.textContent="";pintarLista()});
@@ -5009,7 +5033,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
     }
     go.disabled=false;
     msg.textContent=ok?"Listo: "+ok+" imagen(es) a "+tipo+". Pesaban "+pes(ant)+" y ahora "+pes(des)+(ant?(des<=ant?" (ahorro de "+Math.round((1-des/ant)*100)+" %).":" (pesan más que el original: prueba otro formato o baja el ancho)."):"."):"No se pudo convertir ninguna.";
-    all.hidden=OUT.length<2;
+    all.hidden=OUT.length<2;wa.hidden=!OUT.length;wa.style.display=OUT.length?"flex":"none";
   });
   /* ZIP sin compresión (las imágenes ya vienen comprimidas) */
   var CRC=(function(){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
