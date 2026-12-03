@@ -4940,8 +4940,8 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
       return}
     /* navegador sin envío de archivos: se abre tu chat y se baja el ZIP para adjuntarlo */
     if(d.length>=10)window.open("https://wa.me/"+d+"?text="+encodeURIComponent(txt),"_blank","noopener");
-    zipb.click();
-    wmsg("Este navegador no puede mandar archivos a WhatsApp por sí solo (WhatsApp Web no lo permite desde una página). "+(d.length>=10?"Abrí tu chat y ":"")+"bajé un ZIP con todas las imágenes: adjúntalo con el clip 📎 o arrástralo al chat.",false);
+    OUT.forEach(function(o,i){setTimeout(function(){var a=document.createElement("a");a.href=URL.createObjectURL(o.blob);a.download=o.name;document.body.appendChild(a);a.click();a.remove()},i*400)});
+    wmsg("Este navegador no puede mandar archivos a WhatsApp por sí solo (WhatsApp Web no lo permite desde una página). "+(d.length>=10?"Abrí tu chat y ":"")+"bajé las "+OUT.length+" imágenes por separado (si el navegador pregunta, permite las descargas múltiples): adjúntalas con el clip 📎 o arrástralas al chat.",false);
   });
   function E(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function pes(n){return n>=1048576?(n/1048576).toFixed(2).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" KB"}
