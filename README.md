@@ -31,6 +31,8 @@ Tablero privado de un solo archivo (`private/ecompro.html`) que combina Lumy (pe
 **Panel Golden** (menú Pedidos → Panel Golden, ruta `/panel-golden?c=N`): usa las mismas variables de Dropi (`DROPI_TOKEN`, `_2`, `_3`, `_4`). Guarda decisiones, clientes a mano y el registro de la IA en la base (Redis) por cuenta; el PDF de la guía sale de `https://d39ru7awumhhs2.cloudfront.net/` + `guia_urls3`. Con `?demo=1` corre con datos inventados y sin tocar ninguna API.
 
 **Chatea Pro por cuenta de Dropi** (Panel Golden): `CHATEA_TOKEN` (Dropi 1), `CHATEA_TOKEN_2`, `CHATEA_TOKEN_3`, `CHATEA_TOKEN_4` (Sensibles). Cada cuenta de Dropi usa el Chatea Pro de su propio token; sin token, esa cuenta solo abre WhatsApp con el texto listo. Opcional: `CHATEA_API_URL` (por defecto `https://chateapro.app/api`).
+
+**Panel Golden · otras variables:** `GOLDEN_IA_KEY` (Sensible; llave para que un script o skill anote acciones de la IA con `scripts/registrar_accion_ia.py`) y `BLOB_READ_WRITE_TOKEN` (Vercel Blob; sin él no se pueden subir imágenes, PDF, audio ni video a una secuencia de mensajes). La ganancia exacta de cada pedido y el historial propio se guardan en la base (Redis), por cuenta.
 | `DROPI_LIVE_KEY` | Opcional. La extensión de Chrome ya entra con tu sesión del tablero y no necesita clave; esta variable solo sirve si prefieres usar una clave en lugar de la sesión |
 | `META_ACCESS_TOKEN` | Token de un usuario del sistema de Meta con permiso `ads_read` (Sensible). Lo usa `/api/meta-sync` para traer las métricas en vivo |
 | `META_ACCOUNTS` | Opcional: IDs de cuentas publicitarias de Meta a leer, separados por coma. Por defecto: Cuenta 1, Cuenta 3, Guatemala 2 y Guatemala 3 |

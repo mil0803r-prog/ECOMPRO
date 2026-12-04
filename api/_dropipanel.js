@@ -40,7 +40,7 @@ function groupOf(status) {
   return "proceso";
 }
 
-async function dropi(path, timeoutMs) {
+async function dropi(path, timeoutMs, noWait) {
   const token = process.env[S().env];
   if (!token) { const e = new Error("Falta la variable " + S().env + " en Vercel."); e.code = 503; throw e; }
   const heads = [{ Authorization: "Bearer " + token }, { "dropi-integration-key": token }];
@@ -51,6 +51,11 @@ async function dropi(path, timeoutMs) {
     try {
       const r = await fetch(S().base + path, { headers: Object.assign({ Accept: "application/json" }, h), signal: ctl.signal });
       last = r.status;
+      if (r.status === 429) {
+        const w = Math.min(8, parseInt(r.headers.get("retry-after")) || 4);
+        if (!noWait) { await new Promise((ok) => setTimeout(ok, w * 1000)); const r2 = await fetch(S().base + path, { headers: Object.assign({ Accept: "application/json" }, h), signal: AbortSignal.timeout(timeoutMs || 15000) }); if (r2.ok) return await r2.json(); }
+        const e = new Error("Dropi limita a 50 consultas por minuto. Espera " + w + " s y vuelve a intentar."); e.code = 429; e.retry = w; throw e;
+      }
       if (r.status === 401 || r.status === 403) continue;
       if (!r.ok) { const e = new Error("Dropi respondió HTTP " + r.status); e.code = 502; throw e; }
       return await r.json();
@@ -431,6 +436,51 @@ async function huella(id) {
   return { campos: out.slice(0, 40), keys: keys.filter((k) => !PII_RE.test(k)).slice(0, 120) };
 }
 
+// Ganancia exacta por pedido (dropshipper_amount_to_win solo viene en el detalle) con la cuota de Dropi: 50 consultas por minuto por llave.
+// Se guarda en la base (golden_gan) para no volver a pedirla. Devuelve lo que ya hay y cuántas faltan; el panel sigue pidiendo en tandas.
+const walletNeto = (x) => (Array.isArray(x.history_wallet) ? x.history_wallet : []).reduce((a, w) => { const m = num(w.amount != null ? w.amount : w.value); const t = String(w.type || w.description || ""); return a + (/salida|retiro|egreso|debit|resta|descuento/i.test(t) ? -Math.abs(m) : m); }, 0);
+async function golGanancia(ids, fin) {
+  ids = [...new Set(ids.map(String).filter((x) => /^\d{1,12}$/.test(x)))].slice(0, 400);
+  const key = "golden_gan" + S().suf, st = S();
+  const vals = {};
+  if (RURL && RTOK && ids.length) {
+    const r = (await redis(["HMGET", key].concat(ids))) || [];
+    r.forEach((v, i) => { if (v) { const p = String(v).split("|"); vals[ids[i]] = { g: num(p[0]), fl: num(p[1]), n: num(p[2]), t: num(p[3]) }; } });
+  }
+  const viejo = (id) => { const v = vals[id]; return !v || (!fin[id] && Date.now() - v.t > 6 * 3600 * 1000); };
+  const falta = ids.filter(viejo);
+  st.RATE = (st.RATE || []).filter((t) => Date.now() - t < 60000);
+  let hechos = 0, retry = 0;
+  const nuevos = [];
+  for (const id of falta.slice(0, 40)) {
+    if (st.RATE.length >= 45) { retry = Math.max(1, Math.ceil((60000 - (Date.now() - st.RATE[0])) / 1000)); break; }
+    st.RATE.push(Date.now());
+    try {
+      const j = await dropi("/integrations/orders/myorders/" + id, 15000, true);
+      const x = (j && (j.objects && !Array.isArray(j.objects) ? j.objects : Array.isArray(j.objects) ? j.objects[0] : j.object || j.data)) || j || {};
+      const g = x.dropshipper_amount_to_win != null ? num(x.dropshipper_amount_to_win) : null;
+      if (g == null) continue;
+      const v = { g, fl: num(x.shipping_amount), n: walletNeto(x), t: Date.now() };
+      vals[id] = v; nuevos.push(id, [v.g, v.fl, v.n, v.t].join("|")); hechos++;
+    } catch (e) { if (e && e.code === 429) { retry = e.retry || 5; break; } }
+  }
+  if (nuevos.length && RURL && RTOK) { try { await redis(["HSET", key].concat(nuevos)); } catch (e) {} }
+  const out = {}; ids.forEach((id) => { if (vals[id]) out[id] = [vals[id].g, vals[id].fl, vals[id].n]; });
+  return { vals: out, faltan: ids.filter((id) => !vals[id]).length, retry };
+}
+// TRM del día (datos abiertos de Colombia), con caché de 6 horas.
+let TRMC = null;
+async function trm() {
+  if (TRMC && Date.now() - TRMC.t < 6 * 3600 * 1000) return TRMC.v;
+  try {
+    const r = await fetch("https://www.datos.gov.co/resource/32sa-8pi3.json?$limit=1&$order=vigenciadesde%20DESC", { signal: AbortSignal.timeout(8000) });
+    const j = await r.json();
+    const v = { trm: num(j && j[0] && j[0].valor), desde: String((j && j[0] && j[0].vigenciadesde) || "").slice(0, 10) };
+    if (v.trm > 0) { TRMC = { t: Date.now(), v }; return v; }
+  } catch (e) {}
+  return { trm: 0, desde: "", error: "No se pudo leer la TRM." };
+}
+
 // Detalle de un pedido para la trazabilidad del Panel Golden: guía, PDF, recorrido, historial de estados, bodega y dinero.
 const GDET = new Map();
 async function golDetalle(id) {
@@ -538,6 +588,40 @@ async function handle0(req, send, res) {
     if (a === "data" && req.method === "GET") {
       return send(200, await build(okDate(u.searchParams.get("from")), okDate(u.searchParams.get("to"))));
     }
+    if (a === "gganancia" && req.method === "POST") {
+      const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+      return send(200, await golGanancia(Array.isArray(b.ids) ? b.ids : [], b.fin || {}));
+    }
+    if (a === "ghist") {
+      if (!RURL || !RTOK) return send(req.method === "GET" ? 200 : 503, req.method === "GET" ? { items: [] } : { error: "Falta conectar la base (Upstash Redis)." });
+      const key = "golden_hist" + S().suf;
+      if (req.method === "POST") {
+        const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+        const L = (Array.isArray(b.items) ? b.items : []).slice(0, 400).filter((x) => Array.isArray(x) && /^\d{1,12}$/.test(String(x[0])));
+        if (!L.length) return send(200, { ok: true, n: 0 });
+        const flat = []; L.forEach((x) => { flat.push(String(x[0]), JSON.stringify(x.slice(1)).slice(0, 600)); });
+        await redis(["HSET", key].concat(flat));
+        return send(200, { ok: true, n: L.length });
+      }
+      const flat = (await redis(["HGETALL", key])) || [], out = [];
+      for (let i = 0; i + 1 < flat.length; i += 2) { try { out.push([flat[i]].concat(JSON.parse(flat[i + 1]))); } catch (e) {} }
+      return send(200, { items: out });
+    }
+    if (a === "trm" && req.method === "GET") return send(200, await trm());
+    if (a === "gadj" && req.method === "POST") {
+      const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+      const tok = process.env.BLOB_READ_WRITE_TOKEN;
+      if (!tok) return send(200, { error: "sin_blob", motivo: "Falta BLOB_READ_WRITE_TOKEN en Vercel (crea un Blob store y conéctalo al proyecto)." });
+      const tipo = String(b.type || "");
+      if (!/^(image\/(jpeg|png|webp)|application\/pdf|audio\/(mpeg|ogg|mp4|aac|amr|x-m4a)|video\/mp4)$/.test(tipo)) return send(400, { error: "Formato no permitido (JPG, PNG, WEBP, PDF, MP3, OGG, M4A, AAC, AMR o MP4)." });
+      const buf = Buffer.from(String(b.data || ""), "base64");
+      if (!buf.length || buf.length > 3.2 * 1024 * 1024) return send(400, { error: "El archivo debe pesar menos de 3 MB." });
+      const nm = String(b.name || "archivo").replace(/[^\w.-]/g, "_").slice(0, 60) || "archivo";
+      const r = await fetch("https://blob.vercel-storage.com/panel-adjuntos/" + nm, { method: "PUT", headers: { authorization: "Bearer " + tok, "x-api-version": "7", "x-content-type": tipo, "x-add-random-suffix": "1", "x-cache-control-max-age": "31536000" }, body: buf, signal: AbortSignal.timeout(25000) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) return send(502, { error: "No se pudo subir el archivo (HTTP " + r.status + ")." });
+      return send(200, { url: j.url });
+    }
     if (a === "gdetalle" && req.method === "GET") {
       const id = String(u.searchParams.get("id") || "");
       if (!/^\d{1,12}$/.test(id)) return send(400, { error: "id inválido" });
@@ -545,7 +629,7 @@ async function handle0(req, send, res) {
     }
     if (a === "gkv") {
       const k = String(u.searchParams.get("k") || "");
-      if (!/^(dec|cli|ia|env|ads)$/.test(k)) return send(400, { error: "colección inválida" });
+      if (!/^(dec|cli|ia|env|ads|shot)$/.test(k)) return send(400, { error: "colección inválida" });
       if (!RURL || !RTOK) return send(req.method === "GET" ? 200 : 503, req.method === "GET" ? { items: [] } : { error: "Falta conectar la base (Upstash Redis)." });
       const key = "golden_" + k + S().suf;
       if (req.method === "POST") {
@@ -609,4 +693,21 @@ async function handle0(req, send, res) {
   }
 }
 
-module.exports = { handle };
+// Registro de acciones de la IA desde fuera del navegador (un script o una skill): solo con la llave GOLDEN_IA_KEY. Pedidos que Claude creó, canceló, modificó o reenvió.
+async function iaRegistro(req, send) {
+  const key = process.env.GOLDEN_IA_KEY, got = String(req.headers["x-golden-key"] || "");
+  if (!key || got.length !== key.length || !require("crypto").timingSafeEqual(Buffer.from(got), Buffer.from(key))) return send(401, { error: "llave" });
+  if (!RURL || !RTOK) return send(503, { error: "Falta conectar la base (Upstash Redis)." });
+  const u = new URL(req.url, "http://x"), c = parseInt(u.searchParams.get("c")), kk = "golden_ia" + (c >= 2 && c <= 4 ? String(c) : "");
+  const cur = (() => { try { return redis(["HGET", "ec:settings", kk]); } catch (e) { return null; } })();
+  let L = []; try { L = JSON.parse((await cur) || "[]") || []; } catch (e) {}
+  if (req.method === "GET") { const oid = u.searchParams.get("order_id"); return send(200, { items: L.filter((x) => !oid || String(x.order_id) === oid).slice(-50) }); }
+  if (req.method !== "POST") return send(405, { error: "método" });
+  const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  if (!/^\d{1,12}$/.test(String(b.order_id || "")) || !/^(creo|cancelo|modifico|reenvio)$/.test(String(b.accion || ""))) return send(400, { error: "order_id y accion (creo, cancelo, modifico, reenvio) son obligatorios" });
+  L.push({ order_id: String(b.order_id), accion: b.accion, chat: String(b.chat || "").slice(0, 60), motivo: String(b.motivo || "").slice(0, 160), fecha: new Date().toISOString() });
+  L = L.slice(-600);
+  await redis(["HSET", "ec:settings", kk, JSON.stringify(L)]);
+  return send(200, { ok: true, n: L.length });
+}
+module.exports = { handle, iaRegistro };
