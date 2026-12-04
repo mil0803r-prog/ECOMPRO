@@ -203,6 +203,17 @@ function ddays(a, b) {
   const x = ts(a), y = ts(b);
   return x == null || y == null ? null : Math.floor((y - x) / 86400000);
 }
+// Canal del pedido: formulario web (Shopify), bot de Chatea Pro o manual. Dropi no trae un campo único: se busca en los textos cortos del pedido.
+function canalDe(x) {
+  let ch = x.shop_order_number ? "SHOPIFY" : "";
+  for (const k of Object.keys(x)) {
+    const v = x[k];
+    if (typeof v !== "string" || v.length > 80) continue;
+    if (/chatea/i.test(v)) return "CHATEA";
+    if (!ch && /shopify/i.test(v)) ch = "SHOPIFY";
+  }
+  return ch;
+}
 function orderMovs(x) {
   const out = [];
   // Cada transportadora trae sus movimientos en su propio campo (servientrega_movements, coordinadora_movements, ...).
@@ -277,6 +288,7 @@ async function build(dFrom, dTo) {
       guia: x.shipping_guide || "", guiaPath: x.guia_urls3 || "",
       supplierId: x.supplier_id, warehouseId: x.warehouse_id,
       clientPhone: x.phone || "", dir: String(x.dir || x.address || x.direccion || x.direction || x.client_address || "").replace(/\s+/g, " ").trim().slice(0, 200), hk: phoneKey(x.phone), prod: (x.orderdetails || []).slice(0, 2).map((d) => (d.product && d.product.name) || "Producto").join(" + "), pid: (x.orderdetails || []).map((d) => String(d.product_id != null ? d.product_id : (d.product && d.product.id) != null ? d.product.id : "")).filter(Boolean).join(","), pnames: (x.orderdetails || []).map((d) => (d.product && d.product.name) || "").filter(Boolean).join(" | ").slice(0, 200), upd: x.updated_at || "", inv: x.invoiced == null ? null : !!x.invoiced, util, dias: dia, mov: orderMovs(x),
+      fl: r2(num(x.shipping_amount)), rt: String(x.rate_type || ""), so: String(x.shop_order_number || ""), ch: canalDe(x), car: carrier,
     });
   }
 
@@ -419,6 +431,36 @@ async function huella(id) {
   return { campos: out.slice(0, 40), keys: keys.filter((k) => !PII_RE.test(k)).slice(0, 120) };
 }
 
+// Detalle de un pedido para la trazabilidad del Panel Golden: guía, PDF, recorrido, historial de estados, bodega y dinero.
+const GDET = new Map();
+async function golDetalle(id) {
+  const ck = S().n + ":" + id, hit = GDET.get(ck);
+  if (hit && Date.now() - hit.t < 10 * 60 * 1000) return hit.v;
+  const j = await dropi("/integrations/orders/myorders/" + id, 15000);
+  const x = (j && (j.objects && !Array.isArray(j.objects) ? j.objects : Array.isArray(j.objects) ? j.objects[0] : j.object || j.data)) || j || {};
+  const link = guiaLink(x);
+  const movs = [];
+  for (const k of Object.keys(x)) {
+    if (!/_movements$/.test(k) || !Array.isArray(x[k])) continue;
+    for (const m of x[k]) if (m && typeof m === "object") movs.push({ f: m.created_at || m.date || "", c: m.nom_mov || m.name || m.description || m.status || "—", e: m.evidence || m.evidencia || m.url || "" });
+  }
+  movs.sort((a, b) => (a.f < b.f ? -1 : 1));
+  const hist = (Array.isArray(x.history) ? x.history : []).map((h) => ({ f: h.created_at || h.date || "", e: h.status || h.state || "", n: String(h.notes || h.note || h.observation || "").slice(0, 300), u: h.user_name || (h.user && (h.user.name || h.user.email_name)) || "", c: !!(h.chat_center || h.from_chat_center) })).sort((a, b) => (a.f < b.f ? -1 : 1));
+  const bg = x.warehouse || x.bodega || {};
+  const wallet = (Array.isArray(x.history_wallet) ? x.history_wallet : []).map((w) => ({ f: w.created_at || w.date || "", m: num(w.amount), t: String(w.type || w.description || "").slice(0, 80) }));
+  const v = {
+    id, guia: x.shipping_guide || "", transportadora: (x.distribution_company && x.distribution_company.name) || x.shipping_company || "",
+    pdf: link || "", estado: x.status || "", recaudo: String(x.rate_type || ""), factura: x.invoiced == null ? null : !!x.invoiced,
+    movs, hist, wallet,
+    bodega: { n: bg.name || "", c: bg.city || bg.city_name || "", d: bg.address || "", t: bg.phone || bg.cellphone || "" },
+    dinero: { total: num(x.total_order), flete: num(x.shipping_amount), ganancia: x.dropshipper_amount_to_win != null ? num(x.dropshipper_amount_to_win) : null, recaudo: num(x.amount_to_collect != null ? x.amount_to_collect : x.collected_amount) },
+    faltan: ["mensajero", "código de trabajador"],
+  };
+  GDET.set(ck, { t: Date.now(), v });
+  if (GDET.size > 300) GDET.delete(GDET.keys().next().value);
+  return v;
+}
+
 // Responde GET ?a=data|prov|huella y POST ?a=prov. El login ya fue verificado por api/dropi.js.
 // Nombres que el dueño le pone a cada cuenta y si su token ya está en Vercel (nunca se devuelve el token).
 async function cuentas(req, send) {
@@ -448,7 +490,7 @@ function guiaLink(x) {
   if (!v) return null;
   if (/^https?:\/\//i.test(v)) return v;
   if (v.startsWith("//")) return "https:" + v;
-  return S().base + (v.startsWith("/") ? "" : "/") + v;
+  return "https://d39ru7awumhhs2.cloudfront.net/" + v.replace(/^\/+/, "");
 }
 const HOST_PRIV = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[)/i;
 // Baja el archivo de la guía desde Dropi y lo entrega al navegador (el token solo viaja a la propia API de Dropi).
@@ -495,6 +537,27 @@ async function handle0(req, send, res) {
   try {
     if (a === "data" && req.method === "GET") {
       return send(200, await build(okDate(u.searchParams.get("from")), okDate(u.searchParams.get("to"))));
+    }
+    if (a === "gdetalle" && req.method === "GET") {
+      const id = String(u.searchParams.get("id") || "");
+      if (!/^\d{1,12}$/.test(id)) return send(400, { error: "id inválido" });
+      return send(200, await golDetalle(id));
+    }
+    if (a === "gkv") {
+      const k = String(u.searchParams.get("k") || "");
+      if (!/^(dec|cli|ia|env|ads)$/.test(k)) return send(400, { error: "colección inválida" });
+      if (!RURL || !RTOK) return send(req.method === "GET" ? 200 : 503, req.method === "GET" ? { items: [] } : { error: "Falta conectar la base (Upstash Redis)." });
+      const key = "golden_" + k + S().suf;
+      if (req.method === "POST") {
+        const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+        const L = (Array.isArray(b.items) ? b.items : []).slice(0, 600);
+        const txt = JSON.stringify(L);
+        if (txt.length > 400000) return send(413, { error: "Demasiados datos guardados." });
+        await redis(["HSET", "ec:settings", key, txt]);
+        return send(200, { ok: true, n: L.length });
+      }
+      const cur = await redis(["HGET", "ec:settings", key]);
+      return send(200, { items: cur ? JSON.parse(cur) : [] });
     }
     if (a === "guia" && req.method === "GET") {
       const gid = String(u.searchParams.get("id") || "");

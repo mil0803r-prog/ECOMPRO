@@ -27,6 +27,8 @@ Tablero privado de un solo archivo (`private/ecompro.html`) que combina Lumy (pe
 | `DROPI_TOKEN_2` | Token de integración de la **segunda** cuenta de Dropi (Sensible). La usa **Admin Dropi → Dropi 2**. Opcional: `DROPI_API_BASE_2` si esa cuenta es de otro país (por defecto `https://api.dropi.gt`) |
 | `DROPI_TOKEN_3` | Token de integración de **Dropi Colombia** (Sensible). La usa **Admin Dropi → Dropi Colombia** (base `https://api.dropi.co`; se cambia con `DROPI_API_BASE_3`) |
 | `DROPI_TOKEN_4` | Token de integración de la **cuarta** cuenta de Dropi (Sensible). La usa **Admin Dropi → Dropi 4** y el Dashboard. Si es de otro país, pon también `DROPI_API_BASE_4` (por defecto `https://api.dropi.gt`) |
+
+**Panel Golden** (menú Pedidos → Panel Golden, ruta `/panel-golden?c=N`): usa las mismas variables de Dropi (`DROPI_TOKEN`, `_2`, `_3`, `_4`). Guarda decisiones, clientes a mano y el registro de la IA en la base (Redis) por cuenta; el PDF de la guía sale de `https://d39ru7awumhhs2.cloudfront.net/` + `guia_urls3`. Con `?demo=1` corre con datos inventados y sin tocar ninguna API.
 | `DROPI_LIVE_KEY` | Opcional. La extensión de Chrome ya entra con tu sesión del tablero y no necesita clave; esta variable solo sirve si prefieres usar una clave en lugar de la sesión |
 | `META_ACCESS_TOKEN` | Token de un usuario del sistema de Meta con permiso `ads_read` (Sensible). Lo usa `/api/meta-sync` para traer las métricas en vivo |
 | `META_ACCOUNTS` | Opcional: IDs de cuentas publicitarias de Meta a leer, separados por coma. Por defecto: Cuenta 1, Cuenta 3, Guatemala 2 y Guatemala 3 |

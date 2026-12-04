@@ -771,6 +771,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       <button type="button" role="tab" data-g="res" aria-selected="true">Dashboard</button>
       <button type="button" role="tab" data-g="log" aria-selected="false">Logística</button>
       <button type="button" role="tab" data-g="dro" aria-selected="false">Admin Dropi</button>
+      <button type="button" role="tab" data-g="gol" aria-selected="false">Panel Golden</button>
       <button type="button" role="tab" data-g="mkt" aria-selected="false">Marketing</button>
       <button type="button" role="tab" data-g="inv" aria-selected="false">Investigación de mercado</button>
       <button type="button" role="tab" data-g="mtc" aria-selected="false">Métricas</button>
@@ -843,6 +844,37 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       });
       abre(cur);
       fetch("/api/dropi?a=cuentas",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.nombres)return;N=j.nombres;CON=j.conectada||CON;OC=Array.isArray(j.ocultas)?j.ocultas:OC;PA=j.pais||PA;window.ecDropiOc=OC.slice();pinta();var uu=fr.getAttribute("src")||"";if(PA[cur]==="CO"&&uu.indexOf("p=CO")<0&&uu.indexOf("c=")>=0)abre(cur)}).catch(function(){});
+    })();
+    </script>
+  </section>
+
+  <section class="pane" id="p-gol" hidden>
+    <div id="gol-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:0 14px">
+      <b style="font-size:.95rem;margin-right:4px">Panel Golden</b>
+      <span id="gol-tabs" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+      <a id="gol-demo" href="#" style="font-size:.78rem;color:var(--muted);margin-left:auto">Ver en modo demostración</a>
+    </div>
+    <iframe id="gol-frame" title="Panel Golden" loading="lazy" src="about:blank" style="width:100%;height:calc(100vh - 150px);min-height:640px;border:0;border-radius:14px;background:transparent"></iframe>
+    <script>
+    (function(){
+      var fr=document.getElementById("gol-frame"),tb=document.getElementById("gol-tabs"),dm=document.getElementById("gol-demo");
+      var N={1:"Dropi 1",2:"Dropi 2",3:"Dropi Colombia",4:"Dropi 4"},OC=[],PA={3:"CO"},cur="3",demo=false;
+      try{var g=localStorage.getItem("ec_golcta");if(/^[1-4]$/.test(g))cur=g}catch(e){}
+      function e(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+      function vis(){return [1,2,3,4].filter(function(n){return OC.indexOf(n)<0})}
+      function url(){return "/panel-golden?c="+cur+(PA[cur]==="CO"?"&p=CO":"")+(demo?"&demo=1":"")}
+      function pinta(){
+        var V=vis();if(V.length&&V.indexOf(+cur)<0){cur=String(V[0])}
+        tb.innerHTML=V.map(function(n){var on=String(n)===cur;return '<button type="button" data-c="'+n+'" style="border:1px solid '+(on?"var(--accent,var(--cel))":"var(--line)")+';border-radius:999px;background:'+(on?"color-mix(in srgb,var(--accent,var(--cel)) 18%,var(--card))":"var(--card)")+';color:var(--fg);font:inherit;font-weight:700;font-size:.86rem;padding:7px 14px;cursor:pointer">'+e(N[n])+'</button>'}).join("");
+        dm.textContent=demo?"Salir del modo demostración":"Ver en modo demostración";
+        var u=url();if(fr.getAttribute("src")!==u)fr.setAttribute("src",u);
+      }
+      tb.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;cur=b.dataset.c;try{localStorage.setItem("ec_golcta",cur)}catch(x){}pinta()});
+      dm.addEventListener("click",function(ev){ev.preventDefault();demo=!demo;pinta()});
+      var started=false;
+      function arranca(){if(started)return;started=true;pinta();fetch("/api/dropi?a=cuentas",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.nombres)return;N=j.nombres;OC=Array.isArray(j.ocultas)?j.ocultas:OC;PA=j.pais||PA;pinta()}).catch(function(){})}
+      new MutationObserver(function(){var p=document.getElementById("p-gol");if(p&&!p.hidden)arranca()}).observe(document.getElementById("p-gol"),{attributes:true,attributeFilter:["hidden"]});
+      document.addEventListener("ec-dropi-cuentas",function(){OC=(window.ecDropiOc||[]).slice();if(started)pinta()});
     })();
     </script>
   </section>
@@ -2944,11 +2976,11 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     if(db){db.collection("validations").orderBy("date","desc").limit(500).onSnapshot(function(snap){VAL=snap.docs.map(function(d){var x=d.data();x.id=d.id;return x});vRender()},function(){VAL=[];vRender()})}
   }
 
-  var GR={res:[["res","Dashboard"]],dro:[["dro","Admin Dropi"]],log:[["rtf","Rastreo de guías"],["din","Dinero"]],mkt:[["met","Meta Ads"],["tik","TikTok Ads"],["rdm","Registro diario"]],mtc:[["mtl","Landing"],["mtw","WhatsApp"],["mtg","Método Golden"]],inv:[["inv","Caza diaria"],["tts","Investigación TikTok Shop"],["val","Validador manual"],["cal","Calculadora"]],fin:[["gan","Utilidad neta"],["adm","Costo administrativo"],["gas","Gastos"],["pub","Publicidad"],["pro","Proyección"]],hrm:[["dlt","Descargar TikTok"],["dlf","Descargar Facebook"],["cim","Comprimir imágenes"]],aju:[["aju","Ajustes"]],mer:[["mer","Mercado"]]};
-  var IC={dro:'<rect x="1.500" y="7" width="13" height="9" rx="1.500"/><path d="M14.500 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17.500" cy="18" r="2"/>',rtf:'<path d="M12 21s-6-5.500-6-11a6 6 0 1 1 12 0c0 5.500-6 11-6 11z"/><circle cx="12" cy="10" r="2.300"/>',rdm:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',cim:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.800"/><path d="M21 16l-5-5-8 9"/>',rcv:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.100 15.900M14.500 14.500L20 20M8.100 8.100L12 12"/>',dlt:'<path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',dlf:'<path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',mtg:'<path d="M12 3l2.6 5.600 6.100.7-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.7L12 3z"/>',mtl:'<path d="M3 20h18"/><rect x="5" y="11" width="3" height="9"/><rect x="10.5" y="6" width="3" height="14"/><rect x="16" y="13" width="3" height="7"/>',mtw:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20z"/><path d="M9 10c0 3 2 5 5 5l1-2-2-1-1 1c-1-.5-1.800-1.300-2.300-2.300l1-1-1-2z"/>',res:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',ped:'<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/>',din:'<path d="M12 3v18M16 7.5c-.8-1-2.2-1.5-4-1.5-2.2 0-3.8 1-3.8 2.7 0 4 8 2 8 6 0 1.7-1.7 2.8-4.2 2.8-1.9 0-3.4-.6-4.3-1.7"/>',met:'<path d="M6 8c-2.5 0-4 1.8-4 4s1.5 4 4 4c4 0 8-8 12-8 2.5 0 4 1.8 4 4s-1.5 4-4 4c-4 0-8-8-12-8z"/>',tik:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',inv:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',mer:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',tts:'<path d="M6 7h12l1.500 13H4.500L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',val:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',cal:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/>',gan:'<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M3 7l12-3v3"/><circle cx="17" cy="13.5" r="1"/>',adm:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',gas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>',pub:'<path d="M3 11v2a1 1 0 0 0 1 1h2l8 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/>',pro:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>',aju:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+  var GR={res:[["res","Dashboard"]],dro:[["dro","Admin Dropi"]],gol:[["gol","Panel Golden"]],log:[["rtf","Rastreo de guías"],["din","Dinero"]],mkt:[["met","Meta Ads"],["tik","TikTok Ads"],["rdm","Registro diario"]],mtc:[["mtl","Landing"],["mtw","WhatsApp"],["mtg","Método Golden"]],inv:[["inv","Caza diaria"],["tts","Investigación TikTok Shop"],["val","Validador manual"],["cal","Calculadora"]],fin:[["gan","Utilidad neta"],["adm","Costo administrativo"],["gas","Gastos"],["pub","Publicidad"],["pro","Proyección"]],hrm:[["dlt","Descargar TikTok"],["dlf","Descargar Facebook"],["cim","Comprimir imágenes"]],aju:[["aju","Ajustes"]],mer:[["mer","Mercado"]]};
+  var IC={gol:'<path d="M12 3l2.600 5.400 5.900.8-4.300 4.200 1 5.900L12 16.400 6.800 19.300l1-5.900L3.500 9.200l5.900-.8z"/>',dro:'<rect x="1.500" y="7" width="13" height="9" rx="1.500"/><path d="M14.500 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17.500" cy="18" r="2"/>',rtf:'<path d="M12 21s-6-5.500-6-11a6 6 0 1 1 12 0c0 5.500-6 11-6 11z"/><circle cx="12" cy="10" r="2.300"/>',rdm:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',cim:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.800"/><path d="M21 16l-5-5-8 9"/>',rcv:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.100 15.900M14.500 14.500L20 20M8.100 8.100L12 12"/>',dlt:'<path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',dlf:'<path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',mtg:'<path d="M12 3l2.6 5.600 6.100.7-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.7L12 3z"/>',mtl:'<path d="M3 20h18"/><rect x="5" y="11" width="3" height="9"/><rect x="10.5" y="6" width="3" height="14"/><rect x="16" y="13" width="3" height="7"/>',mtw:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20z"/><path d="M9 10c0 3 2 5 5 5l1-2-2-1-1 1c-1-.5-1.800-1.300-2.300-2.300l1-1-1-2z"/>',res:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',ped:'<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/>',din:'<path d="M12 3v18M16 7.5c-.8-1-2.2-1.5-4-1.5-2.2 0-3.8 1-3.8 2.7 0 4 8 2 8 6 0 1.7-1.7 2.8-4.2 2.8-1.9 0-3.4-.6-4.3-1.7"/>',met:'<path d="M6 8c-2.5 0-4 1.8-4 4s1.5 4 4 4c4 0 8-8 12-8 2.5 0 4 1.8 4 4s-1.5 4-4 4c-4 0-8-8-12-8z"/>',tik:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',inv:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',mer:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',tts:'<path d="M6 7h12l1.500 13H4.500L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',val:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',cal:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/>',gan:'<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M3 7l12-3v3"/><circle cx="17" cy="13.5" r="1"/>',adm:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',gas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>',pub:'<path d="M3 11v2a1 1 0 0 0 1 1h2l8 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/>',pro:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>',aju:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
   window.EC_IC=IC;
   function ico(k){return '<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[k]||"")+'</svg>'}
-  var gb=document.querySelectorAll("#nav-g button"),ns=$("nav-s"),cur={res:"res",dro:"dro",log:"rtf",mkt:"met",mtc:"mtl",hrm:"dlt",mer:"mer",inv:"inv",fin:"gan",aju:"aju"};
+  var gb=document.querySelectorAll("#nav-g button"),ns=$("nav-s"),cur={res:"res",dro:"dro",gol:"gol",log:"rtf",mkt:"met",mtc:"mtl",hrm:"dlt",mer:"mer",inv:"inv",fin:"gan",aju:"aju"};
   function show(g,pane){
     cur[g]=pane;
     gb.forEach(function(b){b.setAttribute("aria-selected",b.dataset.g===g)});
@@ -2965,7 +2997,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
   function pinb(p,l){var on=PINS.indexOf(p)>=0;return '<span class="pinb'+(on?' on':'')+'" data-pin="'+p+'" role="button" tabindex="0" title="'+(on?'Quitar de fijados':'Fijar arriba')+'" aria-label="'+(on?'Quitar ':'Fijar ')+l.replace(/"/g,"")+(on?' de fijados':' arriba')+'" aria-pressed="'+on+'">'+PIN_SVG+'</span>'}
   /* Menú lateral: áreas parecidas van juntas y cada grupo se abre y se cierra (solo cambia el menú, no las herramientas) */
   var SGR=[{k:"res",solo:"res"},
-    {k:"ops",t:"Pedidos",gs:["dro","log"],ic:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'},
+    {k:"ops",t:"Pedidos",gs:["dro","gol","log"],ic:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'},
     {k:"mkt",t:"Marketing",gs:["mkt","mtc"],ic:'<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M17 9a4 4 0 0 1 0 6"/>'},
     {k:"inv",t:"Productos",gs:["inv"],ic:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.500-4.500"/>'},
     {k:"fin",t:"Finanzas",gs:["fin"],ic:'<path d="M12 3v18"/><path d="M16.500 7.500c0-1.700-2-3-4.500-3s-4.500 1.300-4.500 3 2 3 4.500 3 4.500 1.300 4.500 3-2 3-4.500 3-4.500-1.300-4.500-3"/>'},
@@ -4215,7 +4247,9 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
 .grid{gap:14px}.pane{gap:16px}
 /* celular */
 /* Sección Dropi a pantalla completa: sin título, sin márgenes laterales extra */
-#p-dro{padding-inline:0!important}
+#p-dro,#p-gol{padding-inline:0!important}
+#p-gol #gol-frame{display:block;width:100%;height:calc(100vh - 140px);min-height:640px;border-radius:var(--r)}
+@media(max-width:899px){#p-gol #gol-frame{height:calc(100vh - 198px)}}
 #p-dro #dropi-frame{display:block;width:100%;height:calc(100vh - 140px);min-height:640px;border-radius:var(--r)}
 @media(max-width:899px){#p-dro #dropi-frame{height:calc(100vh - 198px)}}
 @media(max-width:700px){
@@ -4239,7 +4273,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   var hd=document.querySelector(".wrap>header"),ph=document.createElement("div");ph.id="phead";
   if(hd)hd.parentNode.insertBefore(ph,hd.nextSibling);
   function cur(){var p=document.querySelector(".wrap>.pane:not([hidden])");return p?p.id.replace(/^p-/,""):"res"}
-  function head(){var k=cur(),h=HEAD[k]||["ECOMPRO",""];ph.hidden=(k==="dro");if(k==="dro")return;ph.innerHTML='<div class="pt">'+svg(k)+'</div><div><h1>'+h[0]+'</h1><p>'+h[1]+'</p></div>'}
+  function head(){var k=cur(),h=HEAD[k]||["ECOMPRO",""];ph.hidden=(k==="dro"||k==="gol");if(k==="dro"||k==="gol")return;ph.innerHTML='<div class="pt">'+svg(k)+'</div><div><h1>'+h[0]+'</h1><p>'+h[1]+'</p></div>'}
   /* control de moneda arriba */
   var meta=document.querySelector("header .meta");
   if(meta&&!meta.querySelector(".fxmini")){var fx=document.createElement("div");fx.className="fxmini";fx.setAttribute("role","group");fx.setAttribute("aria-label","Moneda");fx.innerHTML='<button type="button" class="fxopt" data-c="GTQ" aria-pressed="true">Q</button><button type="button" class="fxopt" data-c="PEN" aria-pressed="false">S/</button>';meta.insertBefore(fx,meta.firstChild)}

@@ -10,6 +10,10 @@
       "destination": "/api/app?v=dropi"
     },
     {
+      "source": "/panel-golden",
+      "destination": "/api/app?v=golden"
+    },
+    {
       "source": "/login",
       "destination": "/api/login"
     },
