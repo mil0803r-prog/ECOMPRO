@@ -101,7 +101,7 @@ tr.tot td{font-weight:800;background:var(--card2)}
 <header>
   <div class="brand"><div class="mark">G</div><div><h1>Panel Golden</h1><div class="small" id="sub">Centro de control de tu operación contra entrega con Dropi</div></div></div>
   <span class="sp"></span>
-  <span class="small" id="upd"></span>
+  <span class="small" id="upd"></span><span class="chip" id="chat" title="Chatea Pro de esta cuenta de Dropi">Chatea Pro: …</span>
   <button class="btn" id="ok" type="button" title="Notificación en la pestaña cuando haya novedades">🔔 Avisarme en este equipo</button>
   <button class="btn" id="cfg" type="button" title="Ajustes del panel">⚙</button>
   <button class="btn gold" id="ref" type="button">Actualizar</button>
@@ -141,7 +141,7 @@ function api(path,opt){
 const post=(path,body)=>api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 /* ---------- estado ---------- */
 let ORD=[],PER=ls.get('per','30d'),FD=ls.get('fd',''),FH=ls.get('fh',''),TAB=ls.get('tab','logi');
-let KV={dec:[],cli:[],ia:[],env:[]},UPD=0;
+let KV={dec:[],cli:[],ia:[],env:[]},UPD=0,CHA={ok:false,nombre:'',motivo:'',tpl:[]};
 const GEST_DEF=CO?2000:0;
 const gest=()=>num(ls.get('gest',GEST_DEF));
 const adsKey=()=>'ads_'+PER+'_'+FD+'_'+FH;
@@ -206,11 +206,13 @@ async function cargar(fuerza){
     const j=await api('a=data');ORD=j.orders||[];UPD=Date.now();
     const kv=await Promise.all(['dec','cli','ia','env'].map(k=>api('a=gkv&k='+k).then(r=>r.items||[]).catch(()=>[])));
     KV={dec:kv[0],cli:kv[1],ia:kv[2],env:kv[3]};msg('');
+    try{const e=await api('a=chatea&op=estado');CHA={ok:!!e.conectado,nombre:e.nombre||'',motivo:e.motivo||'',tpl:[]};if(CHA.ok){const t=await api('a=chatea&op=plantillas').catch(()=>({items:[]}));CHA.tpl=t.items||[]}}catch(e2){CHA={ok:false,nombre:'',motivo:e2.message,tpl:[]}}
   }catch(e){msg('No se pudieron leer los pedidos: '+e.message+(/Falta la variable/.test(e.message)?' Pon el token de esta cuenta en Vercel y haz Redeploy.':''),true);ORD=[]}
   $('#ref').disabled=false;$('#upd').textContent='Actualizado '+new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
   pintar();
 }
-function pintar(){periodos();rentab();alarma();tabs();pestana()}
+function chatChip(){const c=$('#chat');c.className='chip '+(CHA.ok?'grn':'');c.textContent=CHA.ok?'Chatea Pro conectado'+(CHA.tpl.length?' · '+CHA.tpl.length+' plantillas':''):'Chatea Pro sin conectar';c.title=CHA.ok?('Cuenta: '+CHA.nombre):(CHA.motivo||'')}
+function pintar(){chatChip();periodos();rentab();alarma();tabs();pestana()}
 /* ---------- periodo ---------- */
 function periodos(){
   const L=[['hoy','Hoy'],['ayer','Ayer'],['7d','7d'],['30d','30d'],['mes','Mes'],['max','Máx'],['rango','Rango']];
@@ -304,37 +306,61 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[
 /* ---------- compositor de mensajes (WhatsApp) ---------- */
 let TIMER=null,STOP=false;
 const envHoy=()=>{const h=hoy();return KV.env.filter(x=>x.f===h).map(x=>x.k)};
+const CAMPOS=[['nombre','Nombre',o=>first(o)],['producto','Producto',o=>(o.pnames||o.prod||'').split(' | ')[0]],['valor','Valor',o=>money(o.total)],['guia','Guía',o=>o.guia||''],['transp','Transportadora',o=>o.carrier||''],['pedido','Pedido',o=>'#'+o.id],['ciudad','Ciudad',o=>o.city||'']];
+const campo=(k,o)=>(CAMPOS.find(c=>c[0]===k)||CAMPOS[0])[2](o);
+const defPor=n=>/guia|gu[ií]a/i.test(n)?['nombre','transp','guia']:/novedad/i.test(n)?['nombre','transp','pedido']:/oficina/i.test(n)?['nombre','pedido','ciudad']:['nombre','producto','valor'];
+function listaPlant(){
+  if(CHA.ok&&CHA.tpl.length)return CHA.tpl.map(t=>({id:t.name,t:t.body||('Plantilla «'+t.name+'»'),idioma:t.language,remote:true,n:Array.from({length:Math.max(t.nvars||0,0)},(_,i)=>'variable '+(i+1)),def:defPor(t.name)}));
+  return PLANT;
+}
+const varsDe=(p,o,map)=>p.remote?p.n.map((_,i)=>campo((map&&map[i])||p.def[i]||'nombre',o)):p.v(o);
+/* envío real por Chatea Pro de la cuenta (plantilla aprobada o texto suelto dentro de las 24 h) */
+async function viaChatea(o,st,p){
+  const tel=waNum(o.clientPhone);if(!tel)return{ok:false,motivo:'sin teléfono'};
+  try{
+    if(st.modo==='plantilla'&&p.remote){const vs=st.bulk?varsDe(p,o,st.map):(st.vs||varsDe(p,o,st.map));return await post('a=chatea&op=plantilla',{phone:tel,nombre:first(o),name:p.id,idioma:p.idioma,vars:vs})}
+    const txt=st.modo==='plantilla'?p.t.replace(/\{\{(\d)\}\}/g,(m,d)=>varsDe(p,o,st.map)[+d-1]||''):variar(st.txt,o);
+    return await post('a=chatea&op=texto',{phone:tel,texto:txt});
+  }catch(e){return{ok:false,motivo:e.message}}
+}
 function composer(list,modo,ti){
-  const bulk=list.length>1,o=list[0];ti=ti||0;
+  const bulk=list.length>1,o=list[0],PL=listaPlant();ti=Math.min(ti||0,PL.length-1);
   const R=ls.get('rit',{g:5,p1:20,p2:45,norep:true});
   abre('<div class="row"><h3>'+(bulk?'Enviar a '+list.length+' clientes':'Enviar por WhatsApp a '+E(o.name))+'</h3><span class="sp"></span><button class="btn sm" data-x type="button">Cerrar</button></div>'+
+   '<div class="small" style="margin-bottom:6px">'+(CHA.ok?'✔ Chatea Pro conectado en esta cuenta: se envía desde tu línea, sin salir del panel.':'Chatea Pro no está conectado en esta cuenta: el panel abre WhatsApp con el texto listo y tú lo envías.')+'</div>'+
    '<div class="row"><button class="btn '+(modo==='plantilla'?'gold':'')+'" id="m1" type="button">Plantilla</button><button class="btn '+(modo==='texto'?'gold':'')+'" id="m2" type="button">Texto libre</button></div>'+
    '<div class="grid2"><div id="cmp"></div><div><div class="k">Así le llega a '+E(first(o)||'tu cliente')+'</div><div class="chatbg"><div class="bub" id="bub"></div></div>'+
-   '<div class="warn" style="margin-top:8px">⏱ Un mensaje suelto solo llega si el cliente te escribió en las últimas 24 h. Para clientes fríos usa una plantilla aprobada por Meta desde tu herramienta de WhatsApp. Este panel abre WhatsApp con el texto listo: tú lo envías.</div></div></div>'+
-   (bulk?ritmoHtml(R,list):'<label class="opt"><input type="checkbox" id="okc"> <span>Revisé el mensaje y lo mando a <b>'+E(o.name||'')+'</b> (+'+E(waNum(o.clientPhone))+').</span></label><div class="row"><button class="btn wa" id="go" type="button" disabled>Abrir WhatsApp</button></div>'));
-  const st={modo:modo,ti:ti,txt:ls.get('txt',DEFWA)};
+   '<div class="warn" style="margin-top:8px">⏱ Un mensaje suelto solo llega si el cliente te escribió en las últimas 24 h. Para clientes fríos usa una plantilla aprobada por Meta.'+(CHA.ok?'':' Conecta Chatea Pro para ver tus plantillas aprobadas y enviar desde aquí.')+'</div></div></div>'+
+   (bulk?ritmoHtml(R,list):'<label class="opt"><input type="checkbox" id="okc"> <span>Revisé el mensaje y lo mando a <b>'+E(o.name||'')+'</b> (+'+E(waNum(o.clientPhone))+').</span></label><div class="row">'+(CHA.ok?'<button class="btn gold" id="goc" type="button" disabled>Enviar por Chatea Pro</button>':'')+'<button class="btn wa" id="go" type="button" disabled>Abrir WhatsApp</button></div><div id="res" class="small" role="status"></div>'));
+  const st={modo:modo,ti:ti,txt:ls.get('txt',DEFWA),bulk:bulk,map:{}};
+  const P=()=>PL[st.ti]||PL[0];
   const draw=()=>{
     if(st.modo==='plantilla'){
-      const p=PLANT[st.ti],vs=p.v(o);st.vs=st.vs||vs.slice();
-      $('#cmp').innerHTML='<div class="fld"><label>Plantilla</label><select id="psel">'+PLANT.map((q,i)=>'<option value="'+i+'" '+(i===st.ti?'selected':'')+'>'+q.id+'</option>').join('')+'</select></div>'+
-       p.n.map((n,i)=>'<div class="fld" style="margin-top:6px"><label>Variable '+(i+1)+' · '+E(n)+(bulk?' · vacío = el dato de cada cliente':'')+'</label><input data-v="'+i+'" value="'+E(bulk?'':st.vs[i]||'')+'" placeholder="'+(bulk?'Automático':'')+'"></div>').join('');
-      $('#psel').onchange=e=>{st.ti=+e.target.value;st.vs=null;draw()};
+      const p=P(),vs=varsDe(p,o,st.map);st.vs=st.vs||vs.slice();
+      $('#cmp').innerHTML='<div class="fld"><label>Plantilla'+(CHA.ok?' · aprobadas en tu Chatea Pro':' · modelos del panel')+'</label><select id="psel">'+PL.map((q,i)=>'<option value="'+i+'" '+(i===st.ti?'selected':'')+'>'+E(q.id)+'</option>').join('')+'</select></div>'+
+       (p.remote&&!p.n.length?'<div class="small" style="margin-top:6px">Esta plantilla no tiene variables.</div>':'')+
+       p.n.map((n,i)=>'<div class="fld" style="margin-top:6px"><label>Variable '+(i+1)+(p.remote?'':' · '+E(n))+(bulk?' · vacío = el dato de cada cliente':'')+'</label><div class="row" style="margin:0">'+(p.remote?'<select data-m="'+i+'">'+CAMPOS.map(c=>'<option value="'+c[0]+'" '+(((st.map[i])||p.def[i]||'nombre')===c[0]?'selected':'')+'>'+c[1]+'</option>').join('')+'</select>':'')+'<input data-v="'+i+'" style="flex:1" value="'+E(bulk?'':st.vs[i]||'')+'" placeholder="'+(bulk?'Automático':'')+'"></div></div>').join('');
+      $('#psel').onchange=e=>{st.ti=+e.target.value;st.vs=null;st.map={};draw()};
       $('#cmp').querySelectorAll('[data-v]').forEach(i=>i.oninput=()=>{st.vs[+i.dataset.v]=i.value;prev()});
+      $('#cmp').querySelectorAll('[data-m]').forEach(s=>s.onchange=()=>{st.map[+s.dataset.m]=s.value;st.vs=null;draw()});
     }else{
       $('#cmp').innerHTML='<div class="fld"><label>Texto · usa {nombre} y variantes {Hola|Buenas|Qué tal}</label><textarea id="tx" rows="6">'+E(st.txt)+'</textarea></div>';
       $('#tx').oninput=e=>{st.txt=e.target.value;ls.set('txt',st.txt);prev()};
     }
     prev();
   };
-  const texto=(c,manual)=>{
-    if(st.modo==='plantilla'){const p=PLANT[st.ti],auto=p.v(c);return p.t.replace(/\{\{(\d)\}\}/g,(m,d)=>{const i=+d-1;const v=bulk?auto[i]:(st.vs&&st.vs[i]!=null&&st.vs[i]!==''?st.vs[i]:auto[i]);return v||''})}
+  const texto=c=>{
+    if(st.modo==='plantilla'){const p=P(),auto=varsDe(p,c,st.map);return p.t.replace(/\{\{(\d)\}\}/g,(m,d)=>{const i=+d-1;const v=bulk?auto[i]:(st.vs&&st.vs[i]!=null&&st.vs[i]!==''?st.vs[i]:auto[i]);return v||''})}
     return variar(st.txt,c);
   };
   const prev=()=>{$('#bub').textContent=texto(o)};
   $('#m1').onclick=()=>{st.modo='plantilla';st.vs=null;draw()};$('#m2').onclick=()=>{st.modo='texto';draw()};
   draw();
-  if(!bulk){const c=$('#okc'),g=$('#go');c.onchange=()=>g.disabled=!c.checked;g.onclick=()=>{const l=waLink(o.clientPhone,texto(o));if(l){window.open(l,'_blank','noopener');cierra()}else msg('No hay teléfono.',true)}}
-  else colaInit(list,texto,R);
+  if(!bulk){
+    const c=$('#okc'),g=$('#go'),gc=$('#goc');c.onchange=()=>{g.disabled=!c.checked;if(gc)gc.disabled=!c.checked};
+    g.onclick=()=>{const l=waLink(o.clientPhone,texto(o));if(l){window.open(l,'_blank','noopener');cierra()}else msg('No hay teléfono.',true)};
+    if(gc)gc.onclick=async()=>{gc.disabled=true;$('#res').textContent='Enviando por Chatea Pro…';st.vs=st.vs||null;const r=await viaChatea(o,st,P());$('#res').innerHTML=r.ok?'<span class="g"><b>✔ Enviado por Chatea Pro.</b></span> '+E(r.respuesta||''):'<span class="r"><b>✖ No salió:</b> '+E(r.motivo||r.error||'Chatea Pro no aceptó el mensaje')+'</span>';if(r.ok){KV.env.push({f:hoy(),k:phoneKey(o.clientPhone),t:Date.now()});post('a=gkv&k=env',{items:KV.env.filter(x=>x.f===hoy())}).catch(()=>{})}else gc.disabled=false};
+  }else colaInit(list,texto,R,st,P);
 }
 function ritmoHtml(R,list){
   const hoyEnv=envHoy();const L=list.filter(c=>!(R.norep&&hoyEnv.includes(phoneKey(c.clientPhone))));
@@ -343,29 +369,33 @@ function ritmoHtml(R,list){
    '<div class="fld"><label>Pausa entre grupos</label><span><select id="rp1">'+[10,20,30,45,60].map(n=>'<option '+(n===R.p1?'selected':'')+'>'+n+'</option>').join('')+'</select> s a <select id="rp2">'+[10,20,30,45,60].map(n=>'<option '+(n===R.p2?'selected':'')+'>'+n+'</option>').join('')+'</select> s</span></div></div>'+
    '<label class="opt"><input type="checkbox" id="rn" '+(R.norep?'checked':'')+'> No repetir a quien ya se le envió hoy desde este equipo</label>'+
    '<ul class="small" style="margin:4px 0 6px 16px;padding:0"><li>Entre un cliente y otro del grupo: 3 a 7 s al azar.</li><li>Solo de 8:00 a. m. a 8:00 p. m.; fuera de horario no deja enviar.</li><li>5 rechazos seguidos detienen la tanda.</li><li>Deja esta pestaña abierta mientras envías.</li></ul>'+
-   '<div class="small" id="rest"></div><div class="warn" style="margin-top:6px">WhatsApp no deja que una página mande mensajes sola: aquí vas abriendo cada chat con el texto listo, respetando las pausas, y tú pulsas enviar.</div>'+
+   '<div class="small" id="rest"></div>'+(CHA.ok?'<div class="warn" style="margin-top:6px">Se envía solo, uno por uno, desde tu Chatea Pro. Pruébalo primero con tu propio número.</div>':'<div class="warn" style="margin-top:6px">Sin Chatea Pro, WhatsApp no deja que una página mande mensajes sola: aquí vas abriendo cada chat con el texto listo, respetando las pausas, y tú pulsas enviar.</div>')+
    '<label class="opt"><input type="checkbox" id="okc"> <span>Revisé el mensaje y lo mando a <b id="nok">'+L.length+'</b> clientes. No se puede deshacer.</span></label>'+
-   '<div class="row"><button class="btn wa" id="go" type="button" disabled>Iniciar cola</button><button class="btn" id="stop" type="button" hidden>Detener</button></div><div id="cola"></div></div>';
+   '<div class="row"><button class="btn wa" id="go" type="button" disabled>'+(CHA.ok?'Iniciar envío por Chatea Pro':'Iniciar cola')+'</button><button class="btn" id="stop" type="button" hidden>Detener</button></div><div id="cola"></div></div>';
 }
-function colaInit(list,texto,R){
+function colaInit(list,texto,R,st,P){
   const g=$('#go'),ok=$('#okc'),est=$('#rest');
   const horaOk=()=>{const h=nowLocal().getUTCHours();return h>=8&&h<20};
   const cola=()=>{const R2={g:+$('#rg').value,p1:+$('#rp1').value,p2:+$('#rp2').value,norep:$('#rn').checked};ls.set('rit',R2);const he=envHoy();return{R:R2,L:list.filter(c=>c.clientPhone&&!(R2.norep&&he.includes(phoneKey(c.clientPhone))))}};
   const calcEst=()=>{const c=cola();const grupos=Math.ceil(c.L.length/c.R.g),seg=c.L.length*5+Math.max(0,grupos-1)*(c.R.p1+c.R.p2)/2;$('#nok').textContent=c.L.length;est.innerHTML='Tiempo estimado para '+c.L.length+': <b>'+Math.max(1,Math.round(seg/60))+' min</b>'+(horaOk()?'':' · <b class="r">Fuera de horario: los envíos masivos se habilitan a las 8:00 a. m.</b>');g.disabled=!(ok.checked&&horaOk()&&c.L.length)};
   ['rg','rp1','rp2','rn'].forEach(i=>$('#'+i).onchange=calcEst);ok.onchange=calcEst;calcEst();
-  g.onclick=()=>{const c=cola();STOP=false;g.disabled=true;$('#stop').hidden=false;$('#stop').onclick=()=>{STOP=true;if(TIMER)clearTimeout(TIMER);$('#cola').insertAdjacentHTML('afterbegin','<div class="r">Detenido.</div>')};let i=0,fallos=0;
-    const paso=()=>{
-      if(STOP)return;if(i>=c.L.length){$('#cola').insertAdjacentHTML('afterbegin','<div class="g"><b>Listo: tanda terminada.</b></div>');return}
+  g.onclick=()=>{const c=cola();STOP=false;g.disabled=true;$('#stop').hidden=false;$('#stop').onclick=()=>{STOP=true;if(TIMER)clearTimeout(TIMER);$('#cola').insertAdjacentHTML('afterbegin','<div class="r">Detenido.</div>')};let i=0,fallos=0,okn=0,malos=0;
+    const log=(h)=>{const el=$('#cola');if(el)el.insertAdjacentHTML('beforeend',h)};
+    const espera=(fin,sig)=>{let s=fin?rnd(c.R.p1,c.R.p2):rnd(3,7);const tick=()=>{if(STOP)return;const e=document.getElementById('esp');if(e)e.textContent='Siguiente en '+s+' s';if(s--<=0){sig();return}TIMER=setTimeout(tick,1000)};tick()};
+    $('#cola').innerHTML='<div class="small" id="esp"></div><div id="prog" class="small"></div>';
+    const marca=(o,res,fin)=>{if(res.ok){KV.env.push({f:hoy(),k:phoneKey(o.clientPhone),t:Date.now()});okn++;fallos=0;post('a=gkv&k=env',{items:KV.env.filter(x=>x.f===hoy())}).catch(()=>{})}else{malos++;fallos++}
+      log('<div class="small">'+(res.ok?'✔':'✖')+' '+E(o.name)+(res.ok?'':' · '+E(res.motivo||res.error||'no salió'))+'</div>');
+      $('#prog').textContent=okn+' enviados · '+malos+' no salieron · '+(c.L.length-i-1>0?c.L.length-i-1:0)+' por enviar';
+      if(fallos>=5){$('#cola').insertAdjacentHTML('afterbegin','<div class="r"><b>Freno: 5 rechazos seguidos. Revisa tu token, la plantilla o el número.</b></div>');return}
+      i++;espera(fin,paso)};
+    const paso=async()=>{
+      if(STOP)return;if(i>=c.L.length){$('#cola').insertAdjacentHTML('afterbegin','<div class="g"><b>Listo: tanda terminada. '+okn+' enviados, '+malos+' no salieron.</b></div>');return}
       if(!horaOk()){$('#cola').insertAdjacentHTML('afterbegin','<div class="r"><b>Se detuvo: pasó el horario permitido (8:00 a. m. a 8:00 p. m.). Faltaron '+(c.L.length-i)+' clientes.</b></div>');return}
       const o=c.L[i],fin=(i%c.R.g)===c.R.g-1;
-      $('#cola').innerHTML='<div class="row"><b>'+(i+1)+' de '+c.L.length+': '+E(o.name)+'</b> <button class="btn wa" id="abre" type="button">Abrir chat y enviar</button><button class="btn sm" id="salta" type="button">Saltar</button></div>'+$('#cola').innerHTML.split('<!--h-->').slice(-1)[0];
-      const marca=ok2=>{if(ok2){KV.env.push({f:hoy(),k:phoneKey(o.clientPhone),t:Date.now()});post('a=gkv&k=env',{items:KV.env.filter(x=>x.f===hoy())}).catch(()=>{});fallos=0}else{fallos++}
-        $('#cola').insertAdjacentHTML('beforeend','<!--h--><div class="small">'+(ok2?'✔':'✖')+' '+E(o.name)+'</div>');
-        if(fallos>=5){$('#cola').insertAdjacentHTML('afterbegin','<div class="r"><b>Freno: 5 rechazos seguidos. Revisa tu número o tu mensaje.</b></div>');return}
-        i++;const espera=fin?rnd(c.R.p1,c.R.p2):rnd(3,7);let s=espera;const tick=()=>{if(STOP)return;$('#cola').insertAdjacentHTML('afterbegin','');const e=document.getElementById('esp');if(e)e.textContent='Siguiente en '+s+' s';if(s--<=0){paso();return}TIMER=setTimeout(tick,1000)};
-        $('#cola').insertAdjacentHTML('afterbegin','<div class="small" id="esp"></div>');tick()};
-      $('#abre').onclick=()=>{const l=waLink(o.clientPhone,texto(o));if(l){window.open(l,'_blank','noopener');$('#abre').disabled=true;$('#salta').disabled=true;marca(true)}else marca(false)};
-      $('#salta').onclick=()=>{$('#abre').disabled=true;$('#salta').disabled=true;marca(false)};
+      if(CHA.ok){const r=await viaChatea(o,st,P());marca(o,r,fin)}
+      else{$('#cola').insertAdjacentHTML('afterbegin','<div class="row"><b>'+(i+1)+' de '+c.L.length+': '+E(o.name)+'</b> <button class="btn wa" id="abre" type="button">Abrir chat y enviar</button><button class="btn sm" id="salta" type="button">Saltar</button></div>');
+        $('#abre').onclick=()=>{const l=waLink(o.clientPhone,texto(o));if(l){window.open(l,'_blank','noopener');$('#abre').disabled=true;$('#salta').disabled=true;marca(o,{ok:true},fin)}else marca(o,{ok:false,motivo:'sin teléfono'},fin)};
+        $('#salta').onclick=()=>{$('#abre').disabled=true;$('#salta').disabled=true;marca(o,{ok:false,motivo:'saltado'},fin)}}
     };paso()};
 }
 /* ---------- trazabilidad de un pedido ---------- */
@@ -564,13 +594,14 @@ async function tMeta(){
    '<div class="small" style="margin-top:8px">La separación «landing contra WhatsApp», el ROAS atribuido y el ticket por venta real necesitan los datos del pixel y de Chatea Pro, que no están conectados aquí.</div></div>';
 }
 /* ---------- ajustes, avisos ---------- */
-$('#cfg').onclick=()=>abre('<div class="row"><h3>Ajustes del panel</h3><span class="sp"></span><button class="btn sm" data-x type="button">Cerrar</button></div><div class="fld" style="max-width:300px"><label>Costo de gestión por pedido ('+(CO?'COP':'Q')+')</label><input id="gs" type="number" min="0" value="'+gest()+'"></div><div class="small">Es lo que Dropi cobra por gestionar cada pedido entregado. Entra en la cuenta paso a paso.</div><div class="row"><button class="btn gold" id="gsv" type="button">Guardar</button></div>');
+$('#cfg').onclick=()=>abre('<div class="row"><h3>Ajustes del panel</h3><span class="sp"></span><button class="btn sm" data-x type="button">Cerrar</button></div><div class="fld" style="max-width:300px"><label>Costo de gestión por pedido ('+(CO?'COP':'Q')+')</label><input id="gs" type="number" min="0" value="'+gest()+'"></div><div class="small">Es lo que Dropi cobra por gestionar cada pedido entregado. Entra en la cuenta paso a paso.</div><div class="sec">Chatea Pro de esta cuenta</div><div class="small">Cada cuenta de Dropi usa su propio Chatea Pro. En Vercel crea la variable <b>'+(CTA==='1'?'CHATEA_TOKEN':'CHATEA_TOKEN_'+CTA)+'</b> (Sensitive) con el token de API de tu espacio de Chatea Pro y haz Redeploy. Estado ahora: <b>'+(CHA.ok?'conectado':'sin conectar')+'</b>'+(CHA.motivo?' ('+E(CHA.motivo)+')':'')+'.</div><div class="row"><button class="btn gold" id="gsv" type="button">Guardar</button></div>');
 document.addEventListener('click',e=>{if(e.target.id==='gsv'){ls.set('gest',num($('#gs').value));cierra();pintar()}});
 $('#ok').onclick=async()=>{try{const p=await Notification.requestPermission();msg(p==='granted'?'Listo: verás el número de novedades en la pestaña mientras el panel esté abierto.':'El navegador no dio permiso para avisos.',p!=='granted')}catch(e){msg('Este navegador no soporta avisos.',true)}};
 /* ---------- demostración ---------- */
 const DEMOKV={};
 function demoApi(path,opt){
   if(/a=data/.test(path))return Promise.resolve({orders:DEMOORD});
+  if(/a=chatea/.test(path)){if(/op=estado/.test(path))return Promise.resolve({conectado:true,nombre:'Empresa Demo'});if(/op=plantillas/.test(path))return Promise.resolve({items:[{name:'confirmacion_pedido',language:'es',status:'APPROVED',body:'Hola {{1}}, recibimos tu pedido de {{2}} por un valor de {{3}}. ¿Nos confirmas que tus datos de envío son correctos?',nvars:3},{name:'guia_generada',language:'es',status:'APPROVED',body:'Hola {{1}}, tu pedido salió con {{2}}. Tu guía es {{3}}.',nvars:3}]});return Promise.resolve({ok:Math.random()>.2,respuesta:'demo',motivo:'demo: el cliente no ha escrito'})}
   if(/a=gkv/.test(path)){const k=(path.match(/k=(\w+)/)||[])[1];if(opt&&opt.method==='POST'){DEMOKV[k]=JSON.parse(opt.body).items;return Promise.resolve({ok:true})}return Promise.resolve({items:DEMOKV[k]||[]})}
   if(/a=gdetalle/.test(path)){const id=(path.match(/id=(\d+)/)||[])[1],o=DEMOORD.find(x=>String(x.id)===id)||{};return Promise.resolve({id,guia:o.guia||'',transportadora:o.carrier,pdf:'',estado:o.status,recaudo:'CON RECAUDO',factura:false,movs:(o.mov||[]).map(m=>({f:m.d,c:m.n,e:''})),hist:[{f:o.date,e:'PENDIENTE CONFIRMACION',n:'',u:'Demo',c:false},{f:o.upd,e:o.status,n:'',u:'Demo',c:false}],wallet:[],bodega:{n:'Bodega demo',c:'Bogotá',d:'Calle 1 # 2-3',t:'3000000000'},dinero:{total:o.total,flete:o.fl,ganancia:o.util,recaudo:o.total},faltan:[]})}
   return Promise.resolve({});

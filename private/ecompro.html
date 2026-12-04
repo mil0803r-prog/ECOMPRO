@@ -858,7 +858,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     <script>
     (function(){
       var fr=document.getElementById("gol-frame"),tb=document.getElementById("gol-tabs"),dm=document.getElementById("gol-demo");
-      var N={1:"Dropi 1",2:"Dropi 2",3:"Dropi Colombia",4:"Dropi 4"},OC=[],PA={3:"CO"},cur="3",demo=false;
+      var N={1:"Dropi 1",2:"Dropi 2",3:"Dropi Colombia",4:"Dropi 4"},OC=[],PA={3:"CO"},cur="1",demo=false;
       try{var g=localStorage.getItem("ec_golcta");if(/^[1-4]$/.test(g))cur=g}catch(e){}
       function e(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
       function vis(){return [1,2,3,4].filter(function(n){return OC.indexOf(n)<0})}
