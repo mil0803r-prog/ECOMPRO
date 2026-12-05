@@ -52,6 +52,7 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const send = (code, obj) => { res.statusCode = code; res.end(JSON.stringify(obj)); };
   // Registro de la IA desde un script o una skill: no usa sesión, usa la llave GOLDEN_IA_KEY (cabecera x-golden-key).
+  if (/[?&]a=gpago(&|$)/.test(req.url || "")) return require("./_dropipanel").pagoRegistro(req, send).catch((e) => send(500, { error: String((e && e.message) || e).slice(0, 160) }));
   if (/[?&]a=gia(&|$)/.test(req.url || "")) return require("./_dropipanel").iaRegistro(req, send).catch((e) => send(500, { error: String((e && e.message) || e).slice(0, 160) }));
   let s = null;
   try { s = session(req); } catch (e) { return send(500, { error: "config" }); }
@@ -61,7 +62,7 @@ module.exports = async (req, res) => {
   // Chatea Pro de cada cuenta de Dropi (api/_chatea.js): solo con sesión y con el token de esa cuenta.
   if (/[?&]a=chatea(&|$)/.test(req.url || "")) { const cn = parseInt(new URL(req.url, "http://x").searchParams.get("c")); return require("./_chatea").handle(req, send, cn >= 2 && cn <= 4 ? cn : 1); }
   if (/[?&]a=retiros(&|$)/.test(req.url || "")) return require("./_retiros").handle(req, send);
-  if (/[?&]a=(data|prov|huella|gest|favs|cuentas|guia|gdetalle|gkv|gganancia|ghist|trm|gadj)(&|$)/.test(req.url || "")) return require("./_dropipanel").handle(req, send, res);
+  if (/[?&]a=(data|prov|huella|gest|favs|cuentas|guia|gdetalle|gkv|gganancia|ghist|trm|gadj|gmeta|gwaba|gsalud|gtorre)(&|$)/.test(req.url || "")) return require("./_dropipanel").handle(req, send, res);
   if (req.method !== "POST") return send(405, { error: "method" });
   const token = process.env.DROPI_TOKEN;
   if (!token) return send(503, { error: "Falta la variable DROPI_TOKEN en Vercel (Settings > Environment Variables, marcada Sensitive)." });

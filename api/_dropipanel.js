@@ -608,6 +608,44 @@ async function handle0(req, send, res) {
       return send(200, { items: out });
     }
     if (a === "trm" && req.method === "GET") return send(200, await trm());
+    if (a === "gmeta" && req.method === "GET") {
+      const f = okDate(u.searchParams.get("from")) || new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), t = okDate(u.searchParams.get("to")) || new Date().toISOString().slice(0, 10);
+      return send(200, await require("./_gmeta").resumen(f, t));
+    }
+    if (a === "gwaba" && req.method === "GET") {
+      const f = okDate(u.searchParams.get("from")) || new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), t = okDate(u.searchParams.get("to")) || new Date().toISOString().slice(0, 10);
+      try { return send(200, await require("./_gmeta").waba(S().n, f, t)); } catch (e) { return send(200, { error: String((e && e.message) || e).slice(0, 200) }); }
+    }
+    if (a === "gsalud" && req.method === "GET") {
+      const out = { dropi: {}, chatea: {}, base: {} };
+      try { await redis(["PING"]); out.base.ok = true; } catch (e) { out.base.ok = false; out.base.motivo = String(e.message || e).slice(0, 100); }
+      for (const n of [1, 2, 3, 4]) {
+        const env = CTAS[n].env;
+        if (!process.env[env]) { out.dropi[n] = { token: false }; }
+        else { try { await ALS.run(CTAS[n], () => dropi("/integrations/orders/myorders?result_number=1&start=0", 10000, true)); out.dropi[n] = { token: true, ok: true }; } catch (e) { out.dropi[n] = { token: true, ok: false, motivo: String(e.message || e).slice(0, 100) }; } }
+        try { out.chatea[n] = await require("./_chatea").estado(n); } catch (e) { out.chatea[n] = { token: false }; }
+      }
+      return send(200, await require("./_gmeta").salud(out));
+    }
+    if (a === "gtorre") {
+      if (!RURL || !RTOK) return send(req.method === "GET" ? 200 : 503, req.method === "GET" ? { deps: {}, meta: null } : { error: "Falta conectar la base (Upstash Redis)." });
+      const key = "golden_torre" + (esCO() ? "co" : "gt");
+      if (req.method === "POST") {
+        const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+        if (b.reset) { await redis(["DEL", key]); return send(200, { ok: true }); }
+        if (b.meta) { await redis(["HSET", key, "_meta", JSON.stringify({ ts: Date.now(), filas: +b.meta.filas || 0, fuente: String(b.meta.fuente || "").slice(0, 80) })]); return send(200, { ok: true }); }
+        const dep = String(b.dep || "").slice(0, 60), rows = (Array.isArray(b.rows) ? b.rows : []).slice(0, 3000);
+        if (!dep) return send(400, { error: "Falta el departamento." });
+        const txt = JSON.stringify(rows);
+        if (txt.length > 600000) return send(413, { error: "Ese departamento trae demasiadas filas." });
+        await redis(["HSET", key, dep, txt]);
+        return send(200, { ok: true, n: rows.length });
+      }
+      const flat = (await redis(["HGETALL", key])) || [], deps = {};
+      let meta = null;
+      for (let i = 0; i + 1 < flat.length; i += 2) { try { if (flat[i] === "_meta") meta = JSON.parse(flat[i + 1]); else deps[flat[i]] = JSON.parse(flat[i + 1]); } catch (e) {} }
+      return send(200, { deps, meta });
+    }
     if (a === "gadj" && req.method === "POST") {
       const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
       const tok = process.env.BLOB_READ_WRITE_TOKEN;
@@ -629,7 +667,7 @@ async function handle0(req, send, res) {
     }
     if (a === "gkv") {
       const k = String(u.searchParams.get("k") || "");
-      if (!/^(dec|cli|ia|env|ads|shot)$/.test(k)) return send(400, { error: "colección inválida" });
+      if (!/^(dec|cli|ia|env|ads|shot|pago)$/.test(k)) return send(400, { error: "colección inválida" });
       if (!RURL || !RTOK) return send(req.method === "GET" ? 200 : 503, req.method === "GET" ? { items: [] } : { error: "Falta conectar la base (Upstash Redis)." });
       const key = "golden_" + k + S().suf;
       if (req.method === "POST") {
@@ -710,4 +748,20 @@ async function iaRegistro(req, send) {
   await redis(["HSET", "ec:settings", kk, JSON.stringify(L)]);
   return send(200, { ok: true, n: L.length });
 }
-module.exports = { handle, iaRegistro };
+// Pagos de la tienda en línea (pasarela, total, recibido, pendiente por pedido) escritos desde fuera con la llave GOLDEN_IA_KEY (por ejemplo, Claude con el conector de Shopify).
+async function pagoRegistro(req, send) {
+  const key = process.env.GOLDEN_IA_KEY, got = String(req.headers["x-golden-key"] || "");
+  if (!key || got.length !== key.length || !require("crypto").timingSafeEqual(Buffer.from(got), Buffer.from(key))) return send(401, { error: "llave" });
+  if (!RURL || !RTOK) return send(503, { error: "Falta conectar la base (Upstash Redis)." });
+  const u = new URL(req.url, "http://x"), c = parseInt(u.searchParams.get("c")), kk = "golden_pago" + (c >= 2 && c <= 4 ? String(c) : "");
+  let L = []; try { L = JSON.parse((await redis(["HGET", "ec:settings", kk])) || "[]") || []; } catch (e) {}
+  if (req.method === "GET") return send(200, { items: L.slice(-50), n: L.length });
+  if (req.method !== "POST") return send(405, { error: "método" });
+  const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  const nuevos = (Array.isArray(b.items) ? b.items : []).slice(0, 200).map((x) => ({ pedido: String((x && x.pedido) || "").replace(/[^\w#-]/g, "").slice(0, 30), telefono: String((x && x.telefono) || "").replace(/\D/g, "").slice(-10), pasarela: String((x && x.pasarela) || "").slice(0, 40), total: num(x && x.total), recibido: num(x && x.recibido), pendiente: num(x && x.pendiente), fecha: String((x && x.fecha) || "").slice(0, 10) })).filter((x) => x.pedido);
+  const M = new Map(L.map((x) => [x.pedido, x])); nuevos.forEach((x) => M.set(x.pedido, x));
+  L = [...M.values()].slice(-600);
+  await redis(["HSET", "ec:settings", kk, JSON.stringify(L)]);
+  return send(200, { ok: true, n: L.length });
+}
+module.exports = { handle, iaRegistro, pagoRegistro };

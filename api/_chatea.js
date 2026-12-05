@@ -65,4 +65,9 @@ async function handle(req, send, n) {
     return send(e && e.code === 503 ? 503 : 502, { error: String((e && e.message) || e).slice(0, 220) });
   }
 }
-module.exports = { handle, tokenDe };
+// Estado de la conexión de una cuenta (para la revisión de conexiones del panel).
+async function estado(n) {
+  if (!tokenDe(n)) return { token: false };
+  try { await llamar(n, "GET", "/me"); return { token: true, ok: true }; } catch (e) { return { token: true, ok: false, motivo: String(e.message).slice(0, 120) }; }
+}
+module.exports = { handle, tokenDe, estado };
