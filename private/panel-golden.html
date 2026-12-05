@@ -48,6 +48,12 @@ h2{font-size:15px;margin:0 0 8px}
 .big .v{font-size:clamp(22px,2.6vw,30px);font-weight:800;color:var(--green);line-height:1.15}
 .big.neg .v{color:var(--red)}.big.neg{border-color:var(--red)}
 .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.rg{display:grid;grid-template-columns:minmax(240px,310px) 1fr;gap:8px;margin-top:6px;align-items:stretch}
+.rg .hero{display:flex;flex-direction:column;gap:6px}
+.rg .hero .big{flex:1;display:flex;flex-direction:column;justify-content:center}
+.rg .cuenta{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0;align-content:stretch}
+.rg .cuenta>div:last-child{grid-column:span 2}
+@media(max-width:1100px){.rg{grid-template-columns:1fr}.rg .cuenta{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cuenta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px}
 .cuenta>div{border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--card)}
 .cuenta .v{font-size:17px;font-weight:800;margin-top:1px}.cuenta .s{font-size:11px;color:var(--muted)}
@@ -97,7 +103,8 @@ tr.tot td{font-weight:800;background:var(--card2)}
 .cl .head{display:flex;justify-content:space-between;gap:8px}
 .cl .stat{text-align:right;font-size:11.5px;color:var(--muted)}
 @media print{header .btn,.per,#tabs,#alarma,#tab,.ov,#rango,#msg,#gstat,input{display:none!important}body{background:#fff;color:#000}.card,.big,.cuenta>div{box-shadow:none}}
-body.emb{padding:2px clamp(4px,.6vw,10px) 14px}
+body.emb{padding:2px clamp(4px,.6vw,10px) 14px;background:transparent}
+html:has(body.emb){background:transparent}
 body.emb header .brand{display:none}
 body.emb header{margin-bottom:6px;gap:6px}
 body.emb .demo{margin-bottom:6px}
@@ -327,13 +334,13 @@ function rentab(){
    '<div class="card"><div class="row"><b>Rentabilidad · ventas de Dropi contra el gasto</b><span class="small">'+O.length+' órdenes · '+E(r.l)+(O.length?'':' · prueba 7d o 30d')+'</span><span class="sp"></span>'+
    '<label class="small">Gasto en anuncios del periodo ('+(CO?'COP':'Q')+')</label><input id="adsin" type="number" min="0" step="1" style="width:130px" value="'+(ads()||'')+'" placeholder="0">'+
    '</div><div class="small">'+c.E.length+' entregadas · '+c.CAM.length+' en camino · '+c.D.length+' devueltas · '+c.C.length+' canceladas'+(c.R.length?' · '+c.R.length+' rechazadas':'')+' · '+c.PEND.length+' sin guía. Canceladas y rechazadas no cuentan: nunca salieron.'+(HIST.anul?' '+HIST.anul+' pedido(s) con id viejo (editados en Dropi) no se cuentan dos veces.':'')+(HIST.old?' Incluye '+HIST.old+' pedidos anteriores guardados en tu base.':'')+'</div>'+
-   '<div class="hero" style="margin-top:10px">'+
-   '<div class="big'+(c.estimada<0?' neg':'')+'"><div class="k">Utilidad estimada</div><div class="v">'+money(c.estimada)+'</div><div class="small">'+money(c.total)+' − '+money(c.ads)+' ads − '+money(c.devCosto)+' devoluciones − '+money(c.gp+c.gl)+' gestión. Lo que te queda si se entrega lo que va en camino.</div></div>'+
-   '<div class="big'+(c.real<0?' neg':'')+'"><div class="k">Utilidad ya recibida</div><div class="v">'+money(c.real)+'</div><div class="small">Solo lo ya entregado, menos todo lo que ya pagaste. Es plata en tu cuenta.</div></div></div>'+
-   '<div class="sec">La cuenta, paso a paso</div><div class="cuenta">'+
+   '<div class="rg"><div class="hero">'+
+   '<div class="big'+(c.estimada<0?' neg':'')+'" title="Lo que te queda si se entrega lo que va en camino"><div class="k">Utilidad estimada</div><div class="v">'+money(c.estimada)+'</div><div class="small">'+money(c.total)+' − '+money(c.ads)+' ads − '+money(c.devCosto)+' devol. − '+money(c.gp+c.gl)+' gestión</div></div>'+
+   '<div class="big'+(c.real<0?' neg':'')+'" title="Solo lo ya entregado, menos todo lo que ya pagaste. Es plata en tu cuenta."><div class="k">Utilidad ya recibida</div><div class="v">'+money(c.real)+'</div><div class="small">solo lo entregado, menos lo ya pagado</div></div></div>'+
+   '<div class="cuenta">'+
    K('Recibido',money(c.recibido),c.E.length+' entregadas','g')+K('Falta por recibir',money(c.falta),c.CAM.length+' en camino','b')+K('Total si todo llega',money(c.total),'ganancia Dropi')+
    K('Ads',money(c.ads),'gasto del periodo','r')+K('Devoluciones',money(c.devCosto),c.D.length+' devueltas · flete de retorno','r')+K('Gestión pagada',money(c.gp),c.E.length+' × '+money(gest()),'y')+K('Gestión si llega',money(c.gl),c.CAM.length+' × '+money(gest()),'y')+
-   '</div><div class="small" style="margin-top:6px">Ganancia por pedido = venta − costo − flete (el valor exacto de Dropi aparece al abrir cada pedido). Las devoluciones no pagan gestión: pagan su flete de retorno.</div></div>';
+   '</div></div><div class="small" style="margin-top:4px" title="Las devoluciones no pagan gestión: pagan su flete de retorno">Ganancia por pedido = venta − costo − flete (la exacta de Dropi se trae sola). Las devoluciones no pagan gestión.</div></div>';
   const i=$('#adsin');i.addEventListener('change',()=>{ls.set(adsKey(),num(i.value));rentab();pestana()});
 }
 /* ---------- Alarma de novedades ---------- */
@@ -565,8 +572,8 @@ function tLogi(){
   L.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const est=[...new Set(O.map(o=>o.status))].sort();
   $('#tab').innerHTML=
-   '<div class="card"><div class="row"><h2 style="margin:0">Decisiones para ti · '+pend.length+' por responder</h2><span class="sp"></span><button class="btn sm" id="ndec" type="button">+ Nueva decisión</button></div><div class="small">Lo que Claude (o tu equipo) no debe decidir solo. Marca una o varias opciones y la respuesta queda guardada con la fecha.</div>'+
-   (pend.length?pend.map(decHtml).join(''):'<div class="empty">Nada pendiente.</div>')+
+   '<div class="card"><div class="row" style="margin:0"><h2 style="margin:0" title="Lo que Claude o tu equipo no debe decidir solo. Marca una o varias opciones y la respuesta queda guardada con la fecha.">Decisiones para ti · '+pend.length+' por responder</h2>'+(pend.length?'':'<span class="small">Nada pendiente.</span>')+'<span class="sp"></span><button class="btn sm" id="ndec" type="button">+ Nueva decisión</button></div>'+
+   (pend.length?'<div class="small">Lo que Claude (o tu equipo) no debe decidir solo. Marca una o varias opciones y la respuesta queda guardada con la fecha.</div>'+pend.map(decHtml).join(''):'')+
    (resp.length?'<details style="margin-top:8px"><summary class="small">Ver las respondidas ('+resp.length+')</summary>'+resp.slice(-15).reverse().map(d=>'<div class="small" style="margin:6px 0"><b>'+E(d.q)+'</b><br>→ '+E((d.resp.sel||[]).join(' · '))+(d.resp.nota?' · '+E(d.resp.nota):'')+' <span class="mono">'+E(String(d.resp.ts||'').slice(0,16))+'</span></div>').join('')+'</details>':'')+'</div>'+
    humanoIA(O)+
    '<div class="sec">Pedidos, guías y clientes</div><div class="row"><span class="small">Sin guía ('+sg.length+')</span>'+
@@ -603,11 +610,12 @@ function humanoIA(O){
   const A={SHOPIFY:[],CHATEA:[],IA:[],H:[]};O.forEach(o=>A[actor(o)].push(o));
   const calcA=L=>{const e=L.filter(o=>o.group==='entregado'),d=L.filter(o=>o.group==='devolucion'&&!isRech(o)),c=L.filter(o=>o.group==='cancelado');return{n:L.length,ef:(e.length+d.length)?Math.round(e.length/(e.length+d.length)*100):null,gan:e.reduce((a,o)=>a+o.util,0),perd:d.reduce((a,o)=>a+(o.fl||0),0),c:c.length,e:e.length,d:d.length}};
   const prods=[...new Set(O.map(o=>(o.prod||'').split(' + ')[0]).filter(Boolean))].slice(0,12);
-  const cards=Object.keys(A).map(k=>{const s=calcA(A[k]),m=CH[k];return '<div class="card" style="border-top:3px solid '+m[1]+'"><b style="color:'+m[1]+'">'+m[0]+'</b><div style="font-size:22px;font-weight:800">'+s.n+' <span class="small">pedidos · '+(O.length?Math.round(s.n/O.length*100):0)+'%</span></div><div class="small">Efectividad <b>'+(s.ef==null?'–':s.ef+'%')+'</b> · Ganado <b class="g">'+money(s.gan)+'</b> · Perdido en devoluciones <b class="r">'+money(s.perd)+'</b> · Canceladas <b>'+s.c+'</b></div></div>'}).join('');
+  const vacios=Object.keys(A).filter(k=>!A[k].length).map(k=>CH[k][0]);
+  const cards=Object.keys(A).filter(k=>A[k].length).map(k=>{const s=calcA(A[k]),m=CH[k];return '<div class="card" style="border-top:3px solid '+m[1]+'"><b style="color:'+m[1]+'">'+m[0]+'</b><div style="font-size:22px;font-weight:800">'+s.n+' <span class="small">pedidos · '+(O.length?Math.round(s.n/O.length*100):0)+'%</span></div><div class="small">Efectividad <b>'+(s.ef==null?'–':s.ef+'%')+'</b> · Ganado <b class="g">'+money(s.gan)+'</b> · Perdido en devoluciones <b class="r">'+money(s.perd)+'</b> · Canceladas <b>'+s.c+'</b></div></div>'}).join('');
   const iaCan=KV.ia.filter(x=>x.accion==='cancelo').length;
   return '<div class="sec">Quién vende y quién se equivoca · humano contra IA</div><div class="tabs" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">'+cards+'</div>'+
-   '<div class="small">Efectividad = entregadas ÷ (entregadas + devueltas); lo que va en camino no cuenta. El canal sale del pedido de Dropi (formulario web con número de tienda, bot de Chatea) y «Claude» solo cuenta lo que anotas en el registro de la IA ('+KV.ia.length+' acciones). Lo que no está en el registro se asume equipo humano. Canceló la IA: <b>'+iaCan+'</b> · equipo: <b>'+A.H.filter(o=>o.group==='cancelado').length+'</b>. <button class="btn sm" id="nia" type="button">Anotar acción de Claude</button></div>'+
-   '<div class="tbl" style="margin-top:8px"><table><thead><tr><th>Producto</th>'+Object.keys(A).map(k=>'<th class="n" style="color:'+CH[k][1]+'">'+CH[k][0]+'</th>').join('')+'</tr></thead><tbody>'+prods.map(p=>'<tr><td>'+E(p)+'</td>'+Object.keys(A).map(k=>{const L=A[k].filter(o=>(o.prod||'').split(' + ')[0]===p),s=calcA(L);return '<td class="n">'+(L.length?L.length+' · <b>'+(s.ef==null?'–':s.ef+'%')+'</b><div class="small">'+(s.gan?'+'+money(s.gan):'')+(s.perd?' / −'+money(s.perd):'')+'</div>':'–')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>';
+   (vacios.length?'<div class="small">Sin pedidos en el periodo: '+E(vacios.join(', '))+'.</div>':'')+'<div class="small">Efectividad = entregadas ÷ (entregadas + devueltas); lo que va en camino no cuenta. El canal sale del pedido de Dropi (formulario web con número de tienda, bot de Chatea) y «Claude» solo cuenta lo que anotas en el registro de la IA ('+KV.ia.length+' acciones). Lo que no está en el registro se asume equipo humano. Canceló la IA: <b>'+iaCan+'</b> · equipo: <b>'+A.H.filter(o=>o.group==='cancelado').length+'</b>. <button class="btn sm" id="nia" type="button">Anotar acción de Claude</button></div>'+
+   '<div class="tbl" style="margin-top:8px"><table><thead><tr><th>Producto</th>'+Object.keys(A).filter(k=>A[k].length).map(k=>'<th class="n" style="color:'+CH[k][1]+'">'+CH[k][0]+'</th>').join('')+'</tr></thead><tbody>'+prods.map(p=>'<tr><td>'+E(p)+'</td>'+Object.keys(A).filter(k=>A[k].length).map(k=>{const L=A[k].filter(o=>(o.prod||'').split(' + ')[0]===p),s=calcA(L);return '<td class="n">'+(L.length?L.length+' · <b>'+(s.ef==null?'–':s.ef+'%')+'</b><div class="small">'+(s.gan?'+'+money(s.gan):'')+(s.perd?' / −'+money(s.perd):'')+'</div>':'–')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 document.addEventListener('click',e=>{if(e.target.id!=='nia')return;
   abre('<div class="row"><h3>Anotar acción de Claude</h3><span class="sp"></span><button class="btn sm" data-x type="button">Cerrar</button></div><div class="row"><div class="fld"><label>Pedido</label><input id="ip"></div><div class="fld"><label>Acción</label><select id="ia"><option value="creo">creó</option><option value="cancelo">canceló</option><option value="modifico">modificó</option><option value="reenvio">reenvió</option></select></div><div class="fld"><label>Chat o skill</label><input id="ic"></div><div class="fld grow"><label>Motivo</label><input id="im"></div></div><button class="btn gold" id="isave" type="button">Guardar</button>');
