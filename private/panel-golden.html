@@ -95,6 +95,35 @@ tr.tot td{font-weight:800;background:var(--card2)}
 .cl .head{display:flex;justify-content:space-between;gap:8px}
 .cl .stat{text-align:right;font-size:11.5px;color:var(--muted)}
 @media print{header .btn,.per,#tabs,#alarma,#tab,.ov,#rango,#msg,#gstat,input{display:none!important}body{background:#fff;color:#000}.card,.big,.cuenta>div{box-shadow:none}}
+body.emb{padding:6px clamp(8px,1.2vw,20px) 18px}
+body.emb header .brand{display:none}
+body.emb header{margin-bottom:6px;gap:6px}
+body.emb .demo{margin-bottom:6px}
+@media(max-width:899px){
+  body{padding:8px 10px 24px}
+  header{gap:6px;flex-wrap:wrap}
+  header .lbl{display:none}
+  header .btn{padding:7px 10px}
+  header .sp{display:none}
+  #upd{display:none}
+  .per{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:4px;padding-bottom:2px}
+  .per::-webkit-scrollbar{display:none}
+  .per button{flex:0 0 auto;padding:6px 12px}
+  .tabs{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none;margin:8px 0;padding-bottom:2px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:0 0 auto;padding:8px 12px}
+  .tabs button span{display:none}
+  .card{padding:11px 12px}
+  .big{padding:11px 14px}
+  .cuenta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row{gap:6px}
+  .ped{padding:9px 10px}
+  .acts .btn.sm{flex:1 1 auto;text-align:center}
+  .modal{padding:12px 12px;border-radius:14px}
+  .alarm{padding:8px 10px;margin:8px 0}
+  .sec{margin:10px 0 4px}
+  #rent .row input#adsin{width:100%!important}
+}
 </style>
 </head>
 <body>
@@ -104,8 +133,8 @@ tr.tot td{font-weight:800;background:var(--card2)}
   <div class="brand"><div class="mark">G</div><div><h1>Panel Golden</h1><div class="small" id="sub">Centro de control de tu operación contra entrega con Dropi</div></div></div>
   <span class="sp"></span>
   <span class="small" id="upd"></span><span class="chip" id="chat" title="Chatea Pro de esta cuenta de Dropi">Chatea Pro: …</span>
-  <button class="btn" id="prn" type="button" title="Imprimir el resumen">🖨 Imprimir resumen</button><button class="btn" id="csv" type="button" title="Descargar los pedidos del periodo">⬇ CSV</button><button class="btn" id="ok" type="button" title="Notificación en la pestaña cuando haya novedades">🔔 Avisarme en este equipo</button>
-  <button class="btn" id="cfg" type="button" title="Ajustes del panel">⚙</button>
+  <button class="btn" id="prn" type="button" title="Imprimir el resumen" aria-label="Imprimir el resumen">🖨<span class="lbl"> Imprimir resumen</span></button><button class="btn" id="csv" type="button" title="Descargar los pedidos del periodo" aria-label="Descargar CSV">⬇<span class="lbl"> CSV</span></button><button class="btn" id="ok" type="button" title="Avisarme en este equipo cuando haya novedades" aria-label="Avisos de novedades">🔔<span class="lbl"> Avisarme en este equipo</span></button>
+  <button class="btn" id="cfg" type="button" title="Ajustes del panel" aria-label="Ajustes del panel">⚙</button>
   <button class="btn gold" id="ref" type="button">Actualizar</button>
 </header>
 <div class="per" id="per"></div>
@@ -375,7 +404,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.det)detalle(o);
 });
 /* ---------- modal ---------- */
-function abre(h){$('#modal').innerHTML=h;$('#ov').classList.add('on')}
+function abre(h){$('#modal').innerHTML=h;$('#ov').classList.add('on');try{const fe=window.frameElement;$('#ov').style.paddingTop=fe?Math.max(12,-fe.getBoundingClientRect().top+12)+'px':''}catch(e){}}
 function cierra(){$('#ov').classList.remove('on');$('#modal').innerHTML='';TIMER&&clearTimeout(TIMER);TIMER=null;STOP=true}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-x]'))cierra()});
 /* ---------- compositor de mensajes (WhatsApp) ---------- */
@@ -523,7 +552,7 @@ function tabs(){$('#tabs').innerHTML=TABS.map(t=>'<button type="button" data-t="
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;TAB=b.dataset.t;ls.set('tab',TAB);tabs();pestana()});
 function pestana(){({logi:tLogi,efec:tEfec,fin:tFin,cli:tCli,meta:tMeta})[TAB]()}
 /* ---- Logística y CRM ---- */
-let LF='todos',LQ='',LS='';
+let LF='todos',LQ='',LS='',LMAX=20,CMAX=20;
 function tLogi(){
   const O=inRange(),sg=O.filter(sinGuia),S=sg.map(o=>({o,s:semaforo(o)})),cnt=c=>S.filter(x=>x.s.c===c).length,ade=S.filter(x=>x.s.cobro[0]==='ade').length;
   const dec=KV.dec,pend=dec.filter(d=>!d.resp),resp=dec.filter(d=>d.resp);
@@ -539,7 +568,8 @@ function tLogi(){
    '<button class="chip grn '+(LF==='v'?'on':'')+'" data-lf="v">Se puede enviar · '+cnt('g')+'</button><button class="chip yel '+(LF==='a'?'on':'')+'" data-lf="a">Enviar con un cambio · '+cnt('y')+'</button><button class="chip red '+(LF==='r'?'on':'')+'" data-lf="r">No enviar · '+cnt('r')+'</button>'+
    '<span class="small">Cobro:</span> '+chip(ade+' cobrar por adelantado','red')+' '+chip((sg.length-ade)+' contra entrega','grn')+'<button class="btn sm" data-lf="todos" type="button">Todos</button></div>'+
    '<div class="row"><input id="lq" placeholder="Buscar nombre, teléfono, guía o id" style="flex:1;min-width:220px" value="'+E(LQ)+'"><select id="ls"><option value="">Todos los estados</option>'+est.map(s=>'<option '+(s===LS?'selected':'')+'>'+E(s)+'</option>').join('')+'</select></div>'+
-   '<div class="small">'+L.length+' pedidos · se muestran '+Math.min(60,L.length)+'</div><div class="grid2" id="lst">'+L.slice(0,60).map(o=>pedCard(o)).join('')+'</div>';
+   '<div class="small">'+L.length+' pedidos · se muestran '+Math.min(LMAX,L.length)+'</div><div class="grid2" id="lst">'+L.slice(0,LMAX).map(o=>pedCard(o)).join('')+'</div>'+(L.length>LMAX?'<div class="row" style="justify-content:center"><button class="btn" id="lmas" type="button">Ver '+Math.min(20,L.length-LMAX)+' más</button></div>':'');
+  const lm=$('#lmas');if(lm)lm.onclick=()=>{LMAX+=20;tLogi()};
   $('#lq').oninput=e=>{LQ=e.target.value;clearTimeout(tLogi.t);tLogi.t=setTimeout(()=>{tLogi();const i=$('#lq');i.focus();i.setSelectionRange(LQ.length,LQ.length)},250)};
   $('#ls').onchange=e=>{LS=e.target.value;tLogi()};
   $('#ndec').onclick=nuevaDec;
@@ -644,7 +674,8 @@ function tCli(){
    '<button class="btn gold sm" id="cm1" type="button">Enviar plantilla a los '+C.length+'</button><button class="btn wa sm" id="cm2" type="button">Enviar mensajes a los '+C.length+'</button><button class="btn sm" id="cnew" type="button">+ Agregar cliente a mano</button></div>'+
    '<div class="small">'+C.length+' clientes · la huella cuenta los pedidos que están en tu base de Dropi; la de todo Dropi no la entrega la API.</div>'+
    (CLFORM?formCli():'')+(KV.shot.length?'<div class="card" style="margin-top:8px"><b>📷 '+KV.shot.length+' pantallazo(s) por leer</b><div class="small">Pídele a Claude: «lee los pantallazos de clientes del panel».</div><div class="row">'+KV.shot.map(x=>'<div><img src="'+E(x.img)+'" style="height:80px;border-radius:8px;border:1px solid var(--line)"><br><span class="small">'+E(String(x.ts).slice(0,10))+'</span> <button class="btn sm" data-shq="'+E(x.id)+'" type="button">Quitar</button></div>').join('')+'</div></div>':'')+
-   '<div class="grid2" style="margin-top:8px">'+C.slice(0,80).map(cliCard).join('')+'</div>';
+   '<div class="grid2" style="margin-top:8px">'+C.slice(0,CMAX).map(cliCard).join('')+'</div>'+(C.length>CMAX?'<div class="row" style="justify-content:center"><button class="btn" id="cmas" type="button">Ver '+Math.min(20,C.length-CMAX)+' más</button></div>':'');
+  const cm=$('#cmas');if(cm)cm.onclick=()=>{CMAX+=20;tCli()};
   const be=(i,f)=>$('#'+i).onchange=e=>{CF[f]=e.target.value;if(f==='d')CF.c='';tCli()};
   be('cd','d');be('cc','c');be('cp','p');be('co','ord');
   $('#cq').oninput=e=>{CF.q=e.target.value;clearTimeout(tCli.t);tCli.t=setTimeout(()=>{tCli();const i=$('#cq');i.focus();i.setSelectionRange(CF.q.length,CF.q.length)},250)};
@@ -766,6 +797,11 @@ if(DEMO){
   DEMOORD.forEach(o=>{if(o.group!=='devolucion'&&o.group!=='cancelado')o.fl=15900});
   $('#demo').hidden=false;document.title='Panel Golden · demostración';
 }
+/* ---------- dentro del tablero: el marco toma el alto del contenido (sin barras ni espacios vacíos) ---------- */
+const EMB=window.parent!==window;
+if(EMB){document.body.classList.add('emb');
+  const alto=()=>{try{parent.postMessage({golden:'h',h:Math.ceil(document.documentElement.scrollHeight)},'*')}catch(e){}};
+  try{new ResizeObserver(alto).observe(document.body)}catch(e){setInterval(alto,800)}window.addEventListener('load',alto);alto()}
 /* ---------- arranque ---------- */
 $('#sub').textContent=(CO?'Dropi Colombia':'Dropi')+' · centro de control de tu operación contra entrega';
 cargar();

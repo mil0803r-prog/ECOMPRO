@@ -750,7 +750,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
 <div class="wrap">
   <header>
     <div class="brand"><button type="button" class="mbtn" id="mbtn" aria-label="Abrir menú" aria-expanded="false">☰</button><img class="logo" src="/logo.png" alt="ECOMPRO" width="54" height="54"><h1><small style="display:block;font-family:var(--body);font-size:.85rem;font-weight:500;color:var(--muted)">Semáforo Dropi GT</small></h1></div>
-    <div class="meta"><button type="button" id="nt-btn" class="thm ntb" aria-haspopup="dialog" aria-expanded="false" aria-label="Avisos de ventas" title="Avisos de ventas">🔔<span class="ntn" id="nt-n" hidden>0</span></button><span class="palw"><button type="button" class="palb" id="palb" aria-haspopup="true" aria-expanded="false" title="Paleta de colores"><i></i>Paleta</button><div class="palp" id="palp" role="menu"></div></span><button type="button" id="thm" class="thm" aria-label="Cambiar entre claro y oscuro" title="Claro / Oscuro">☾ Oscuro</button> 1 mar – 28 oct 2026 · Dropi sincronizado 28 oct 09:30 · montos en GTQ salvo Meta (PEN)</div>
+    <div class="meta"><button type="button" id="nt-btn" class="thm ntb" aria-haspopup="dialog" aria-expanded="false" aria-label="Avisos de ventas" title="Avisos de ventas">🔔<span class="ntn" id="nt-n" hidden>0</span></button><span class="palw"><button type="button" class="palb" id="palb" aria-haspopup="true" aria-expanded="false" title="Paleta de colores"><i></i>Paleta</button><div class="palp" id="palp" role="menu"></div></span><button type="button" id="thm" class="thm" aria-label="Cambiar entre claro y oscuro" title="Claro / Oscuro">☾ Oscuro</button> <span class="stamp">1 mar – 28 oct 2026 · Dropi sincronizado 28 oct 09:30 · montos en GTQ salvo Meta (PEN)</span></div>
   </header>
 
   <button type="button" class="aibtn" id="ai-btn" aria-label="Abrir asistente IA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Asistente IA</span></button>
@@ -854,7 +854,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       <span id="gol-tabs" style="display:flex;gap:6px;flex-wrap:wrap"></span>
       <a id="gol-demo" href="#" style="font-size:.78rem;color:var(--muted);margin-left:auto">Ver en modo demostración</a>
     </div>
-    <iframe id="gol-frame" title="Panel Golden" loading="lazy" src="about:blank" style="width:100%;height:calc(100vh - 150px);min-height:640px;border:0;border-radius:14px;background:transparent"></iframe>
+    <iframe id="gol-frame" title="Panel Golden" loading="lazy" scrolling="no" src="about:blank" style="width:100%;height:720px;border:0;border-radius:14px;background:transparent;display:block"></iframe>
     <script>
     (function(){
       var fr=document.getElementById("gol-frame"),tb=document.getElementById("gol-tabs"),dm=document.getElementById("gol-demo");
@@ -873,6 +873,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       dm.addEventListener("click",function(ev){ev.preventDefault();demo=!demo;pinta()});
       var started=false;
       function arranca(){if(started)return;started=true;pinta();fetch("/api/dropi?a=cuentas",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.nombres)return;N=j.nombres;OC=Array.isArray(j.ocultas)?j.ocultas:OC;PA=j.pais||PA;pinta()}).catch(function(){})}
+      window.addEventListener("message",function(ev){var d=ev.data;if(ev.source===fr.contentWindow&&d&&d.golden==="h"&&d.h>200)fr.style.height=Math.min(d.h,30000)+"px"});
       new MutationObserver(function(){var p=document.getElementById("p-gol");if(p&&!p.hidden)arranca()}).observe(document.getElementById("p-gol"),{attributes:true,attributeFilter:["hidden"]});
       document.addEventListener("ec-dropi-cuentas",function(){OC=(window.ecDropiOc||[]).slice();if(started)pinta()});
     })();
@@ -4248,8 +4249,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
 /* celular */
 /* Sección Dropi a pantalla completa: sin título, sin márgenes laterales extra */
 #p-dro,#p-gol{padding-inline:0!important}
-#p-gol #gol-frame{display:block;width:100%;height:calc(100vh - 140px);min-height:640px;border-radius:var(--r)}
-@media(max-width:899px){#p-gol #gol-frame{height:calc(100vh - 198px)}}
+#p-gol #gol-frame{display:block;width:100%;border-radius:var(--r)}
 #p-dro #dropi-frame{display:block;width:100%;height:calc(100vh - 140px);min-height:640px;border-radius:var(--r)}
 @media(max-width:899px){#p-dro #dropi-frame{height:calc(100vh - 198px)}}
 @media(max-width:700px){
@@ -5759,4 +5759,22 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .rt-t{margin-top:12px}
 @media(max-width:900px){.rt-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.rt-por{grid-template-columns:1fr}}
+
+/* Espacios: una sola fila arriba en el celular, barras de las secciones con iframe compactas y sin huecos */
+.stamp{white-space:nowrap}
+@media(max-width:899px){
+  header .meta{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;max-width:100%}
+  header .meta::-webkit-scrollbar{display:none}
+  header .meta>*{flex:0 0 auto}
+  header .meta .stamp{display:none}
+  #adm-bar,#gol-bar{flex-wrap:nowrap!important;overflow-x:auto;padding:0 2px!important;margin:0 0 4px!important;scrollbar-width:none;gap:6px!important}
+  #adm-bar::-webkit-scrollbar,#gol-bar::-webkit-scrollbar{display:none}
+  #adm-bar>*,#gol-bar>*{flex:0 0 auto}
+  #adm-tabs,#gol-tabs{flex-wrap:nowrap!important}
+  #gol-demo{margin-left:6px!important}
+  #phead{margin-block:4px}
+}
+@media(min-width:900px){#gol-bar,#adm-bar{margin-bottom:6px!important}}
+/* la nota de «foto de datos» no aplica a los paneles en vivo de Dropi */
+.wrap:has(#p-gol:not([hidden]))>.foot,.wrap:has(#p-dro:not([hidden]))>.foot{display:none}
 </style>
