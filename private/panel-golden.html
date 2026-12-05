@@ -171,6 +171,7 @@ body.emb .demo{margin-bottom:6px}
   <span class="sp"></span>
   <span class="small" id="upd"></span><span class="chip" id="chat" title="Chatea Pro de esta cuenta de Dropi">Chatea Pro: …</span>
   <button class="btn" id="prn" type="button" title="Imprimir el resumen" aria-label="Imprimir el resumen">🖨<span class="lbl"> Imprimir resumen</span></button><button class="btn" id="csv" type="button" title="Descargar los pedidos del periodo" aria-label="Descargar CSV">⬇<span class="lbl"> CSV</span></button><button class="btn" id="ok" type="button" title="Avisarme en este equipo cuando haya novedades" aria-label="Avisos de novedades">🔔<span class="lbl"> Avisarme en este equipo</span></button>
+  <button class="btn" id="cnx" type="button" title="Qué está conectado y qué falta">🔌<span class="lbl"> Conexiones</span><span id="cnxn"></span></button>
   <button class="btn" id="cfg" type="button" title="Ajustes del panel" aria-label="Ajustes del panel">⚙</button>
   <button class="btn gold" id="ref" type="button">Actualizar</button>
 </header>
@@ -887,9 +888,36 @@ async function tMeta(){
   const u=$('#usag');if(u)u.onclick=()=>{ls.set(adsKey(),Math.round(T.g));rentab();msg('Listo: el gasto en anuncios del resumen ahora es '+money(T.g)+'.')};
 }
 const tMetaV=tMeta;
+
+/* ---------- Conexiones: qué está conectado y qué falta ---------- */
+async function cxLista(){
+  let j={};try{j=DEMO?{base:{ok:true},dropi:{1:{token:true,ok:true},2:{token:false},3:{token:false},4:{token:false}},chatea:{1:{token:false},2:{token:false},3:{token:false},4:{token:false}},meta:{token:false},blob:{token:false},iaKey:{token:false},waba:{id:false}}:await api('a=gsalud')}catch(e){j={}}
+  let tm=null,pg=0;try{const t=DEMO?demoTorre():await api('a=gtorre');tm=t.meta}catch(e){}
+  try{const k=DEMO?{items:[]}:await api('a=gkv&k=pago');pg=(k.items||[]).length}catch(e){}
+  const d=j.dropi||{},c=j.chatea||{},n=CTA,sf=n==='1'?'':'_'+n;
+  const L=[['Base de datos (Redis)',j.base&&j.base.ok,'Guarda decisiones, clientes y datos del panel.','Conecta Upstash Redis a Vercel (UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN).',1],
+   ['Dropi · esta cuenta',d[n]&&d[n].ok,d[n]&&d[n].token&&!d[n].ok?('Con token pero no responde: '+(d[n].motivo||'')):'Trae los pedidos.','Crea DROPI_TOKEN'+sf+' en Vercel (Sensitive) y haz Redeploy.',1],
+   ['Chatea Pro · esta cuenta',c[n]&&c[n].ok,c[n]&&c[n].token&&!c[n].ok?('Con token pero no responde: '+(c[n].motivo||'')):'Envía mensajes y plantillas por WhatsApp.','Crea CHATEA_TOKEN'+sf+' en Vercel con el token de API de tu Chatea Pro y Redeploy.',1],
+   ['Meta Ads',j.meta&&j.meta.ok,'Gasto, ROAS, presupuesto y saldo.','Crea META_ACCESS_TOKEN y META_ACCOUNTS en Vercel.',1],
+   ['WhatsApp Business (consumo)',j.waba&&j.waba.id,'Conversaciones y costo de WhatsApp.','Crea WABA_ID'+sf+' en Vercel (además de META_ACCESS_TOKEN).',0],
+   ['Torre logística',tm&&tm.filas,tm&&tm.filas?(tm.filas+' filas cargadas'):'Efectividad de todo Dropi.','Baja el archivo de la Torre de Dropi y súbelo en Efectividad.',0],
+   ['Archivos adjuntos (Blob)',j.blob&&j.blob.token,'Adjuntar PDF, imagen o audio a los mensajes.','Crea un Blob store en Vercel y conéctalo al proyecto (BLOB_READ_WRITE_TOKEN).',0],
+   ['Acciones de Claude (GOLDEN_IA_KEY)',j.iaKey&&j.iaKey.token,'Deja que Claude registre lo que hizo con tus pedidos.','Crea GOLDEN_IA_KEY en Vercel con una clave larga y Redeploy.',0],
+   ['Pagos de la tienda (Shopify)',pg>0,pg?(pg+' pagos cargados'):'Pasarela y recibido de cada pedido.','Aún no hay pagos cargados: Shopify no está conectado a este panel.',0],
+   ['Huella del cliente',false,'Historial del cliente en otras tiendas.','Solo funciona con la extensión de Dropi en tu navegador; no se conecta aquí.',0]];
+  return L;
+}
+async function conexiones(){
+  abre('<div class="row"><h3>Conexiones</h3><span class="sp"></span><button class="btn sm" data-x type="button">Cerrar</button></div><div class="small">Revisando…</div>');
+  const L=await cxLista(),f=L.filter(x=>!x[1]);
+  abre('<div class="row"><h3>Conexiones</h3><span class="sp"></span><button class="btn sm" data-x type="button">Cerrar</button></div><div class="small"><b>'+(L.length-f.length)+'</b> conectadas · <b>'+f.length+'</b> por conectar (las marcadas con * son las importantes).</div><div class="tbl"><table><thead><tr><th>Conexión</th><th>Estado</th><th>Qué falta</th></tr></thead><tbody>'+L.map(x=>'<tr><td><b>'+E(x[0])+(x[4]?' *':'')+'</b></td><td>'+(x[1]?'<span class="chip grn">conectado</span>':'<span class="chip">falta</span>')+'</td><td class="small">'+E(x[2])+(x[1]?'':'<br><b>Cómo:</b> '+E(x[3]))+'</td></tr>').join('')+'</tbody></table></div>');
+  const nb=$('#cnxn');if(nb)nb.textContent=f.length?' · '+f.length:'';
+}
+$('#cnx').onclick=conexiones;
+setTimeout(async()=>{try{const L=await cxLista(),f=L.filter(x=>!x[1]).length;const nb=$('#cnxn');if(nb)nb.textContent=f?' · '+f:' ✓'}catch(e){}},2500);
 /* ---------- ajustes, avisos ---------- */
 $('#cfg').onclick=()=>abre('<div class="row"><h3>Ajustes del panel</h3><span class="sp"></span><button class="btn sm" data-x type="button">Cerrar</button></div><div class="fld" style="max-width:300px"><label>Costo de gestión por pedido ('+(CO?'COP':'Q')+')</label><input id="gs" type="number" min="0" value="'+gest()+'"></div><div class="small">Es lo que Dropi cobra por gestionar cada pedido entregado. Entra en la cuenta paso a paso.</div><div class="sec">Chatea Pro de esta cuenta</div><div class="small">Cada cuenta de Dropi usa su propio Chatea Pro. En Vercel crea la variable <b>'+(CTA==='1'?'CHATEA_TOKEN':'CHATEA_TOKEN_'+CTA)+'</b> (Sensitive) con el token de API de tu espacio de Chatea Pro y haz Redeploy. Estado ahora: <b>'+(CHA.ok?'conectado':'sin conectar')+'</b>'+(CHA.motivo?' ('+E(CHA.motivo)+')':'')+'.</div><div class="row"><button class="btn gold" id="gsv" type="button">Guardar</button><button class="btn" id="gsl" type="button">Revisar conexiones</button></div><div id="gsr" class="small"></div>');
-document.addEventListener('click',async e=>{if(e.target.id==='gsl'){const r=$('#gsr');r.textContent='Revisando…';try{const j=DEMO?{base:{ok:true},dropi:{1:{token:true,ok:true}},chatea:{1:{token:false}},meta:{token:false},blob:{token:false},iaKey:{token:false},waba:{id:false}}:await api('a=gsalud');const ok=(x,t)=>'<div>'+(x?'✅ ':'⚠️ ')+t+'</div>';const d=j.dropi||{},c=j.chatea||{};r.innerHTML=ok(j.base&&j.base.ok,'Base de datos (Redis)')+Object.keys(d).map(n=>ok(d[n].ok,'Dropi '+n+(d[n].token?(d[n].ok?'':' · '+E(d[n].motivo||'no responde')):' · sin token'))).join('')+Object.keys(c).map(n=>ok(c[n]&&c[n].conectado,'Chatea Pro '+n+((c[n]&&c[n].conectado)?'':' · sin conectar'))).join('')+ok(j.meta&&j.meta.ok,'Meta Ads'+(j.meta&&j.meta.token?'':' · falta META_ACCESS_TOKEN'))+ok(j.waba&&j.waba.id,'WhatsApp Business (WABA_ID)')+ok(j.blob&&j.blob.token,'Blob (adjuntos)')+ok(j.iaKey&&j.iaKey.token,'Clave de acciones de Claude (GOLDEN_IA_KEY)')}catch(x){r.textContent='No se pudo revisar: '+(x.message||x)}}if(e.target.id==='gsv'){ls.set('gest',num($('#gs').value));cierra();pintar()}});
+document.addEventListener('click',async e=>{if(e.target.id==='gsl'){cierra();conexiones()}if(e.target.id==='gsv'){ls.set('gest',num($('#gs').value));cierra();pintar()}});
 $('#ok').onclick=async()=>{try{const p=await Notification.requestPermission();msg(p==='granted'?'Listo: verás el número de novedades en la pestaña mientras el panel esté abierto.':'El navegador no dio permiso para avisos.',p!=='granted')}catch(e){msg('Este navegador no soporta avisos.',true)}};
 /* ---------- demostración ---------- */
 const DEMOKV={};
