@@ -261,7 +261,7 @@ const STC={entregado:'grn',devolucion:'red',cancelado:'',novedad:'yel',proceso:'
 const chip=(t,c,x)=>'<span class="chip '+(c||'')+'" '+(x||'')+'>'+E(t)+'</span>';
 const CH={SHOPIFY:['Formulario web','#2563eb'],CHATEA:['Bot de Chatea','#9333ea'],IA:['Claude','#d97706'],H:['Equipo humano','#059669']};
 function actor(o){const ia=KV.ia.some(x=>String(x.order_id)===String(o.id));if(ia)return'IA';if(o.ch==='CHATEA')return'CHATEA';if(o.ch==='SHOPIFY')return'SHOPIFY';return'H'}
-const TRACK={SERVIENTREGA:'https://www.servientrega.com/wps/portal/Colombia/transaccional/rastreo-envio',COORDINADORA:'https://www.coordinadora.com/rastreo/rastreo-de-guia/',INTERRAPIDISIMO:'https://www.interrapidisimo.com/sigue-tu-envio/'};
+const TRACK={SERVIENTREGA:'https://www.servientrega.com/wps/portal/Colombia/transaccional/rastreo-envio',COORDINADORA:'https://www.coordinadora.com/rastreo/rastreo-de-guia/',INTERRAPIDISIMO:'https://www.interrapidisimo.com/sigue-tu-envio/',ENVIA:'https://envia.co/rastreo',TCC:'https://tcc.com.co/rastreo/',VELOCES:'https://tracking.veloces.app/'};
 function trackUrl(o){const k=String(o.carrier||'').toUpperCase().replace(/[^A-Z]/g,'');return TRACK[k]||('https://www.google.com/search?q='+encodeURIComponent((o.carrier||'')+' rastreo guía '+(o.guia||'')))}
 function copiar(t){try{navigator.clipboard.writeText(t)}catch(e){const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove()}msg('Copiado: '+t)}
 function msg(t,mal){const m=$('#msg');m.textContent=t||'';m.style.color=mal?'var(--red)':'var(--muted)'}
@@ -661,19 +661,60 @@ function tEfec(){
   const KF={Producto:prod1,Departamento:o=>o.dept||'—',Ciudad:o=>o.city||'—',Transportadora:o=>o.carrier||'—'};const keyf=EF.by2&&EF.by2!==EF.by?(o=>KF[EF.by](o)+' › '+KF[EF.by2](o)):KF[EF.by];
   const M={};Fo.forEach(o=>{const k=keyf(o);const m=M[k]=M[k]||{k,n:0,e:0,d:0,c:0,fl:0,nf:0,ent:0};m.n++;if(o.group==='entregado'){m.e++;m.ent+=o.util}else if(o.group==='devolucion')m.d++;else m.c++;if(o.fl){m.fl+=o.fl;m.nf++}});
   let R=Object.values(M).map(m=>{const cer=m.e+m.d,ef=cer?m.e/cer:null,fp=m.nf?m.fl/m.nf:0;return Object.assign(m,{cer,ef,fp,fe:ef?fp/ef:null})}).filter(m=>m.cer>=EF.min);
-  R.sort((a,b)=>EF.ord==='vol'?b.n-a.n:EF.ord==='flete'?(a.fp-b.fp):((b.ef||0)-(a.ef||0)));
+  R.sort((a,b)=>EF.ord==='vol'?b.n-a.n:EF.ord==='flete'?(a.fp-b.fp):EF.ord==='precio'?(a.fe==null?1e12:a.fe)-(b.fe==null?1e12:b.fe):((b.ef||0)-(a.ef||0)));
   const opt=(f,sel)=>[...new Set(O.map(f))].filter(Boolean).sort().map(v=>'<option '+(v===sel?'selected':'')+'>'+E(v)+'</option>').join('');
   const tot=Fo.filter(o=>o.group==='entregado'||o.group==='devolucion'),te=tot.filter(o=>o.group==='entregado').length;
   $('#tab').innerHTML='<div class="card"><div class="small">Efectividad = entregados ÷ (entregados + devueltos). Lo que sigue en camino no cuenta ni a favor ni en contra; las canceladas y rechazadas quedan fuera.</div>'+
    '<div class="row"><select id="e1"><option value="">Todos: producto</option>'+opt(prod1,EF.fp)+'</select><select id="e2"><option value="">Todos: departamento</option>'+opt(o=>o.dept,EF.fd)+'</select><select id="e3"><option value="">Todos: ciudad</option>'+opt(o=>o.city,EF.fc)+'</select><select id="e4"><option value="">Todos: transportadora</option>'+opt(o=>o.carrier,EF.ft)+'</select></div>'+
    '<div class="row"><b>📦 Mi operación</b><span class="small">'+Fo.length+' pedidos · '+te+' entregados · '+(tot.length-te)+' devueltos · efectividad '+(tot.length?Math.round(te/tot.length*100)+'%':'–')+'</span></div>'+
-   '<div class="row"><span class="small">Ver por</span><select id="eb">'+['Producto','Departamento','Ciudad','Transportadora'].map(x=>'<option '+(x===EF.by?'selected':'')+'>'+x+'</option>').join('')+'</select><span class="small">y luego por</span><select id="eb2"><option value="">(nada)</option>'+['Producto','Departamento','Ciudad','Transportadora'].filter(x=>x!==EF.by).map(x=>'<option '+(x===EF.by2?'selected':'')+'>'+x+'</option>').join('')+'</select><span class="small">mínimo</span><select id="em">'+[1,3,5,10,20,30].map(n=>'<option value="'+n+'" '+(n===EF.min?'selected':'')+'>'+n+' cerrados</option>').join('')+'</select><span class="small">ordenar</span><select id="eo"><option value="ef" '+(EF.ord==='ef'?'selected':'')+'>Mejor efectividad</option><option value="vol" '+(EF.ord==='vol'?'selected':'')+'>Más pedidos</option><option value="flete" '+(EF.ord==='flete'?'selected':'')+'>Menor flete</option></select></div>'+
+   '<div class="row"><span class="small">Ver por</span><select id="eb">'+['Producto','Departamento','Ciudad','Transportadora'].map(x=>'<option '+(x===EF.by?'selected':'')+'>'+x+'</option>').join('')+'</select><span class="small">y luego por</span><select id="eb2"><option value="">(nada)</option>'+['Producto','Departamento','Ciudad','Transportadora'].filter(x=>x!==EF.by).map(x=>'<option '+(x===EF.by2?'selected':'')+'>'+x+'</option>').join('')+'</select><span class="small">mínimo</span><select id="em">'+[1,3,5,10,20,30].map(n=>'<option value="'+n+'" '+(n===EF.min?'selected':'')+'>'+n+' cerrados</option>').join('')+'</select><span class="small">ordenar</span><select id="eo"><option value="ef" '+(EF.ord==='ef'?'selected':'')+'>Mejor efectividad</option><option value="vol" '+(EF.ord==='vol'?'selected':'')+'>Más pedidos</option><option value="flete" '+(EF.ord==='flete'?'selected':'')+'>Menor flete</option><option value="precio" '+(EF.ord==='precio'?'selected':'')+'>Menor precio (flete por entrega lograda)</option></select></div>'+
    '<div class="tbl"><table><thead><tr><th>'+EF.by+(EF.by2&&EF.by2!==EF.by?' › '+EF.by2:'')+'</th><th class="n">Pedidos</th><th class="n">Entregados</th><th class="n">Devueltos</th><th class="n">En curso</th><th>Efectividad</th><th class="n">Flete prom.</th><th class="n">Flete por entrega lograda</th></tr></thead><tbody>'+
    (R.length?R.map(m=>'<tr><td><b>'+E(m.k)+'</b></td><td class="n">'+m.n+'</td><td class="n g">'+m.e+'</td><td class="n r">'+m.d+'</td><td class="n">'+m.c+'</td><td>'+(m.ef==null?'–':'<b class="'+(m.ef>=.8?'g':m.ef>=.7?'y':'r')+'">'+Math.round(m.ef*100)+'%</b><span class="bar"><i style="width:'+Math.round(m.ef*100)+'%;background:'+(m.ef>=.8?'var(--green)':m.ef>=.7?'var(--yellow)':'var(--red)')+'"></i></span>')+'</td><td class="n">'+(m.fp?money(m.fp):'–')+'</td><td class="n">'+(m.fe?money(m.fe):'–')+'</td></tr>').join(''):'<tr><td colspan="8" class="empty">Sin filas con '+EF.min+' pedidos cerrados o más. Baja el mínimo.</td></tr>')+'</tbody></table></div>'+
    '<div class="small" style="margin-top:6px">«Flete por entrega lograda» = flete promedio ÷ efectividad: lo que pagas por cada pedido que sí llega.</div></div>'+
-   '<div class="card" style="margin-top:10px"><b>🗼 Todo Dropi · Torre logística</b><div class="warn" style="margin-top:6px">Esta parte compara tu efectividad con la de todas las tiendas de Dropi por departamento, ciudad y transportadora. Necesita el archivo de la Torre logística (lo que pasó en todo Dropi en los últimos meses) y esa información no la entrega la API de integración, así que aún no está cargada. Cuando tengas el archivo, pásamelo y lo conecto aquí. No separa por producto ni por nicho y no es una cotización viva.</div></div>';
+   '<div id="torre"></div>';
+  torre();
   [['e1','fp'],['e2','fd'],['e3','fc'],['e4','ft'],['eb','by'],['eb2','by2'],['eo','ord']].forEach(([i,k])=>$('#'+i).onchange=e=>{EF[k]=e.target.value;tEfec()});$('#em').onchange=e=>{EF.min=+e.target.value;tEfec()};
 }
+
+/* ---- Torre logística: efectividad de todo Dropi (archivo cargado por ti) ---- */
+let TO={deps:null,meta:null,sub:'trans',min:30,dep:''};
+const nz=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\bD\.?\s?C\.?\b/g,'').replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^VALLE DEL CAUCA$/,'VALLE').replace(/^BOGOTA$/,'BOGOTA');
+function csvFilas(t){
+  t=String(t||'').replace(/^﻿/,'').trim();
+  if(t[0]==='['||t[0]==='{'){try{const j=JSON.parse(t);return Array.isArray(j)?j:(j.rows||[])}catch(e){return[]}}
+  const L=t.split(/\r?\n/).filter(Boolean);if(L.length<2)return[];const d=(L[0].match(/;/g)||[]).length>(L[0].match(/,/g)||[]).length?';':',';
+  const sp=l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===d&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o.map(x=>x.trim())};
+  const H=sp(L[0]).map(x=>nz(x).toLowerCase());return L.slice(1).map(l=>{const v=sp(l),r={};H.forEach((h,i)=>r[h]=v[i]);return r})}
+function torreNorm(r){const g=(...k)=>{for(const x of k){const v=r[x];if(v!=null&&v!=='')return v}return ''};
+  const n=x=>{const v=parseFloat(String(x).replace(/\./g,'').replace(',','.'));return isFinite(v)?v:0};
+  return{dep:nz(g('departamento','dep','department')),m:nz(g('municipio','ciudad','city')),t:nz(g('transportadora','carrier')),g:n(g('generados','pedidos','generated')),e:n(g('entregados','delivered')),d:n(g('devueltos','returned')),dias:n(g('dias','días','days')),fl:n(g('flete','freight'))}}
+async function torre(){
+  const box=$('#torre');if(!box)return;
+  if(!TO.deps){box.innerHTML='<div class="card" style="margin-top:10px"><b>🗼 Todo Dropi · Torre logística</b><div class="small">Leyendo…</div></div>';try{const j=DEMO?demoTorre():await api('a=gtorre');TO.deps=j.deps||{};TO.meta=j.meta||null}catch(e){TO.deps={}}}
+  const filas=[];Object.keys(TO.deps).forEach(k=>(TO.deps[k]||[]).forEach(r=>filas.push(r)));
+  const O=ORD.filter(o=>o.group==='entregado'||o.group==='devolucion');
+  const sel=TO.dep?filas.filter(r=>r.dep===TO.dep):filas;
+  const keyT={trans:r=>r.t,dep:r=>r.dep,ciu:r=>r.dep+' › '+r.m}[TO.sub],mine={trans:o=>nz(o.carrier),dep:o=>nz(o.dept),ciu:o=>nz(o.dept)+' › '+nz(o.city)}[TO.sub];
+  const M={};sel.forEach(r=>{const k=keyT(r);if(!k||k===' › ')return;const m=M[k]=M[k]||{k,g:0,e:0,d:0,dd:0,dn:0,fl:0,fn:0};m.g+=r.g;m.e+=r.e;m.d+=r.d;if(r.dias&&r.e){m.dd+=r.dias*r.e;m.dn+=r.e}if(r.fl&&r.g){m.fl+=r.fl*r.g;m.fn+=r.g}});
+  const Y={};O.forEach(o=>{const k=mine(o);const y=Y[k]=Y[k]||{e:0,d:0};if(o.group==='entregado')y.e++;else y.d++});
+  const R=Object.values(M).map(m=>({...m,c:m.e+m.d,ef:(m.e+m.d)?m.e/(m.e+m.d):null,dias:m.dn?m.dd/m.dn:null,flp:m.fn?m.fl/m.fn:null})).filter(m=>m.c>=TO.min).sort((a,b)=>(b.ef||0)-(a.ef||0)).slice(0,40);
+  const deps=Object.keys(TO.deps).sort();
+  box.innerHTML='<div class="card" style="margin-top:10px"><div class="row"><b>🗼 Todo Dropi · Torre logística</b><span class="sp"></span>'+(TO.meta?'<span class="small">'+TO.meta.filas+' filas · '+E(TO.meta.fuente||'archivo')+' · '+new Date(TO.meta.ts).toLocaleDateString()+'</span>':'')+'</div>'+
+   (filas.length?'<div class="row">'+[['trans','Transportadoras'],['dep','Mejores departamentos'],['ciu','Mejores ciudades']].map(x=>'<button class="chip '+(TO.sub===x[0]?'on':'')+'" data-ts="'+x[0]+'">'+x[1]+'</button>').join('')+'<select id="td"><option value="">Todo el país</option>'+deps.map(d=>'<option '+(d===TO.dep?'selected':'')+'>'+E(d)+'</option>').join('')+'</select><span class="small">mín. cerrados</span><input id="tm" type="number" min="1" value="'+TO.min+'" style="width:70px"></div>'+
+   '<div class="tbl"><table><thead><tr><th>'+({trans:'Transportadora',dep:'Departamento',ciu:'Ciudad'})[TO.sub]+'</th><th class="n">Cerrados</th><th>Efectividad en todo Dropi</th><th class="n">Días prom.</th><th class="n">Flete prom.</th><th>Tu efectividad aquí</th></tr></thead><tbody>'+
+   (R.length?R.map(m=>{const y=Y[m.k],ye=y&&(y.e+y.d)?y.e/(y.e+y.d):null;return'<tr><td><b>'+E(m.k)+'</b></td><td class="n">'+m.c+'</td><td><b class="'+(m.ef>=.8?'g':m.ef>=.7?'y':'r')+'">'+Math.round(m.ef*100)+'%</b></td><td class="n">'+(m.dias==null?'–':m.dias.toFixed(1))+'</td><td class="n">'+(m.flp==null?'–':money(m.flp))+'</td><td>'+(ye==null?'<span class="small">sin pedidos tuyos</span>':'<b>'+Math.round(ye*100)+'%</b> <span class="small">('+(y.e+y.d)+')</span>')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="small">Nada llega al mínimo de cerrados; bájalo.</td></tr>')+'</tbody></table></div>':'<div class="warn" style="margin-top:6px">Aún no hay archivo cargado. Súbelo aquí (CSV o JSON con las columnas departamento, municipio, transportadora, generados, entregados, devueltos, dias, flete). La API de integración no entrega esto: sale de la Torre logística de Dropi.</div>')+
+   '<div class="row" style="margin-top:8px"><input type="file" id="tf" accept=".csv,.json,.txt"><button class="btn sm" id="tr0" type="button">Borrar archivo</button><span class="small" id="tst"></span></div>'+
+   '<div class="small" style="margin-top:6px">Compara tu efectividad con la de todo Dropi por departamento, ciudad y transportadora. No separa por producto ni por nicho y no es una cotización viva.</div></div>';
+  box.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{TO.sub=b.dataset.ts;torre()});
+  const d=$('#td');if(d)d.onchange=()=>{TO.dep=d.value;torre()};const m=$('#tm');if(m)m.onchange=()=>{TO.min=Math.max(1,+m.value||1);torre()};
+  $('#tr0').onclick=async()=>{if(!confirm('¿Borrar el archivo de la Torre?'))return;try{await post('a=gtorre',{reset:true});TO.deps={};TO.meta=null;torre()}catch(e){msg('No se pudo borrar.',true)}};
+  $('#tf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const st=$('#tst');st.textContent='Leyendo…';
+    try{const R2=csvFilas(await f.text()).map(torreNorm).filter(r=>r.dep&&(r.g||r.e||r.d));if(!R2.length){st.textContent='No encontré filas válidas (revisa las columnas).';return}
+      const by={};R2.forEach(r=>(by[r.dep]=by[r.dep]||[]).push(r));await post('a=gtorre',{reset:true});let n=0;
+      for(const k of Object.keys(by)){st.textContent='Subiendo '+k+'…';await post('a=gtorre',{dep:k,rows:by[k]});n+=by[k].length}
+      await post('a=gtorre',{meta:{filas:n,fuente:f.name}});TO.deps=null;torre()}catch(x){st.textContent='No se pudo subir: '+(x.message||x)}};
+}
+function demoTorre(){const D={VALLE:['CALI','PALMIRA'],ANTIOQUIA:['MEDELLIN','BELLO'],CUNDINAMARCA:['BOGOTA','SOACHA']},C=['SERVIENTREGA','COORDINADORA','ENVIA'],deps={};let k=3;Object.keys(D).forEach(d=>{deps[d]=[];D[d].forEach(m=>C.forEach(t=>{k++;const g=200+k*13;deps[d].push({dep:d,m,t,g,e:Math.round(g*(.6+(k%5)*.07)),d:Math.round(g*(.2-(k%4)*.03)),dias:3+k%4,fl:15900})}))});return{deps,meta:{ts:Date.now(),filas:18,fuente:'demo.csv'}}}
 /* ---- Finanzas ---- */
 function tFin(){
   const O=inRange(),c=calc(O),dec=c.E.length+c.D.length;
@@ -776,7 +817,7 @@ function factorDef(mon){ // moneda de la cuenta de Meta → moneda de este panel
   if(CO){if(mon==='COP')return 1;if(mon==='USD')return (MT.trm&&MT.trm.trm)||0;return 0}
   if(mon==='GTQ')return 1;if(mon==='PEN')return 1/rateSolQ();return 0;
 }
-async function tMeta(){
+async function tMetaAlm(){
   $('#tab').innerHTML='<div class="card"><b>Pauta Meta</b><div class="small">Leyendo el gasto guardado de Meta…</div></div>';
   let j=null;try{j=DEMO?demoMeta():await fetch('/api/meta-sync',{credentials:'same-origin',cache:'no-store'}).then(r=>r.json())}catch(e){}
   if(CO&&!MT.trm){try{MT.trm=await api('a=trm')}catch(e){MT.trm={trm:0}}}
@@ -803,15 +844,52 @@ async function tMeta(){
    '<div class="tbl"><table><thead><tr>'+th('nom','Nombre')+'<th>Cuenta</th>'+th('sp','Gasto',1)+th('pu','Compras',1)+th('cv','Conversaciones',1)+th('cpa','CPA',1)+'</tr></thead><tbody>'+
    (rows.length?rows.slice(0,60).map(m=>'<tr><td>'+E(m.nom)+(m.est==='ACTIVE'?' <span class="chip grn">activo</span>':'')+'</td><td class="mono">'+E(m.cta)+'</td><td class="n">'+money(m.sp)+'</td><td class="n">'+m.pu+'</td><td class="n">'+m.cv+'</td><td class="n">'+(m.cpa==null?'–':money(m.cpa))+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">Sin datos.</td></tr>')+'</tbody></table></div>'+
    '<div class="small" style="margin-top:8px">El presupuesto diario y el saldo de cada cuenta, la separación «landing contra WhatsApp» y el ROAS necesitan datos que el tablero no guarda de Meta (valor de las compras) o que vienen de Chatea y del pixel.</div></div>';
-  $('#tab').querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{MT.tab=b.dataset.mt;tMeta()});
-  $('#tab').querySelectorAll('[data-ms]').forEach(h=>h.onclick=()=>{const k=h.dataset.ms;if(MT.sort===k)MT.dir*=-1;else{MT.sort=k;MT.dir=k==='nom'?1:-1}tMeta()});
-  $('#tab').querySelectorAll('[data-mon]').forEach(sel=>sel.onchange=()=>{ls.set('mon_'+sel.dataset.mon,sel.value);ls.set('fac_'+sel.dataset.mon,null);tMeta()});
-  $('#tab').querySelectorAll('[data-fac]').forEach(i=>i.onchange=()=>{ls.set('fac_'+i.dataset.fac,num(i.value));tMeta()});
+  $('#tab').querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{MT.tab=b.dataset.mt;(MT.vivo?tMetaV:tMetaAlm)()});
+  $('#tab').querySelectorAll('[data-ms]').forEach(h=>h.onclick=()=>{const k=h.dataset.ms;if(MT.sort===k)MT.dir*=-1;else{MT.sort=k;MT.dir=k==='nom'?1:-1}tMetaAlm()});
+  $('#tab').querySelectorAll('[data-mon]').forEach(sel=>sel.onchange=()=>{ls.set('mon_'+sel.dataset.mon,sel.value);ls.set('fac_'+sel.dataset.mon,null);tMetaAlm()});
+  $('#tab').querySelectorAll('[data-fac]').forEach(i=>i.onchange=()=>{ls.set('fac_'+i.dataset.fac,num(i.value));tMetaAlm()});
   const u=$('#usag');if(u)u.onclick=()=>{ls.set(adsKey(),Math.round(T.sp));rentab();msg('Listo: el gasto en anuncios del resumen ahora es '+money(T.sp)+'.')};
 }
+
+/* ---- Pauta Meta en vivo (a=gmeta): presupuesto, saldo, compras, valor, ROAS, landing vs WhatsApp ---- */
+async function tMeta(){
+  $('#tab').innerHTML='<div class="card"><b>Pauta Meta</b><div class="small">Leyendo Meta…</div></div>';
+  const r=rango(),h=hoy(),de=r.d>'2000'?r.d:addD(h,-29),a=r.h<h?r.h:h;
+  let j=null;try{j=DEMO?demoGmeta():await api('a=gmeta&from='+de+'&to='+a)}catch(e){}
+  if(!j||j.sinToken||!(j.cuentas||[]).length){MT.vivo=false;return tMetaAlm()}
+  MT.vivo=true;
+  if(CO&&!MT.trm){try{MT.trm=await api('a=trm')}catch(e){MT.trm={trm:0}}}
+  const fm=n=>(+n||0).toLocaleString('es-CO',{maximumFractionDigits:2});
+  const cu=j.cuentas.map(c=>{const fac=ls.get('fac_'+c.id,null),f=fac!=null?+fac:factorDef(c.moneda);return Object.assign({},c,{f,k:k=>(+k||0)*f})});
+  const T={g:0,pu:0,va:0,cv:0,pr:0,sa:0,lg:0,lc:0,lv:0,wg:0,wc:0,sinF:false};
+  cu.forEach(c=>{if(!c.f)T.sinF=true;T.g+=c.k(c.gasto);T.pu+=c.compras;T.va+=c.k(c.valor);T.cv+=c.conv;T.pr+=c.k(c.presupuestoDia);T.sa+=c.k(c.saldo);const d=c.destinos||{};T.lg+=c.k((d.landing||{}).gasto);T.lc+=(d.landing||{}).compras||0;T.lv+=c.k((d.landing||{}).valor);T.wg+=c.k((d.whatsapp||{}).gasto);T.wc+=(d.whatsapp||{}).conv||0});
+  const O=inRange().filter(o=>o.group!=='cancelado'&&!isRech(o)),tk=O.length?O.reduce((x,o)=>x+(+o.total||0),0)/O.length:0;
+  const K=(t,v,sb,c)=>'<div style="--tc:'+(c||'var(--accent)')+'"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="s">'+sb+'</div></div>';
+  const rows=MT.tab==='conj'?cu.flatMap(c=>(c.conj||[]).map(x=>Object.assign({cta:c.nombre,f:c.f},x))):cu.flatMap(c=>(c.camp||[]).map(x=>Object.assign({cta:c.nombre,f:c.f},x)));
+  rows.forEach(m=>{m.sp=m.gasto*m.f;m.va2=m.valor*m.f;m.roas=m.sp?m.va2/m.sp:null;m.cpa=m.compras?m.sp/m.compras:(m.conv?m.sp/m.conv:null)});
+  rows.sort((x,y)=>((x[MT.sort]==null?-1:x[MT.sort])-(y[MT.sort]==null?-1:y[MT.sort]))*MT.dir);
+  const th=(k,t,n)=>'<th class="'+(n?'n':'')+'" data-ms="'+k+'" style="cursor:pointer">'+t+(MT.sort===k?(MT.dir<0?' ▼':' ▲'):'')+'</th>';
+  const roas=T.g?T.va/T.g:null;
+  $('#tab').innerHTML='<div class="card"><b>Pauta Meta</b> <span class="small">'+E(de)+' a '+E(a)+' · leído de Meta ahora'+(j.fallas&&Object.keys(j.fallas).length?' · '+Object.keys(j.fallas).length+' cuenta(s) no respondieron':'')+'</span>'+
+   (T.sinF?'<div class="warn" style="margin-top:6px">Una cuenta está en una moneda sin factor: pon el factor abajo para sumarla.</div>':'')+
+   '<div class="row7" style="margin-top:8px">'+K('Gasto',money(T.g),'en anuncios','var(--red)')+K('Compras',fm(T.pu),'las que Meta acredita','var(--green)')+K('Valor de compras',money(T.va),'según el pixel','var(--green)')+K('ROAS atribuido',roas==null?'–':fm(roas)+'x','valor ÷ gasto','var(--blue)')+K('CPA',T.pu?money(T.g/T.pu):'–','gasto ÷ compras','var(--yellow)')+K('Ticket real',tk?money(tk):'–','de tus pedidos del período','var(--accent)')+K('Presupuesto diario',money(T.pr),'campañas activas','var(--blue)')+'</div>'+
+   '<div class="row" style="margin-top:8px"><span class="small">Saldo / deuda de las cuentas: <b>'+money(T.sa)+'</b></span>'+(CO?'<span class="small">· TRM '+(MT.trm&&MT.trm.trm?'<b>$'+fm(MT.trm.trm)+'</b>':'no disponible')+'</span>':'')+'</div></div>'+
+   '<div class="card" style="margin-top:10px"><b>Landing contra WhatsApp</b><div class="small">Se separa por el destino de cada conjunto: sitio web (landing) o mensajes (WhatsApp).</div><div class="row7" style="margin-top:8px">'+K('Landing · gasto',money(T.lg),T.lc+' compras','var(--blue)')+K('Landing · ROAS',T.lg?fm(T.lv/T.lg)+'x':'–','valor ÷ gasto','var(--blue)')+K('WhatsApp · gasto',money(T.wg),fm(T.wc)+' conversaciones','var(--green)')+K('WhatsApp · por conversación',T.wc?money(T.wg/T.wc):'–','gasto ÷ conversaciones','var(--green)')+'</div>'+
+   '<div class="row" style="margin-top:8px"><button class="btn sm" id="wab" type="button">Ver consumo de WhatsApp Business</button><span class="small" id="wat"></span></div></div>'+
+   '<div class="card" style="margin-top:10px"><b>Cuentas</b><div class="tbl"><table><thead><tr><th>Cuenta</th><th>Moneda</th><th class="n">Gasto</th><th class="n">Compras</th><th class="n">Presupuesto/día</th><th class="n">Saldo</th><th class="n">Factor a '+(CO?'COP':'Q')+'</th></tr></thead><tbody>'+cu.map(c=>'<tr><td>'+E(c.nombre)+'</td><td>'+E(c.moneda)+'</td><td class="n">'+fm(c.gasto)+'</td><td class="n">'+c.compras+'</td><td class="n">'+fm(c.presupuestoDia)+'</td><td class="n">'+fm(c.saldo)+'</td><td class="n"><input data-fv="'+E(c.id)+'" type="number" step="any" value="'+(c.f||'')+'" style="width:90px"></td></tr>').join('')+'</tbody></table></div></div>'+
+   '<div class="card" style="margin-top:10px"><div class="row">'+[['camp','Campañas'],['conj','Conjuntos']].map(x=>'<button class="chip '+(MT.tab===x[0]?'on':'')+'" data-mt="'+x[0]+'">'+x[1]+'</button>').join('')+'<span class="small">Toca una columna para ordenar.</span></div><div class="tbl"><table><thead><tr>'+th('nombre','Nombre')+'<th>Cuenta</th>'+th('sp','Gasto',1)+th('compras','Compras',1)+th('va2','Valor',1)+th('roas','ROAS',1)+th('cpa','CPA',1)+'</tr></thead><tbody>'+
+   (rows.length?rows.slice(0,60).map(m=>'<tr><td>'+E(m.nombre)+(m.estado==='ACTIVE'?' <span class="chip grn">activo</span>':'')+(m.destino?' <span class="small">'+E(m.destino)+'</span>':'')+'</td><td class="small">'+E(m.cta)+'</td><td class="n">'+money(m.sp)+'</td><td class="n">'+m.compras+'</td><td class="n">'+money(m.va2)+'</td><td class="n">'+(m.roas==null?'–':fm(m.roas)+'x')+'</td><td class="n">'+(m.cpa==null?'–':money(m.cpa))+'</td></tr>').join(''):'<tr><td colspan="7" class="small">Sin datos en el período.</td></tr>')+'</tbody></table></div></div>'+
+   '<div class="small" style="margin-top:8px">El ROAS es el que acredita el pixel de Meta, no el de tus entregas reales. Orgánico, Google e Instagram necesitan el origen de cada pedido (Chatea o pixel propio) y no se leen aquí.</div>';
+  $('#tab').querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{MT.tab=b.dataset.mt;tMetaV()});
+  $('#tab').querySelectorAll('[data-ms]').forEach(x=>x.onclick=()=>{const k=x.dataset.ms;if(MT.sort===k)MT.dir*=-1;else{MT.sort=k;MT.dir=k==='nombre'?1:-1}tMetaV()});
+  $('#tab').querySelectorAll('[data-fv]').forEach(i=>i.onchange=()=>{ls.set('fac_'+i.dataset.fv,num(i.value));tMetaV()});
+  $('#wab').onclick=async()=>{const t=$('#wat');t.textContent='Leyendo…';try{const w=DEMO?{conv:420,costo:38.5,categorias:{MARKETING:{conv:300,costo:30},SERVICE:{conv:120,costo:8.5}}}:await api('a=gwaba&from='+de+'&to='+a);t.innerHTML=w.error?E(w.error):w.sinConfig?E(w.motivo):'<b>'+fm(w.conv)+'</b> conversaciones · costo <b>'+fm(w.costo)+'</b> (moneda de la cuenta de WhatsApp)'+Object.keys(w.categorias||{}).map(k=>' · '+E(k)+' '+fm(w.categorias[k].conv)).join('')}catch(e){t.textContent='No se pudo leer.'}};
+  const u=$('#usag');if(u)u.onclick=()=>{ls.set(adsKey(),Math.round(T.g));rentab();msg('Listo: el gasto en anuncios del resumen ahora es '+money(T.g)+'.')};
+}
+const tMetaV=tMeta;
 /* ---------- ajustes, avisos ---------- */
-$('#cfg').onclick=()=>abre('<div class="row"><h3>Ajustes del panel</h3><span class="sp"></span><button class="btn sm" data-x type="button">Cerrar</button></div><div class="fld" style="max-width:300px"><label>Costo de gestión por pedido ('+(CO?'COP':'Q')+')</label><input id="gs" type="number" min="0" value="'+gest()+'"></div><div class="small">Es lo que Dropi cobra por gestionar cada pedido entregado. Entra en la cuenta paso a paso.</div><div class="sec">Chatea Pro de esta cuenta</div><div class="small">Cada cuenta de Dropi usa su propio Chatea Pro. En Vercel crea la variable <b>'+(CTA==='1'?'CHATEA_TOKEN':'CHATEA_TOKEN_'+CTA)+'</b> (Sensitive) con el token de API de tu espacio de Chatea Pro y haz Redeploy. Estado ahora: <b>'+(CHA.ok?'conectado':'sin conectar')+'</b>'+(CHA.motivo?' ('+E(CHA.motivo)+')':'')+'.</div><div class="row"><button class="btn gold" id="gsv" type="button">Guardar</button></div>');
-document.addEventListener('click',e=>{if(e.target.id==='gsv'){ls.set('gest',num($('#gs').value));cierra();pintar()}});
+$('#cfg').onclick=()=>abre('<div class="row"><h3>Ajustes del panel</h3><span class="sp"></span><button class="btn sm" data-x type="button">Cerrar</button></div><div class="fld" style="max-width:300px"><label>Costo de gestión por pedido ('+(CO?'COP':'Q')+')</label><input id="gs" type="number" min="0" value="'+gest()+'"></div><div class="small">Es lo que Dropi cobra por gestionar cada pedido entregado. Entra en la cuenta paso a paso.</div><div class="sec">Chatea Pro de esta cuenta</div><div class="small">Cada cuenta de Dropi usa su propio Chatea Pro. En Vercel crea la variable <b>'+(CTA==='1'?'CHATEA_TOKEN':'CHATEA_TOKEN_'+CTA)+'</b> (Sensitive) con el token de API de tu espacio de Chatea Pro y haz Redeploy. Estado ahora: <b>'+(CHA.ok?'conectado':'sin conectar')+'</b>'+(CHA.motivo?' ('+E(CHA.motivo)+')':'')+'.</div><div class="row"><button class="btn gold" id="gsv" type="button">Guardar</button><button class="btn" id="gsl" type="button">Revisar conexiones</button></div><div id="gsr" class="small"></div>');
+document.addEventListener('click',async e=>{if(e.target.id==='gsl'){const r=$('#gsr');r.textContent='Revisando…';try{const j=DEMO?{base:{ok:true},dropi:{1:{token:true,ok:true}},chatea:{1:{token:false}},meta:{token:false},blob:{token:false},iaKey:{token:false},waba:{id:false}}:await api('a=gsalud');const ok=(x,t)=>'<div>'+(x?'✅ ':'⚠️ ')+t+'</div>';const d=j.dropi||{},c=j.chatea||{};r.innerHTML=ok(j.base&&j.base.ok,'Base de datos (Redis)')+Object.keys(d).map(n=>ok(d[n].ok,'Dropi '+n+(d[n].token?(d[n].ok?'':' · '+E(d[n].motivo||'no responde')):' · sin token'))).join('')+Object.keys(c).map(n=>ok(c[n]&&c[n].conectado,'Chatea Pro '+n+((c[n]&&c[n].conectado)?'':' · sin conectar'))).join('')+ok(j.meta&&j.meta.ok,'Meta Ads'+(j.meta&&j.meta.token?'':' · falta META_ACCESS_TOKEN'))+ok(j.waba&&j.waba.id,'WhatsApp Business (WABA_ID)')+ok(j.blob&&j.blob.token,'Blob (adjuntos)')+ok(j.iaKey&&j.iaKey.token,'Clave de acciones de Claude (GOLDEN_IA_KEY)')}catch(x){r.textContent='No se pudo revisar: '+(x.message||x)}}if(e.target.id==='gsv'){ls.set('gest',num($('#gs').value));cierra();pintar()}});
 $('#ok').onclick=async()=>{try{const p=await Notification.requestPermission();msg(p==='granted'?'Listo: verás el número de novedades en la pestaña mientras el panel esté abierto.':'El navegador no dio permiso para avisos.',p!=='granted')}catch(e){msg('Este navegador no soporta avisos.',true)}};
 /* ---------- demostración ---------- */
 const DEMOKV={};
@@ -828,6 +906,7 @@ function demoApi(path,opt){
   if(/a=gdetalle/.test(path)){const id=(path.match(/id=(\d+)/)||[])[1],o=DEMOORD.find(x=>String(x.id)===id)||{};return Promise.resolve({id,guia:o.guia||'',transportadora:o.carrier,pdf:'',estado:o.status,recaudo:'CON RECAUDO',factura:false,movs:(o.mov||[]).map(m=>({f:m.d,c:m.n,e:''})),hist:[{f:o.date,e:'PENDIENTE CONFIRMACION',n:'',u:'Demo',c:false},{f:o.upd,e:o.status,n:'',u:'Demo',c:false}],wallet:[],bodega:{n:'Bodega demo',c:'Bogotá',d:'Calle 1 # 2-3',t:'3000000000'},dinero:{total:o.total,flete:o.fl,ganancia:o.util,recaudo:o.total},faltan:[]})}
   return Promise.resolve({});
 }
+function demoGmeta(){return{desde:'',hasta:'',fallas:{},cuentas:[{id:'act_1',nombre:'Cuenta Demo',moneda:'USD',presupuestoDia:30,saldo:12,gasto:210,compras:34,valor:1450,conv:120,destinos:{landing:{gasto:130,compras:34,valor:1450},whatsapp:{gasto:80,conv:120},otros:{gasto:0}},camp:[{id:'k1',nombre:'VENTA - Botella Térmica Nova',estado:'ACTIVE',gasto:130,compras:34,valor:1450,conv:0},{id:'k2',nombre:'MENSAJES - Hogar',estado:'ACTIVE',gasto:80,compras:0,valor:0,conv:120}],conj:[{id:'j1',nombre:'Abierto',campId:'k1',estado:'ACTIVE',destino:'Landing',gasto:130,compras:34,valor:1450,conv:0}]}]}}
 function demoMeta(){return{cur:{cuentas:{'1000000000001':{campanas:[{id:'k1',nombre:'VENTA - Botella Térmica Nova - OPEN',estado:'ACTIVE'},{id:'k2',nombre:'MENSAJES - Hogar y botellas - FRIO',estado:'ACTIVE'}],conjuntos:[{id:'j1',nombre:'Abierto',campId:'k1',estado:'ACTIVE'},{id:'j2',nombre:'Intereses',campId:'k2',estado:'ACTIVE'}],anuncios:[{id:'a1',nombre:'Video 1',conjId:'j1',estado:'ACTIVE'},{id:'a2',nombre:'Imagen 3',conjId:'j2',estado:'ACTIVE'}],acum:[{id:'a1',sp:300500,pu:47,cv:0},{id:'a2',sp:274500,pu:0,cv:48}]}}}}}
 let DEMOORD=[];
 if(DEMO){
