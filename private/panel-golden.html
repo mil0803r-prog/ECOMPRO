@@ -15,11 +15,13 @@
  --green:#3fc97b;--greenbg:rgba(63,201,123,.15);--yellow:#e0a92a;--yellowbg:rgba(224,169,42,.16);--red:#f2685a;--redbg:rgba(242,104,90,.15);--blue:#38bdf8;--bluebg:rgba(56,189,248,.14)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:linear-gradient(170deg,var(--bg),var(--bg2));color:var(--tx);font-family:Inter,system-ui,sans-serif;padding:12px clamp(10px,1.4vw,24px) 50px;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+#msg:empty,#gstat:empty,#alarma:empty,#upd:empty{display:none}
+#msg,#gstat{margin:2px 0}
+body{margin:0;background:linear-gradient(170deg,var(--bg),var(--bg2));color:var(--tx);font-family:Inter,system-ui,sans-serif;padding:6px clamp(6px,.8vw,14px) 24px;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
 .wrap{max-width:1640px;margin:0 auto}
 a{color:var(--gold)}
 .demo{background:var(--yellowbg);color:var(--yellow);border:1px solid var(--yellow);border-radius:10px;text-align:center;font-weight:700;font-size:12px;padding:5px;margin-bottom:10px}
-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .brand{display:flex;align-items:center;gap:10px}
 .mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;font-weight:800;color:var(--onacc);font-size:20px;box-shadow:0 6px 18px color-mix(in srgb,var(--gold) 35%,transparent)}
 h1{margin:0;font-size:20px;font-weight:800}
@@ -35,47 +37,47 @@ button{cursor:pointer}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px}
 input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--gold) 50%,transparent);border-color:var(--gold)}
-.per{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center}
-.per button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.per{display:flex;gap:5px;flex-wrap:wrap;margin:0;align-items:center}
+.per button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;color:var(--muted)}
 .per button.on{background:linear-gradient(135deg,var(--gold),var(--gold2));border-color:var(--gold);color:var(--onacc)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
-.sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:14px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 12px}
+.sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:8px 0 4px}
 h2{font-size:15px;margin:0 0 8px}
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.big{border:1.5px solid var(--green);border-radius:var(--radius);padding:14px 18px;background:var(--card)}
-.big .v{font-size:clamp(24px,3.4vw,38px);font-weight:800;color:var(--green)}
+.big{border:1.5px solid var(--green);border-radius:var(--radius);padding:8px 14px;background:var(--card)}
+.big .v{font-size:clamp(22px,2.6vw,30px);font-weight:800;color:var(--green);line-height:1.15}
 .big.neg .v{color:var(--red)}.big.neg{border-color:var(--red)}
 .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.cuenta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
-.cuenta>div{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--card)}
-.cuenta .v{font-size:18px;font-weight:800;margin-top:2px}.cuenta .s{font-size:11px;color:var(--muted)}
+.cuenta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px}
+.cuenta>div{border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--card)}
+.cuenta .v{font-size:17px;font-weight:800;margin-top:1px}.cuenta .s{font-size:11px;color:var(--muted)}
 .g{color:var(--green)}.r{color:var(--red)}.y{color:var(--yellow)}.b{color:var(--blue)}
-.alarm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1.5px solid var(--red);background:var(--redbg);border-radius:12px;padding:10px 14px;margin:12px 0}
+.alarm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1.5px solid var(--red);background:var(--redbg);border-radius:12px;padding:6px 12px;margin:6px 0}
 .alarm b.t{color:var(--red);font-weight:800}
 .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;background:var(--card)}
 .chip.red{border-color:var(--red);color:var(--red);background:var(--redbg)}.chip.yel{border-color:var(--yellow);color:var(--yellow);background:var(--yellowbg)}
 .chip.blu{border-color:var(--blue);color:var(--blue);background:var(--bluebg)}.chip.grn{border-color:var(--green);color:var(--green);background:var(--greenbg)}
 .chip.on{outline:2px solid var(--gold)}
-.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:12px 0}
-.tabs button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;margin:6px 0}
+.tabs button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
 .tabs button b{display:block;font-size:13.5px}.tabs button span{font-size:11px;color:var(--muted)}
 .tabs button.on{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:1000px){.hero,.grid2{grid-template-columns:1fr}}
-.ped{border:1px solid var(--line);border-left:4px solid var(--c,var(--blue));border-radius:12px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.ped{border:1px solid var(--line);border-left:4px solid var(--c,var(--blue));border-radius:12px;padding:8px 10px;background:var(--card);display:flex;flex-direction:column;gap:4px}
 .ped .top{display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
 .ped .nm{font-weight:700;font-size:13px}.ped .mt{font-size:11.5px;color:var(--muted)}
 .acts{display:flex;gap:5px;flex-wrap:wrap}
 .tbl{overflow:auto;border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:12.5px}
-th{background:var(--card2);color:var(--muted);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:8px 10px;white-space:nowrap}
-td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+th{background:var(--card2);color:var(--muted);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:6px 9px;white-space:nowrap}
+td{padding:6px 9px;border-top:1px solid var(--line);vertical-align:top}
 th.n,td.n{text-align:right}
 tr.tot td{font-weight:800;background:var(--card2)}
 .bar{display:inline-block;width:70px;height:7px;background:var(--line);border-radius:4px;vertical-align:middle;margin-left:6px;overflow:hidden}
 .bar i{display:block;height:100%}
 .empty{color:var(--muted);padding:14px;text-align:center;font-size:13px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 10px;z-index:50;overflow:auto}
 .ov.on{display:flex}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:900px;width:100%;padding:16px 18px;box-shadow:var(--shadow)}
@@ -95,7 +97,7 @@ tr.tot td{font-weight:800;background:var(--card2)}
 .cl .head{display:flex;justify-content:space-between;gap:8px}
 .cl .stat{text-align:right;font-size:11.5px;color:var(--muted)}
 @media print{header .btn,.per,#tabs,#alarma,#tab,.ov,#rango,#msg,#gstat,input{display:none!important}body{background:#fff;color:#000}.card,.big,.cuenta>div{box-shadow:none}}
-body.emb{padding:6px clamp(8px,1.2vw,20px) 18px}
+body.emb{padding:2px clamp(4px,.6vw,10px) 14px}
 body.emb header .brand{display:none}
 body.emb header{margin-bottom:6px;gap:6px}
 body.emb .demo{margin-bottom:6px}
@@ -106,6 +108,9 @@ body.emb .demo{margin-bottom:6px}
   header .btn{padding:7px 10px}
   header .sp{display:none}
   #upd{display:none}
+  header{gap:4px}
+  header .btn{padding:6px 8px}
+  #chat{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .per{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:4px;padding-bottom:2px}
   .per::-webkit-scrollbar{display:none}
   .per button{flex:0 0 auto;padding:6px 12px}
@@ -131,15 +136,15 @@ body.emb .demo{margin-bottom:6px}
 <div id="demo" class="demo" hidden>Modo demostración · datos simulados</div>
 <header>
   <div class="brand"><div class="mark">G</div><div><h1>Panel Golden</h1><div class="small" id="sub">Centro de control de tu operación contra entrega con Dropi</div></div></div>
+  <div class="per" id="per"></div>
+  <div class="row" id="rango" hidden style="margin:0"><input type="date" id="rd"><span class="small">a</span><input type="date" id="rh"></div>
   <span class="sp"></span>
   <span class="small" id="upd"></span><span class="chip" id="chat" title="Chatea Pro de esta cuenta de Dropi">Chatea Pro: …</span>
   <button class="btn" id="prn" type="button" title="Imprimir el resumen" aria-label="Imprimir el resumen">🖨<span class="lbl"> Imprimir resumen</span></button><button class="btn" id="csv" type="button" title="Descargar los pedidos del periodo" aria-label="Descargar CSV">⬇<span class="lbl"> CSV</span></button><button class="btn" id="ok" type="button" title="Avisarme en este equipo cuando haya novedades" aria-label="Avisos de novedades">🔔<span class="lbl"> Avisarme en este equipo</span></button>
   <button class="btn" id="cfg" type="button" title="Ajustes del panel" aria-label="Ajustes del panel">⚙</button>
   <button class="btn gold" id="ref" type="button">Actualizar</button>
 </header>
-<div class="per" id="per"></div>
-<div class="row" id="rango" hidden><input type="date" id="rd"><span class="small">a</span><input type="date" id="rh"></div>
-<div id="msg" class="small" role="status" style="min-height:16px"></div><div id="gstat" class="small" role="status"></div>
+<div id="msg" class="small" role="status"></div><div id="gstat" class="small" role="status"></div>
 
 <div id="rent"></div>
 <div id="alarma"></div>
@@ -289,7 +294,7 @@ async function traerGanancia(){
   }catch(e){GANST.msg='No se pudo traer toda la ganancia exacta: '+e.message}
   GANST.activo=false;gstat();
 }
-function gstat(){const e=$('#gstat');if(e)e.textContent=GANST.msg||(GANST.total?'Ganancia exacta de Dropi: '+GANST.hechos+' de '+GANST.total+' pedidos.':'')}
+function gstat(){const e=$('#gstat');if(e)e.textContent=GANST.msg||''}
 /* ---------- avisos del navegador ---------- */
 let PREVNOV=null;
 function avisaNov(){
@@ -319,7 +324,7 @@ function rentab(){
   const O=inRange(),c=calc(O),r=rango();
   const K=(t,v,s,cl)=>'<div><div class="k">'+t+'</div><div class="v '+(cl||'')+'">'+v+'</div><div class="s">'+s+'</div></div>';
   $('#rent').innerHTML=
-   '<div class="card"><div class="row"><b>Rentabilidad · ventas de Dropi contra el gasto</b><span class="small">'+O.length+' órdenes · '+E(r.l)+'</span><span class="sp"></span>'+
+   '<div class="card"><div class="row"><b>Rentabilidad · ventas de Dropi contra el gasto</b><span class="small">'+O.length+' órdenes · '+E(r.l)+(O.length?'':' · prueba 7d o 30d')+'</span><span class="sp"></span>'+
    '<label class="small">Gasto en anuncios del periodo ('+(CO?'COP':'Q')+')</label><input id="adsin" type="number" min="0" step="1" style="width:130px" value="'+(ads()||'')+'" placeholder="0">'+
    '</div><div class="small">'+c.E.length+' entregadas · '+c.CAM.length+' en camino · '+c.D.length+' devueltas · '+c.C.length+' canceladas'+(c.R.length?' · '+c.R.length+' rechazadas':'')+' · '+c.PEND.length+' sin guía. Canceladas y rechazadas no cuentan: nunca salieron.'+(HIST.anul?' '+HIST.anul+' pedido(s) con id viejo (editados en Dropi) no se cuentan dos veces.':'')+(HIST.old?' Incluye '+HIST.old+' pedidos anteriores guardados en tu base.':'')+'</div>'+
    '<div class="hero" style="margin-top:10px">'+
@@ -344,7 +349,7 @@ function alarma(){
   const L=N.map(o=>({o,h:horasNov(o)}));
   const v=L.filter(x=>x.h>=48),p=L.filter(x=>x.h>=24&&x.h<48),n=L.filter(x=>x.h<24);
   try{document.title=(N.length?'('+N.length+') ':'')+'Panel Golden'}catch(e){}
-  if(!N.length){$('#alarma').innerHTML='<div class="small" style="margin:10px 0">Sin pedidos en novedad ahora mismo.</div>';return}
+  if(!N.length){$('#alarma').innerHTML='';return}
   const show=ALF==='v'?v:ALF==='p'?p:ALF==='n'?n:L;
   $('#alarma').innerHTML='<div class="alarm"><b class="t">🚨 Tienes '+N.length+' pedidos en novedad</b>'+
    '<button class="chip red '+(ALF==='v'?'on':'')+'" data-f="v">'+v.length+' vencidas o a punto</button><button class="chip yel '+(ALF==='p'?'on':'')+'" data-f="p">'+p.length+' por vencer</button><button class="chip blu '+(ALF==='n'?'on':'')+'" data-f="n">'+n.length+' nuevas</button>'+
