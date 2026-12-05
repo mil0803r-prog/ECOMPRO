@@ -3,7 +3,17 @@
 //   GET /me · POST /whatsapp-template/list · GET /subscribers?phone= · POST /subscriber/send-text · POST /subscriber/send-whatsapp-template-by-user-id
 // El token nunca llega al navegador. Cada envío es de uno en uno; el ritmo antibaneo lo controla el panel.
 const BASE = (process.env.CHATEA_API_URL || "https://chateapro.app/api").replace(/\/+$/, "");
-const tokenDe = (n) => process.env[n === 1 ? "CHATEA_TOKEN" : "CHATEA_TOKEN_" + n];
+// El token sale de la variable de Vercel o, si no hay, del que se enlazó desde el panel (guardado en la base, nunca se devuelve al navegador).
+const RURL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL, RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const HKEY = "golden_chateatok";
+let TK = {}, TKT = 0;
+async function rd(cmd) { const r = await fetch(RURL, { method: "POST", headers: { Authorization: "Bearer " + RTOK, "Content-Type": "application/json" }, body: JSON.stringify(cmd), signal: AbortSignal.timeout(8000) }); const j = await r.json(); if (j.error) throw new Error(j.error); return j.result; }
+async function cargar(force) {
+  if (!RURL || !RTOK) return;
+  if (!force && Date.now() - TKT < 30000) return;
+  try { const f = (await rd(["HGETALL", HKEY])) || [], o = {}; for (let i = 0; i + 1 < f.length; i += 2) o[f[i]] = f[i + 1]; TK = o; TKT = Date.now(); } catch (e) {}
+}
+const tokenDe = (n) => process.env[n === 1 ? "CHATEA_TOKEN" : "CHATEA_TOKEN_" + n] || TK[String(n)] || "";
 const digits = (s) => String(s || "").replace(/\D/g, "");
 const corto = (x) => { try { return (typeof x === "string" ? x : JSON.stringify(x)).slice(0, 300); } catch (e) { return ""; } };
 
@@ -23,6 +33,18 @@ const lista = (j) => (Array.isArray(j) ? j : Array.isArray(j && j.data) ? j.data
 async function handle(req, send, n) {
   const u = new URL(req.url, "http://x"), op = u.searchParams.get("op") || "estado";
   try {
+    await cargar(op === "estado");
+    if (op === "enlazar" && req.method === "POST") {
+      if (!RURL || !RTOK) return send(503, { error: "Falta conectar la base (Upstash Redis)." });
+      const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+      if (b.quitar) { await rd(["HDEL", HKEY, String(n)]); delete TK[String(n)]; return send(200, { ok: true }); }
+      const t = String(b.token || "").trim().replace(/^Bearer\s+/i, "");
+      if (t.length < 10 || t.length > 400 || /\s/.test(t)) return send(400, { error: "Ese token no parece válido." });
+      const ant = TK[String(n)]; TK[String(n)] = t;
+      try { await llamar(n, "GET", "/me"); } catch (e) { if (ant) TK[String(n)] = ant; else delete TK[String(n)]; return send(200, { ok: false, error: "Chatea Pro no aceptó ese token: " + e.message }); }
+      await rd(["HSET", HKEY, String(n), t]); TKT = Date.now();
+      return send(200, { ok: true });
+    }
     if (op === "estado") {
       if (!tokenDe(n)) return send(200, { conectado: false, motivo: "Falta " + (n === 1 ? "CHATEA_TOKEN" : "CHATEA_TOKEN_" + n) + " en Vercel." });
       try { const j = await llamar(n, "GET", "/me"); const d = (j && (j.data || j)) || {}; return send(200, { conectado: true, nombre: String(d.name || d.full_name || d.email || "").slice(0, 60) }); }
@@ -67,6 +89,7 @@ async function handle(req, send, n) {
 }
 // Estado de la conexión de una cuenta (para la revisión de conexiones del panel).
 async function estado(n) {
+  await cargar();
   if (!tokenDe(n)) return { token: false };
   try { await llamar(n, "GET", "/me"); return { token: true, ok: true }; } catch (e) { return { token: true, ok: false, motivo: String(e.message).slice(0, 120) }; }
 }

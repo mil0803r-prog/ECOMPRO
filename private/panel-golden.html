@@ -897,7 +897,7 @@ async function cxLista(){
   const d=j.dropi||{},c=j.chatea||{},n=CTA,sf=n==='1'?'':'_'+n;
   const L=[['Base de datos (Redis)',j.base&&j.base.ok,'Guarda decisiones, clientes y datos del panel.','Conecta Upstash Redis a Vercel (UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN).',1],
    ['Dropi · esta cuenta',d[n]&&d[n].ok,d[n]&&d[n].token&&!d[n].ok?('Con token pero no responde: '+(d[n].motivo||'')):'Trae los pedidos.','Crea DROPI_TOKEN'+sf+' en Vercel (Sensitive) y haz Redeploy.',1],
-   ['Chatea Pro · esta cuenta',c[n]&&c[n].ok,c[n]&&c[n].token&&!c[n].ok?('Con token pero no responde: '+(c[n].motivo||'')):'Envía mensajes y plantillas por WhatsApp.','Crea CHATEA_TOKEN'+sf+' en Vercel con el token de API de tu Chatea Pro y Redeploy.',1],
+   ['Chatea Pro · esta cuenta',c[n]&&c[n].ok,c[n]&&c[n].token&&!c[n].ok?('Con token pero no responde: '+(c[n].motivo||'')):'Envía mensajes y plantillas por WhatsApp.','Toca «🔗 Enlazar Chatea Pro» arriba (junto a las cuentas) y pega el token; o crea CHATEA_TOKEN'+sf+' en Vercel.',1],
    ['Meta Ads',j.meta&&j.meta.ok,'Gasto, ROAS, presupuesto y saldo.','Crea META_ACCESS_TOKEN y META_ACCOUNTS en Vercel.',1],
    ['WhatsApp Business (consumo)',j.waba&&j.waba.id,'Conversaciones y costo de WhatsApp.','Crea WABA_ID'+sf+' en Vercel (además de META_ACCESS_TOKEN).',0],
    ['Torre logística',tm&&tm.filas,tm&&tm.filas?(tm.filas+' filas cargadas'):'Efectividad de todo Dropi.','Baja el archivo de la Torre de Dropi y súbelo en Efectividad.',0],

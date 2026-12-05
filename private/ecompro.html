@@ -852,7 +852,8 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     <div id="gol-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:0 14px">
       <b style="font-size:.95rem;margin-right:4px">Panel Golden</b>
       <span id="gol-tabs" style="display:flex;gap:6px;flex-wrap:wrap"></span>
-      <a id="gol-demo" href="#" style="font-size:.78rem;color:var(--muted);margin-left:auto">Ver en modo demostración</a>
+      <button id="gol-chat" type="button" style="border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text,inherit);padding:6px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;margin-left:auto" title="Enlazar un Chatea Pro a una cuenta de Dropi">🔗 Enlazar Chatea Pro</button>
+      <a id="gol-demo" href="#" style="font-size:.78rem;color:var(--muted)">Ver en modo demostración</a>
     </div>
     <iframe id="gol-frame" title="Panel Golden" loading="lazy" scrolling="no" src="about:blank" style="width:100%;height:720px;border:0;border-radius:14px;background:transparent;display:block"></iframe>
     <script>
@@ -871,6 +872,24 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       }
       tb.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;cur=b.dataset.c;try{localStorage.setItem("ec_golcta",cur)}catch(x){}pinta()});
       dm.addEventListener("click",function(ev){ev.preventDefault();demo=!demo;pinta()});
+      /* Enlazar Chatea Pro a una cuenta de Dropi */
+      (function(){var bt=document.getElementById("gol-chat");if(!bt)return;
+        bt.addEventListener("click",function(){
+          var old=document.getElementById("gol-chm");if(old)old.remove();
+          var m=document.createElement("div");m.id="gol-chm";m.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:14px";
+          m.innerHTML='<div style="background:var(--card);color:var(--text,inherit);border:1px solid var(--line);border-radius:16px;max-width:460px;width:100%;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.3)"><div style="display:flex;align-items:center"><b style="font-size:1.05rem">Enlazar Chatea Pro</b><span style="flex:1"></span><button type="button" id="gcx" style="border:0;background:none;font-size:1.2rem;cursor:pointer;color:inherit">✕</button></div><div style="font-size:.82rem;color:var(--muted);margin:6px 0 10px">Elige la cuenta de Dropi y pega el token de API de su Chatea Pro (Chatea Pro → Ajustes → API). Cada cuenta de Dropi usa su propio Chatea Pro.</div><label style="font-size:.78rem;font-weight:700">Cuenta de Dropi</label><select id="gcc" style="width:100%;margin:4px 0 10px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit"></select><div id="gce" style="font-size:.8rem;margin-bottom:8px"></div><label style="font-size:.78rem;font-weight:700">Token de Chatea Pro</label><input id="gct" type="password" autocomplete="off" placeholder="Pega aquí el token" style="width:100%;margin:4px 0 10px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;box-sizing:border-box"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="gcg" style="border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer;background:var(--accent,var(--cel));color:#fff">Probar y guardar</button><button type="button" id="gcq" style="border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;background:var(--card);color:inherit">Quitar enlace</button></div><div id="gcm" style="font-size:.8rem;margin-top:8px" role="status"></div><div style="font-size:.72rem;color:var(--muted);margin-top:8px">El token se guarda en tu base de datos y nunca se muestra de nuevo. Si ya lo pusiste en Vercel como CHATEA_TOKEN, ese tiene prioridad.</div></div>';
+          document.body.appendChild(m);
+          var sel=m.querySelector("#gcc"),st=m.querySelector("#gce"),msg=m.querySelector("#gcm");
+          sel.innerHTML=vis().map(function(n){return '<option value="'+n+'"'+(String(n)===cur?" selected":"")+'>'+e(N[n])+'</option>'}).join("");
+          function url(op){return "/api/dropi?a=chatea&op="+op+"&c="+sel.value}
+          function est(){st.textContent="Revisando…";fetch(url("estado"),{credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){st.innerHTML=j.conectado?'✅ <b>Conectado</b>'+(j.nombre?" · "+e(j.nombre):""):'⚠️ <b>Sin enlazar</b>'+(j.motivo&&!/^Falta/.test(j.motivo)?" · "+e(j.motivo):"")}).catch(function(){st.textContent="No se pudo revisar."})}
+          sel.onchange=est;est();
+          m.querySelector("#gcx").onclick=function(){m.remove()};m.addEventListener("click",function(ev){if(ev.target===m)m.remove()});
+          m.querySelector("#gcg").onclick=function(){var t=m.querySelector("#gct").value;msg.textContent="Probando con Chatea Pro…";fetch(url("enlazar"),{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:t})}).then(function(r){return r.json()}).then(function(j){if(j.ok){msg.textContent="Listo: "+N[sel.value]+" quedó enlazada con ese Chatea Pro.";m.querySelector("#gct").value="";est();if(String(sel.value)===cur){var f=document.getElementById("gol-frame");f.setAttribute("src",f.getAttribute("src"))}}else msg.textContent=j.error||"No se pudo guardar."}).catch(function(){msg.textContent="No se pudo guardar."})};
+          m.querySelector("#gcq").onclick=function(){if(!confirm("¿Quitar el enlace de "+N[sel.value]+"?"))return;fetch(url("enlazar"),{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({quitar:1})}).then(function(r){return r.json()}).then(function(){msg.textContent="Enlace quitado.";est()}).catch(function(){msg.textContent="No se pudo quitar."})};
+        });
+      })();
+
       var started=false;
       function arranca(){if(started)return;started=true;pinta();fetch("/api/dropi?a=cuentas",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.nombres)return;N=j.nombres;OC=Array.isArray(j.ocultas)?j.ocultas:OC;PA=j.pais||PA;pinta()}).catch(function(){})}
       window.addEventListener("message",function(ev){var d=ev.data;if(ev.source===fr.contentWindow&&d&&d.golden==="h"&&d.h>200)fr.style.height=Math.min(d.h,30000)+"px"});
