@@ -15,7 +15,7 @@ async function graph(path, params, tok, sinLimit) {
   for (let i = 0; i < 6 && url; i++) {
     const r = await fetch(url, { signal: AbortSignal.timeout(25000) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || j.error) { const e = new Error((j.error && j.error.message) || "Meta respondió HTTP " + r.status); e.code = (j.error && j.error.code) || r.status; throw e; }
+    if (!r.ok || j.error) { const er = j.error || {}; const e = new Error((er.error_user_msg || er.message || "Meta respondió HTTP " + r.status) + (er.error_subcode ? " [sub " + er.error_subcode + "]" : "")); e.code = (j.error && j.error.code) || r.status; throw e; }
     if (Array.isArray(j.data)) out.push(...j.data); else return j;
     url = j.paging && j.paging.next;
   }
@@ -85,7 +85,7 @@ async function waba(n, desde, hasta) {
   if (!tk || !id) return { sinConfig: true, motivo: "Falta " + (tk ? (n === 1 ? "WABA_ID" : "WABA_ID_" + n) : "WABA_TOKEN (o META_ACCESS_TOKEN)") + " en Vercel." };
   const ts = (d) => Math.floor(Date.parse(d + "T00:00:00Z") / 1000);
   const hoyTs = Math.floor(Date.now() / 86400000) * 86400;           // hoy 00:00 UTC
-  let fin = Math.min(ts(hasta) + 86400, hoyTs + 86400), ini = Math.min(ts(desde), fin - 86400);
+  let fin = Math.min(ts(hasta) + 86400, hoyTs), ini = Math.min(ts(desde), fin - 86400);   // el fin nunca en el futuro: Meta lo rechaza
   if (fin - ini > 90 * 86400) ini = fin - 90 * 86400;                  // Meta acepta hasta 90 dias con DAILY
   const cat = {}; let conv = 0, costo = 0, via = "";
   const suma1 = (c, v, k) => { const m = cat[c] = cat[c] || { conv: 0, costo: 0 }; m.conv += num(v); m.costo += num(k); conv += num(v); costo += num(k); };
