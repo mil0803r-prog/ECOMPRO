@@ -83,12 +83,24 @@ async function waba(n, desde, hasta) {
   const tk = process.env[n === 1 ? "WABA_TOKEN" : "WABA_TOKEN_" + n] || process.env.WABA_TOKEN || MTOKEN();
   if (!tk || !id) return { sinConfig: true, motivo: "Falta " + (tk ? (n === 1 ? "WABA_ID" : "WABA_ID_" + n) : "WABA_TOKEN (o META_ACCESS_TOKEN)") + " en Vercel." };
   const ts = (d) => Math.floor(Date.parse(d + "T00:00:00Z") / 1000);
-  const f = "conversation_analytics.start(" + ts(desde) + ").end(" + (ts(hasta) + 86400) + ").granularity(MONTHLY).dimensions([\"CONVERSATION_CATEGORY\"])";
-  const j = await graph(id, { fields: f }, tk);
-  const pts = ((((j || {}).conversation_analytics || {}).data || [])[0] || {}).data_points || [];
-  const cat = {}; let conv = 0, costo = 0;
-  pts.forEach((p) => { const c = String(p.conversation_category || "OTRA"); const m = cat[c] = cat[c] || { conv: 0, costo: 0 }; m.conv += num(p.conversation); m.costo += num(p.cost); conv += num(p.conversation); costo += num(p.cost); });
-  return { conv, costo, categorias: cat };
+  const hoyTs = Math.floor(Date.now() / 86400000) * 86400;           // hoy 00:00 UTC
+  let fin = Math.min(ts(hasta) + 86400, hoyTs + 86400), ini = Math.min(ts(desde), fin - 86400);
+  if (fin - ini > 90 * 86400) ini = fin - 90 * 86400;                  // Meta acepta hasta 90 dias con DAILY
+  const cat = {}; let conv = 0, costo = 0, via = "";
+  try {                                                                  // metodo vigente de Meta (cobro por mensaje)
+    const f = "pricing_analytics.start(" + ini + ").end(" + fin + ").granularity(DAILY).dimensions([\"PRICING_CATEGORY\"])";
+    const j = await graph(id, { fields: f }, tk);
+    const pts = ((((j || {}).pricing_analytics || {}).data || [])[0] || {}).data_points || [];
+    pts.forEach((p) => { const c = String(p.pricing_category || "OTRA"); const m = cat[c] = cat[c] || { conv: 0, costo: 0 }; m.conv += num(p.volume); m.costo += num(p.cost); conv += num(p.volume); costo += num(p.cost); });
+    via = "pricing";
+  } catch (e1) {
+    const f = "conversation_analytics.start(" + ini + ").end(" + fin + ").granularity(DAILY).dimensions([\"CONVERSATION_CATEGORY\"])";
+    let j; try { j = await graph(id, { fields: f }, tk); } catch (e2) { throw new Error(String((e1 && e1.message) || e1) + " | " + String((e2 && e2.message) || e2)); }
+    const pts = ((((j || {}).conversation_analytics || {}).data || [])[0] || {}).data_points || [];
+    pts.forEach((p) => { const c = String(p.conversation_category || "OTRA"); const m = cat[c] = cat[c] || { conv: 0, costo: 0 }; m.conv += num(p.conversation); m.costo += num(p.cost); conv += num(p.conversation); costo += num(p.cost); });
+    via = "conversaciones";
+  }
+  return { conv, costo, categorias: cat, via, desde: new Date(ini * 1000).toISOString().slice(0, 10), hasta: new Date((fin - 86400) * 1000).toISOString().slice(0, 10) };
 }
 // Revisión de conexiones: dice qué responde y qué no, sin devolver dinero, tokens ni datos de clientes.
 async function salud(chequeos) {
