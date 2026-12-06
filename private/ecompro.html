@@ -1129,7 +1129,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         if(T==="dia")R.sort(function(a,b){return a.nombre<b.nombre?1:-1});
         return R;
       }
-      function ctrC(ctr,imp){if(ctr==null)return "–";var c=imp<500?"inherit":ctr>=1.5?"var(--verde)":ctr>=0.8?"var(--amar)":"var(--rojo)";return '<span style="color:'+c+';font-weight:700">'+nf(ctr,2)+"%</span>"}
+      function ctrC(ctr,imp){if(ctr==null)return "–";var c=!imp?"inherit":ctr>=1.5?"var(--verde)":ctr>=0.8?"var(--amar)":"var(--rojo)";return '<span style="color:'+c+';font-weight:700">'+nf(ctr,2)+"%</span>"}
       function cpmC(v,ref,imp){if(v==null)return "–";var c=!ref||imp<500?"inherit":v<=ref*0.85?"var(--verde)":v>=ref*1.25?"var(--rojo)":"var(--amar)";return '<span style="color:'+c+'">'+nf(v,2)+"</span>"}
       function tabla(CU){
         var R=filas(CU),T=S.tab,tot={sp:0,imp:0,clics:0,res:0,c:0,v:0},filt=T==="camp"||T==="conj"||T==="anun";
@@ -1139,7 +1139,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         var cpmRef=tot.imp?tot.sp/tot.imp*1000:0,mo=CU.mo,ro=function(v){return v==null?"–":nf(v,2)+"x"};
         h+='<div class="tbl"><table><thead><tr><th>'+({camp:"Campaña",conj:"Conjunto",anun:"Anuncio",reg:"Región",dia:"Día"})[T]+'</th><th>Cuenta</th><th class="num">Gasto</th><th class="num">Impresiones</th><th class="num">Clics</th><th class="num">CTR</th><th class="num">CPM</th><th class="num">Resultados</th><th class="num">Costo/res.</th><th class="num">Compras</th><th class="num">Costo/compra</th><th class="num">ROAS</th></tr></thead><tbody>';
         h+=R.length?R.slice(0,80).map(function(m){return '<tr><td>'+esc(m.nombre)+(m.estado==="ACTIVE"?' <span class="pill v">activo</span>':'')+(m.destino?' <span class="sub">'+esc(m.destino)+'</span>':'')+(m.conjunto?'<div class="sub">'+esc(m.conjunto)+'</div>':'')+'</td><td class="sub">'+esc(m.cta)+'</td><td class="num">'+nf(m.sp,2)+'</td><td class="num">'+nf(m.imp)+'</td><td class="num">'+nf(m.clics)+'</td><td class="num">'+ctrC(m.ctr,m.imp)+'</td><td class="num">'+cpmC(m.cpm,cpmRef,m.imp)+'</td><td class="num">'+nf(m.res)+'</td><td class="num">'+(m.cres==null?"–":nf(m.cres,2))+'</td><td class="num">'+nf(m.compras)+'</td><td class="num">'+(m.cpa==null?"–":nf(m.cpa,2))+'</td><td class="num">'+ro(m.roas)+'</td></tr>'}).join("")+'<tr><td><b>Total</b></td><td></td><td class="num"><b>'+nf(tot.sp,2)+'</b></td><td class="num"><b>'+nf(tot.imp)+'</b></td><td class="num"><b>'+nf(tot.clics)+'</b></td><td class="num"><b>'+(tot.imp?ctrC(tot.clics/tot.imp*100,tot.imp):"–")+'</b></td><td class="num"><b>'+(cpmRef?nf(cpmRef,2):"–")+'</b></td><td class="num"><b>'+nf(tot.res)+'</b></td><td class="num"><b>'+(tot.res?nf(tot.sp/tot.res,2):"–")+'</b></td><td class="num"><b>'+nf(tot.c)+'</b></td><td class="num"><b>'+(tot.c?nf(tot.sp/tot.c,2):"–")+'</b></td><td class="num"><b>'+(tot.sp?ro(tot.v/tot.sp):"–")+'</b></td></tr>':'<tr><td colspan="12" class="sub">Sin datos con ese filtro.</td></tr>';
-        return '<div class="card"><div class="sub" style="margin-bottom:6px">Montos en '+esc(mo||"la moneda de la cuenta")+'. CTR: verde 1,5 % o más, ámbar de 0,8 a 1,5 %, rojo menos de 0,8 % (con menos de 500 impresiones no se juzga). CPM (costo por mil impresiones): verde si está 15 % por debajo del promedio de la tabla, rojo si está 25 % por encima.</div>'+h+'</tbody></table></div></div>';
+        return '<div class="card"><div class="sub" style="margin-bottom:6px">Montos en '+esc(mo||"la moneda de la cuenta")+'. CTR: verde 1,5 % o más, ámbar de 0,8 a 1,5 %, rojo menos de 0,8 % (con muy pocas impresiones el color es solo una guía). CPM (costo por mil impresiones): verde si está 15 % por debajo del promedio de la tabla, rojo si está 25 % por encima.</div>'+h+'</tbody></table></div></div>';
       }
       function render(){
         var CU=cuentas(),h='<h2 style="margin:0 0 8px">Embudos y detalle de Meta Ads</h2>';
@@ -2428,10 +2428,10 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
   function ctr(a){return a.im?fm(a.cl/a.im*100)+"%":"–"}
   /* Semáforo por comportamiento: v verde, a ambar, r rojo, n neutro (sin datos suficientes) */
   function sCtr(a){if(!a.im||a.im<500)return"n";var c=a.cl/a.im*100;return c>=1.5?"v":c>=0.8?"a":"r"}
-  /* CTR con color (mismo criterio del tablero: 1,5 % o más bien, 0,8 a 1,5 regular, menos de 0,8 mal; con menos de 500 impresiones no se juzga) y CPM (costo por mil impresiones) */
+  /* CTR con color en cada fila (1,5 % o más bien, 0,8 a 1,5 regular, menos de 0,8 mal; con muy pocas impresiones es solo una guía) y CPM (costo por mil impresiones) */
   var CPMREF=0;
   var CCOL={v:"var(--verde)",a:"var(--amar)",r:"var(--rojo)",n:"inherit"};
-  function ctrTd(a){var c=sCtr(a);return '<td class="num" style="color:'+CCOL[c]+';font-weight:700">'+ctr(a)+'</td>'}
+  function ctrTd(a){var c=!a.im?"n":(a.cl/a.im*100)>=1.5?"v":(a.cl/a.im*100)>=0.8?"a":"r";return '<td class="num" style="color:'+CCOL[c]+';font-weight:700">'+ctr(a)+'</td>'}
   function cpmV(a){return a.im?a.sp/a.im*1000:null}
   function cpmTd(a,ref){var v=cpmV(a),col="inherit";if(v!=null&&ref&&a.im>=500)col=v<=ref*0.85?CCOL.v:v>=ref*1.25?CCOL.r:CCOL.a;return '<td class="num" style="color:'+col+'">'+(v==null?"–":fm(v))+'</td>'}
   function sCosto(sp,n,vOk,aOk,minSp){if(!n)return sp>=minSp?"r":"n";var c=sp/n;return c<=vOk?"v":c<=aOk?"a":"r"}
