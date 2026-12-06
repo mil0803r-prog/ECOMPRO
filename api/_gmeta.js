@@ -8,9 +8,10 @@ const OFFSET1 = new Set(["CLP", "JPY", "KRW", "VND", "ISK", "HUF", "PYG", "TWD",
 const minor = (cur, v) => (parseFloat(v) || 0) / (OFFSET1.has(cur) ? 1 : 100);
 const num = (x) => { const n = parseFloat(x); return isFinite(n) ? n : 0; };
 
-async function graph(path, params, tok) {
+async function graph(path, params, tok, sinLimit) {
   const out = [];
-  let url = "https://graph.facebook.com/" + GV + "/" + path + "?" + new URLSearchParams(Object.assign({ access_token: tok || MTOKEN(), limit: "500" }, params)).toString();
+  const base = { access_token: tok || MTOKEN() }; if (!sinLimit) base.limit = "500";
+  let url = "https://graph.facebook.com/" + GV + "/" + path + "?" + new URLSearchParams(Object.assign(base, params)).toString();
   for (let i = 0; i < 6 && url; i++) {
     const r = await fetch(url, { signal: AbortSignal.timeout(25000) });
     const j = await r.json().catch(() => ({}));
@@ -87,19 +88,25 @@ async function waba(n, desde, hasta) {
   let fin = Math.min(ts(hasta) + 86400, hoyTs + 86400), ini = Math.min(ts(desde), fin - 86400);
   if (fin - ini > 90 * 86400) ini = fin - 90 * 86400;                  // Meta acepta hasta 90 dias con DAILY
   const cat = {}; let conv = 0, costo = 0, via = "";
-  try {                                                                  // metodo vigente de Meta (cobro por mensaje)
-    const f = "pricing_analytics.start(" + ini + ").end(" + fin + ").granularity(DAILY).dimensions([\"PRICING_CATEGORY\"])";
-    const j = await graph(id, { fields: f }, tk);
-    const pts = ((((j || {}).pricing_analytics || {}).data || [])[0] || {}).data_points || [];
-    pts.forEach((p) => { const c = String(p.pricing_category || "OTRA"); const m = cat[c] = cat[c] || { conv: 0, costo: 0 }; m.conv += num(p.volume); m.costo += num(p.cost); conv += num(p.volume); costo += num(p.cost); });
-    via = "pricing";
-  } catch (e1) {
-    const f = "conversation_analytics.start(" + ini + ").end(" + fin + ").granularity(DAILY).dimensions([\"CONVERSATION_CATEGORY\"])";
-    let j; try { j = await graph(id, { fields: f }, tk); } catch (e2) { throw new Error(String((e1 && e1.message) || e1) + " | " + String((e2 && e2.message) || e2)); }
-    const pts = ((((j || {}).conversation_analytics || {}).data || [])[0] || {}).data_points || [];
-    pts.forEach((p) => { const c = String(p.conversation_category || "OTRA"); const m = cat[c] = cat[c] || { conv: 0, costo: 0 }; m.conv += num(p.conversation); m.costo += num(p.cost); conv += num(p.conversation); costo += num(p.cost); });
-    via = "conversaciones";
+  const suma1 = (c, v, k) => { const m = cat[c] = cat[c] || { conv: 0, costo: 0 }; m.conv += num(v); m.costo += num(k); conv += num(v); costo += num(k); };
+  // Variantes en orden: metodo vigente (cobro por mensaje) y el viejo, con y sin los filtros vacios que Meta documenta.
+  const rango = "start(" + ini + ").end(" + fin + ").granularity(DAILY)";
+  const vars = [
+    ["pricing_analytics", "pricing_analytics." + rango + ".phone_numbers([]).dimensions([\"PRICING_CATEGORY\"])", "pricing_category", "volume"],
+    ["pricing_analytics", "pricing_analytics." + rango + ".dimensions([\"PRICING_CATEGORY\"])", "pricing_category", "volume"],
+    ["pricing_analytics", "pricing_analytics." + rango + ".phone_numbers([])", "pricing_category", "volume"],
+    ["conversation_analytics", "conversation_analytics." + rango + ".phone_numbers([]).dimensions([\"CONVERSATION_CATEGORY\"])", "conversation_category", "conversation"],
+  ];
+  const errs = [];
+  for (const v of vars) {
+    try {
+      const j = await graph(id, { fields: v[1] }, tk, true);
+      const pts = ((((j || {})[v[0]] || {}).data || [])[0] || {}).data_points || [];
+      pts.forEach((p) => suma1(String(p[v[2]] || "OTRA"), p[v[3]], p.cost));
+      via = v[0]; break;
+    } catch (e) { errs.push(String((e && e.message) || e).slice(0, 160)); if (e && (e.code === 190 || e.code === 10 || e.code === 200)) break; }
   }
+  if (!via) throw new Error(errs.filter((x, i, A) => A.indexOf(x) === i).join(" | "));
   return { conv, costo, categorias: cat, via, desde: new Date(ini * 1000).toISOString().slice(0, 10), hasta: new Date((fin - 86400) * 1000).toISOString().slice(0, 10) };
 }
 // Revisión de conexiones: dice qué responde y qué no, sin devolver dinero, tokens ni datos de clientes.
@@ -109,7 +116,8 @@ async function salud(chequeos) {
   if (MTOKEN()) { try { const L = await graph("me/adaccounts", { fields: "id", limit: "1" }); r.meta.ok = Array.isArray(L); } catch (e) { r.meta.ok = false; r.meta.motivo = String(e.message || e).slice(0, 120); } }
   r.blob = { token: !!process.env.BLOB_READ_WRITE_TOKEN };
   r.iaKey = { token: !!process.env.GOLDEN_IA_KEY };
-  r.waba = { id: !!process.env.WABA_ID };
+  r.waba = { id: !!process.env.WABA_ID, token: !!(process.env.WABA_TOKEN || MTOKEN()) };
+  if (r.waba.id && r.waba.token) { try { const w = await graph(process.env.WABA_ID, { fields: "name" }, process.env.WABA_TOKEN || MTOKEN(), true); r.waba.ok = !!(w && w.name !== undefined ? true : w && w.id); r.waba.nombre = String((w && w.name) || "").slice(0, 40); } catch (e) { r.waba.ok = false; r.waba.motivo = String(e.message || e).slice(0, 120); } }
   return r;
 }
 module.exports = { resumen, waba, salud };
