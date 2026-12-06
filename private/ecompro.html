@@ -1156,7 +1156,15 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         else if(S.d)h+='<div class="sub">Esta cuenta no tiene datos en el rango, o su moneda no tiene tasa para pasarla a soles.</div>';
         box.innerHTML=h;
       }
-      box.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.ir){if(window.__ecShow){window.__ecShow("mtc",b.dataset.ir);try{window.scrollTo({top:0})}catch(x){}}return}if(b.dataset.gm){S.gm=b.dataset.gm;render()}else if(b.dataset.t){S.tab=b.dataset.t;render()}});
+      box.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.ir){
+        var di=(document.getElementById("m-dia")||{}).value,d1=di||md.value||"",d2=di||mh.value||"",txt="",nd=0;
+        function fmt(x){return x?x.split("-").reverse().join("/"):""}
+        if(d1&&d2){if(d1>d2){var tt=d1;d1=d2;d2=tt}nd=Math.round((Date.parse(d2)-Date.parse(d1))/864e5)+1}
+        var rg=d1&&d2?("Rango que tenías en Meta Ads: "+fmt(d1)+" a "+fmt(d2)+" ("+nd+" "+(nd===1?"día":"días")+"). "):"Meta Ads estaba sin rango elegido (todo el periodo). ";
+        if(b.dataset.ir==="mtl"&&window.ecLandPer){var kk=nd&&nd<=10?"d7":"d30";window.ecLandPer(kk);txt=rg+"Esta sección solo guarda dos periodos fijos (7 y 30 días), así que se muestra el más cercano; no puede cortar justo en esas fechas."}
+        if(b.dataset.ir==="mtw")txt=rg+"Esta sección usa la muestra de chats guardada: no se puede filtrar por fecha."
+        var nt=document.getElementById(b.dataset.ir+"-nota");if(nt){nt.textContent=txt;nt.hidden=!txt}
+        if(window.__ecShow){window.__ecShow("mtc",b.dataset.ir);try{window.scrollTo({top:0})}catch(x){}}return}if(b.dataset.gm){S.gm=b.dataset.gm;render()}else if(b.dataset.t){S.tab=b.dataset.t;render()}});
       box.addEventListener("change",function(e){var t=e.target;if(t.id==="mx-q")S.q=t.value;else if(t.id==="mx-e")S.est=t.value;else if(t.id==="mx-o")S.ord=t.value;else if(t.id==="mx-s")S.solo=t.checked;else return;render()});
       msel.addEventListener("change",render);
       [md,mh].forEach(function(i){i.addEventListener("change",function(){load("leer")})});
@@ -1258,6 +1266,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
 
   <section class="pane" id="p-mtl" hidden>
     <div style="margin:0 0 8px"><button type="button" class="chip" data-vol="1" style="font-size:.8rem;padding:5px 12px">← Volver a Meta Ads</button></div>
+    <p class="sub" id="mtl-nota" role="status" style="margin:0 0 10px" hidden></p>
     <div class="fxmini" role="group" aria-label="Moneda"><button type="button" class="fxopt" data-c="GTQ" aria-pressed="true">Q</button><button type="button" class="fxopt" data-c="PEN" aria-pressed="false">S/</button></div>
     <div class="chips" id="mtl-per" role="group" aria-label="Periodo"></div>
     <div class="grid g4" id="mtl-kpis"></div>
@@ -1270,6 +1279,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
 
   <section class="pane" id="p-mtw" hidden>
     <div style="margin:0 0 8px"><button type="button" class="chip" data-vol="1" style="font-size:.8rem;padding:5px 12px">← Volver a Meta Ads</button></div>
+    <p class="sub" id="mtw-nota" role="status" style="margin:0 0 10px" hidden></p>
     <div class="grid g4" id="mtw-kpis"></div>
     <div class="alert"><b>Lectura de la muestra</b><span id="mtw-lect"></span></div>
     <div><h2>Temas que más salen en los chats</h2><div class="card fun" id="mtw-temas"></div></div>
@@ -3199,6 +3209,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     if(window.ecFx&&window.ecFx.apply)window.ecFx.apply();
   }
   $("mtl-per").addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(!b)return;cur=b.dataset.k;drawL()});
+  window.ecLandPer=function(k){if(LD[k]){cur=k;drawL()}};
   drawL();
   // WhatsApp
   var W={abiertas:41,espera:11,sinleer:0,muestra:20,conResp:10,plantilla:16,confirma:4,repite:2,
