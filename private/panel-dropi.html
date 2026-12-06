@@ -208,6 +208,7 @@
     .daterow .ghost{padding:6px 10px}.rangeInfo{display:none}
     .tabs{margin-bottom:10px;padding:4px}.tabs button{padding:8px 12px;font-size:12px}
   }
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -220,9 +221,9 @@
     </div>
     <div class="spacer"></div>
     <span class="pill"><span class="dot" id="live"></span><span id="livetxt">Conectando…</span></span>
-    <span class="pill" id="refreshin">⟳ —</span>
-    <button class="ghost" id="btnProv">⚙ Proveedores</button>
-    <button class="ghost" id="btnTheme">◐ Tema</button>
+    <span hidden class="pill" id="refreshin">⟳ —</span>
+    <button hidden class="ghost" id="btnProv">⚙ Proveedores</button>
+    <button hidden class="ghost" id="btnTheme">◐ Tema</button>
     <button class="solid" id="btnReload">Actualizar</button>
   </header>
 
