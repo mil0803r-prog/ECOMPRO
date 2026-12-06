@@ -23,35 +23,48 @@ async function graph(path, params) {
 const accion = (L, re) => (Array.isArray(L) ? L : []).filter((a) => re.test(a.action_type || "")).reduce((s, a) => Math.max(s, num(a.value)), 0);
 const RE_COMPRA = /^(omni_purchase|purchase|offsite_conversion\.fb_pixel_purchase)$/;
 const RE_CHAT = /messaging_conversation_started_7d/;
+const RE_LPV = /^landing_page_view$/, RE_VC = /^(omni_view_content|view_content|offsite_conversion\.fb_pixel_view_content)$/, RE_ATC = /^(omni_add_to_cart|add_to_cart|offsite_conversion\.fb_pixel_add_to_cart)$/, RE_IC = /^(omni_initiated_checkout|initiate_checkout|offsite_conversion\.fb_pixel_initiate_checkout)$/;
+const CAMPOS = "spend,impressions,clicks,inline_link_clicks,actions,action_values";
+// Una fila de insights → las cifras que usan los embudos y las tablas.
+const fila = (x) => ({ gasto: num(x.spend), imp: num(x.impressions), clics: num(x.inline_link_clicks) || num(x.clicks), compras: accion(x.actions, RE_COMPRA), valor: accion(x.action_values, RE_COMPRA), conv: accion(x.actions, RE_CHAT), lpv: accion(x.actions, RE_LPV), vc: accion(x.actions, RE_VC), atc: accion(x.actions, RE_ATC), ic: accion(x.actions, RE_IC) });
+const suma = (a, b) => { Object.keys(b).forEach((k) => { a[k] = (a[k] || 0) + b[k]; }); return a; };
 
 async function cuenta(id, desde, hasta) {
   const act = "act_" + id, rango = JSON.stringify({ since: desde, until: hasta });
   const info = await graph(act, { fields: "name,currency,account_status,balance,amount_spent,spend_cap" });
   const cur = info.currency || "USD";
-  const [sets, camps, ins] = await Promise.all([
+  const [sets, camps, ins, dias, anuns, anunIns, regs] = await Promise.all([
     graph(act + "/adsets", { fields: "id,name,campaign_id,destination_type,daily_budget,effective_status" }).catch(() => []),
     graph(act + "/campaigns", { fields: "id,name,objective,daily_budget,effective_status" }).catch(() => []),
-    graph(act + "/insights", { level: "adset", fields: "adset_id,adset_name,campaign_id,campaign_name,spend,actions,action_values", time_range: rango }).catch(() => []),
+    graph(act + "/insights", { level: "adset", fields: "adset_id,adset_name,campaign_id,campaign_name," + CAMPOS, time_range: rango }).catch(() => []),
+    graph(act + "/insights", { level: "account", fields: CAMPOS, time_increment: "1", time_range: rango }).catch(() => []),
+    graph(act + "/ads", { fields: "id,name,adset_id,effective_status", limit: "300" }).catch(() => []),
+    graph(act + "/insights", { level: "ad", fields: "ad_id,ad_name,adset_id," + CAMPOS, time_range: rango, limit: "300" }).catch(() => []),
+    graph(act + "/insights", { level: "account", breakdowns: "region", fields: CAMPOS, time_range: rango, limit: "200" }).catch(() => []),
   ]);
   const S = {}; sets.forEach((s) => (S[s.id] = s));
   const K = {}; camps.forEach((c) => (K[c.id] = c));
-  const C = {}, J = {}, T = { landing: { gasto: 0, compras: 0, valor: 0 }, whatsapp: { gasto: 0, conv: 0 }, otros: { gasto: 0 } };
+  const C = {}, J = {}, T = { landing: { gasto: 0, compras: 0, valor: 0, imp: 0, clics: 0, lpv: 0, vc: 0, atc: 0, ic: 0 }, whatsapp: { gasto: 0, conv: 0, imp: 0, clics: 0, compras: 0 }, otros: { gasto: 0 } };
+  const destDe = (adsetId) => { const d = String((S[adsetId] || {}).destination_type || ""); return /WHATSAPP|MESSAGING|MESSENGER/i.test(d) ? "WhatsApp" : "Landing"; };
   ins.forEach((x) => {
-    const sp = num(x.spend), pu = accion(x.actions, RE_COMPRA), va = accion(x.action_values, RE_COMPRA), cv = accion(x.actions, RE_CHAT);
-    const s = S[x.adset_id] || {}, dest = String(s.destination_type || "");
-    const web = /WEBSITE|^$/.test(dest) && !/MESSAG|WHATSAPP/i.test(dest), wa = /WHATSAPP|MESSAGING|MESSENGER/i.test(dest);
-    const j = J[x.adset_id] = { id: x.adset_id, nombre: x.adset_name || s.name || x.adset_id, campId: x.campaign_id, estado: s.effective_status || "", destino: wa ? "WhatsApp" : "Landing", gasto: sp, compras: pu, valor: va, conv: cv };
-    const k = C[x.campaign_id] = C[x.campaign_id] || { id: x.campaign_id, nombre: x.campaign_name || (K[x.campaign_id] || {}).name || x.campaign_id, estado: (K[x.campaign_id] || {}).effective_status || "", gasto: 0, compras: 0, valor: 0, conv: 0 };
-    k.gasto += sp; k.compras += pu; k.valor += va; k.conv += cv;
-    if (wa) { T.whatsapp.gasto += sp; T.whatsapp.conv += cv } else if (web) { T.landing.gasto += sp; T.landing.compras += pu; T.landing.valor += va } else T.otros.gasto += sp;
+    const f = fila(x), s = S[x.adset_id] || {}, wa = destDe(x.adset_id) === "WhatsApp";
+    J[x.adset_id] = Object.assign({ id: x.adset_id, nombre: x.adset_name || s.name || x.adset_id, campId: x.campaign_id, estado: s.effective_status || "", destino: wa ? "WhatsApp" : "Landing" }, f);
+    const k = C[x.campaign_id] = C[x.campaign_id] || { id: x.campaign_id, nombre: x.campaign_name || (K[x.campaign_id] || {}).name || x.campaign_id, estado: (K[x.campaign_id] || {}).effective_status || "", gasto: 0, imp: 0, clics: 0, compras: 0, valor: 0, conv: 0, lpv: 0, vc: 0, atc: 0, ic: 0 };
+    suma(k, f);
+    if (wa) { T.whatsapp.gasto += f.gasto; T.whatsapp.conv += f.conv; T.whatsapp.imp += f.imp; T.whatsapp.clics += f.clics; T.whatsapp.compras += f.compras; }
+    else { T.landing.gasto += f.gasto; T.landing.compras += f.compras; T.landing.valor += f.valor; T.landing.imp += f.imp; T.landing.clics += f.clics; T.landing.lpv += f.lpv; T.landing.vc += f.vc; T.landing.atc += f.atc; T.landing.ic += f.ic; }
   });
+  const AS = {}; anuns.forEach((a) => (AS[a.id] = a));
+  const anun = anunIns.map((x) => { const a = AS[x.ad_id] || {}; return Object.assign({ id: x.ad_id, nombre: x.ad_name || a.name || x.ad_id, estado: a.effective_status || "", conjunto: (J[x.adset_id] || {}).nombre || "", destino: destDe(x.adset_id) }, fila(x)); }).sort((a, b) => b.gasto - a.gasto).slice(0, 150);
+  const dia = dias.map((x) => Object.assign({ d: x.date_start }, fila(x))).sort((a, b) => (a.d < b.d ? -1 : 1));
+  const reg = regs.map((x) => Object.assign({ region: x.region || "—" }, fila(x))).sort((a, b) => b.gasto - a.gasto).slice(0, 40);
   // presupuesto diario: el de las campañas activas con presupuesto propio y, si no, el de sus conjuntos activos
   let pres = 0; const conPres = new Set();
   camps.forEach((c) => { if (c.effective_status === "ACTIVE" && num(c.daily_budget) > 0) { pres += minor(cur, c.daily_budget); conPres.add(c.id); } });
   sets.forEach((s) => { if (s.effective_status === "ACTIVE" && !conPres.has(s.campaign_id) && num(s.daily_budget) > 0) pres += minor(cur, s.daily_budget); });
   const g = Object.values(J).reduce((a, x) => a + x.gasto, 0), pu = Object.values(J).reduce((a, x) => a + x.compras, 0), va = Object.values(J).reduce((a, x) => a + x.valor, 0), cv = Object.values(J).reduce((a, x) => a + x.conv, 0);
   return { id, nombre: info.name || id, moneda: cur, estado: info.account_status, presupuestoDia: pres, saldo: minor(cur, info.balance), gasto: g, compras: pu, valor: va, conv: cv, destinos: T,
-    camp: Object.values(C).sort((a, b) => b.gasto - a.gasto).slice(0, 60), conj: Object.values(J).sort((a, b) => b.gasto - a.gasto).slice(0, 80) };
+    camp: Object.values(C).sort((a, b) => b.gasto - a.gasto).slice(0, 60), conj: Object.values(J).sort((a, b) => b.gasto - a.gasto).slice(0, 80), anun, dia, reg };
 }
 const CACHE = new Map();
 async function resumen(desde, hasta, forzar) {
