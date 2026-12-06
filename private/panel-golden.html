@@ -887,7 +887,7 @@ async function tMeta(){
    '<div class="small" style="margin-top:8px">El ROAS es el que acredita el pixel de Meta, no el de tus entregas reales. Orgánico, Google e Instagram necesitan el origen de cada pedido (Chatea o pixel propio) y no se leen aquí.</div>';
   metaBind();
   $('#tab').querySelectorAll('[data-fv]').forEach(i=>i.onchange=()=>{ls.set('fac_'+i.dataset.fv,num(i.value));tMetaV()});
-  $('#wab').onclick=async()=>{const t=$('#wat');t.textContent='Leyendo…';try{const w=DEMO?{conv:420,costo:38.5,categorias:{MARKETING:{conv:300,costo:30},SERVICE:{conv:120,costo:8.5}}}:await api('a=gwaba&from='+de+'&to='+a);t.innerHTML=w.error?E(w.error):w.sinConfig?E(w.motivo):'<b>'+fm(w.conv)+'</b> conversaciones · costo <b>'+fm(w.costo)+'</b> (moneda de la cuenta de WhatsApp)'+Object.keys(w.categorias||{}).map(k=>' · '+E(k)+' '+fm(w.categorias[k].conv)).join('')}catch(e){t.textContent='No se pudo leer.'}};
+  $('#wab').onclick=async()=>{const t=$('#wat');t.textContent='Leyendo…';try{const w=DEMO?{conv:420,costo:38.5,categorias:{MARKETING:{conv:300,costo:30},SERVICE:{conv:120,costo:8.5}}}:await api('a=gwaba&from='+de+'&to='+a);t.innerHTML=w.error?E(w.error):w.sinConfig?E(w.motivo):'<b>'+fm(w.conv)+'</b> conversaciones · costo <b>'+fm(w.costo)+'</b> (moneda de la cuenta de WhatsApp)'+Object.keys(w.categorias||{}).map(k=>' · '+E(k)+' '+fm(w.categorias[k].conv)).join('')}catch(e){t.textContent='No se pudo leer: '+((e&&e.message)||'sin detalle')}};
   const u=$('#usag');if(u)u.onclick=()=>{ls.set(adsKey(),Math.round(T.g));rentab();msg('Listo: el gasto en anuncios del resumen ahora es '+money(T.g)+'.')};
 }
 const tMetaV=tMeta;
