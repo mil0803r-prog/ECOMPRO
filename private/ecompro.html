@@ -1481,9 +1481,6 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     <p class="foot" id="rtf-foot"></p>
   </section>
 
-  <section class="pane" id="p-pro" hidden>
-    <div id="pro-box"></div>
-  </section>
 
   <section class="pane" id="p-aju" hidden>
     <div id="aju-box"></div>
@@ -1768,9 +1765,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       </table></div>
       <p class="foot">% entrega = entregados ÷ (entregados + devueltos): solo cuenta pedidos que ya tuvieron resultado. Incidencias = incidencia validada o en ruta. En proceso = pendiente de confirmar, pendiente, guía generada, recolectado o en ruta. Se actualiza cuando me pides "actualiza". <b>Neto del día</b> = ganancia estimada de los pedidos entregados que se hicieron ese día (su venta × el margen del mes según Lumy) − gasto de Meta y TikTok de ese día − devoluciones (con el costo por devolución de Utilidad neta). No incluye gastos fijos ni variables, que se cuentan por mes. La pauta de TikTok llega hasta la última actualización de TikTok y la de Meta hasta ayer; un pedido entregado cuenta en la fecha en que se hizo, no en la que se entregó.</p>
     </div>
-  </section>
-
-  <section class="pane" id="p-adm" hidden>
+    <div id="p-adm" class="fsec" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line)">
     <div class="fxmini" role="group" aria-label="Moneda"><button type="button" class="fxopt" data-c="GTQ" aria-pressed="true">Q</button><button type="button" class="fxopt" data-c="PEN" aria-pressed="false">S/</button></div>
     <div><h2 style="margin:0">Costo administrativo</h2><span class="sub">Lo que cuesta mantener el negocio funcionando, sacado de los gastos que registraste (sin contar la pauta): cuánto por mes, por categoría, por plataforma y por pedido.</span></div>
     <div class="grid g4" id="a-kpis"></div>
@@ -1790,9 +1785,8 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       </table></div>
       <p class="foot" id="a-pie"></p>
     </div>
-  </section>
-
-  <section class="pane" id="p-gas" hidden>
+    </div>
+    <div id="p-gas" class="fsec" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line)">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:flex-end">
       <div><h2 style="margin:0">Gastos de plataforma</h2><span class="sub">Software, suscripciones, sueldos y costos por venta. Se guardan solos y se calcula el impacto mensual.</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="g-csv">Exportar CSV</button><button class="btn vprim" type="button" id="g-nuevo">＋ Registrar gasto</button></div>
@@ -1829,9 +1823,8 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       </table></div>
       <p class="foot" id="g-pie"></p>
     </div>
-  </section>
-
-  <section class="pane" id="p-pub" hidden>
+    </div>
+    <div id="p-pub" class="fsec" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line)">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:flex-end">
       <div><h2 style="margin:0">Publicidad manual</h2><span class="sub">Registra a mano lo que gastas en anuncios (producto, plataforma y cuenta) y mira cuánto va por mes, por plataforma y por cuenta. Montos en soles (S/).</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="pb-imp">Importar lista</button><button class="btn" type="button" id="pb-auto">Traer de Meta y TikTok</button><button class="btn" type="button" id="pb-csv">Exportar CSV</button><button class="btn vprim" type="button" id="pb-nuevo">＋ Registrar gasto</button></div>
@@ -1884,7 +1877,11 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     </div>
     <div class="card"><h3>Análisis por cuenta</h3><div id="pb-gcta"></div></div>
     <p class="foot">Lo que registras aquí se guarda en tu base y es independiente de las cifras que vienen de Meta y TikTok. Si usas "Traer de Meta y TikTok" se copian los gastos diarios de esas cuentas como registros que puedes editar o borrar.</p>
+    </div>
   </section>
+
+
+
 
   <p class="foot">Foto de datos de Lumy y Dropi al 28 de octubre de 2026. Pídele a Claude que la actualice cuando quieras verla al día.</p>
 </div>
@@ -2096,7 +2093,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
   }
   render();
   setTimeout(function(){if(window.ecFx)window.ecFx.hooks.push(render);if(window.ecGastos)window.ecGastos.onChange(render)},0);
-  document.addEventListener("click",function(e){if(e.target.closest('#side button[data-p="adm"]')||e.target.closest("#p-adm .fxopt"))setTimeout(render,0)});
+  document.addEventListener("click",function(e){if(e.target.closest('#side button[data-p="gan"]')||e.target.closest("#p-adm .fxopt"))setTimeout(render,0)});
 })();
 </script>
 <script>
@@ -3063,7 +3060,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     if(db){db.collection("validations").orderBy("date","desc").limit(500).onSnapshot(function(snap){VAL=snap.docs.map(function(d){var x=d.data();x.id=d.id;return x});vRender()},function(){VAL=[];vRender()})}
   }
 
-  var GR={res:[["res","Dashboard"]],dro:[["dro","Admin Dropi"]],gol:[["gol","Panel Golden"]],log:[["rtf","Rastreo de guías"],["din","Dinero"]],mkt:[["met","Meta Ads"],["tik","TikTok Ads"],["rdm","Registro diario"]],mtc:[["mtl","Landing"],["mtw","WhatsApp"],["mtg","Método Golden"]],inv:[["inv","Caza diaria"],["tts","Investigación TikTok Shop"],["val","Validador manual"],["cal","Calculadora"]],fin:[["gan","Utilidad neta"],["adm","Costo administrativo"],["gas","Gastos"],["pub","Publicidad"],["pro","Proyección"]],hrm:[["dlt","Descargar o comprimir"]],aju:[["aju","Ajustes"]],mer:[["mer","Mercado"]]};
+  var GR={res:[["res","Dashboard"]],dro:[["dro","Admin Dropi"]],gol:[["gol","Panel Golden"]],log:[["rtf","Rastreo de guías"],["din","Dinero"]],mkt:[["met","Meta Ads"],["tik","TikTok Ads"],["rdm","Registro diario"]],mtc:[["mtl","Landing"],["mtw","WhatsApp"],["mtg","Método Golden"]],inv:[["inv","Caza diaria"],["tts","Investigación TikTok Shop"],["val","Validador manual"],["cal","Calculadora"]],fin:[["gan","Finanzas"]],hrm:[["dlt","Descargar o comprimir"]],aju:[["aju","Ajustes"]],mer:[["mer","Mercado"]]};
   var IC={gol:'<path d="M12 3l2.600 5.400 5.900.8-4.300 4.200 1 5.900L12 16.400 6.800 19.300l1-5.900L3.500 9.200l5.900-.8z"/>',dro:'<rect x="1.500" y="7" width="13" height="9" rx="1.500"/><path d="M14.500 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17.500" cy="18" r="2"/>',rtf:'<path d="M12 21s-6-5.500-6-11a6 6 0 1 1 12 0c0 5.500-6 11-6 11z"/><circle cx="12" cy="10" r="2.300"/>',rdm:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',cim:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.800"/><path d="M21 16l-5-5-8 9"/>',rcv:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.100 15.900M14.500 14.500L20 20M8.100 8.100L12 12"/>',dlt:'<path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',dlf:'<path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',mtg:'<path d="M12 3l2.6 5.600 6.100.7-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.7L12 3z"/>',mtl:'<path d="M3 20h18"/><rect x="5" y="11" width="3" height="9"/><rect x="10.5" y="6" width="3" height="14"/><rect x="16" y="13" width="3" height="7"/>',mtw:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20z"/><path d="M9 10c0 3 2 5 5 5l1-2-2-1-1 1c-1-.5-1.800-1.300-2.300-2.300l1-1-1-2z"/>',res:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',ped:'<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/>',din:'<path d="M12 3v18M16 7.5c-.8-1-2.2-1.5-4-1.5-2.2 0-3.8 1-3.8 2.7 0 4 8 2 8 6 0 1.7-1.7 2.8-4.2 2.8-1.9 0-3.4-.6-4.3-1.7"/>',met:'<path d="M6 8c-2.5 0-4 1.8-4 4s1.5 4 4 4c4 0 8-8 12-8 2.5 0 4 1.8 4 4s-1.5 4-4 4c-4 0-8-8-12-8z"/>',tik:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',inv:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',mer:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',tts:'<path d="M6 7h12l1.500 13H4.500L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',val:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',cal:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/>',gan:'<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M3 7l12-3v3"/><circle cx="17" cy="13.5" r="1"/>',adm:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',gas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>',pub:'<path d="M3 11v2a1 1 0 0 0 1 1h2l8 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/>',pro:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>',aju:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
   window.EC_IC=IC;
   function ico(k){return '<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[k]||"")+'</svg>'}
@@ -3087,7 +3084,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     {k:"ops",t:"Pedidos",gs:["dro","gol","log"],ic:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'},
     {k:"mkt",t:"Marketing",gs:["mkt","mtc"],ic:'<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M17 9a4 4 0 0 1 0 6"/>'},
     {k:"inv",t:"Productos",gs:["inv"],ic:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.500-4.500"/>'},
-    {k:"fin",t:"Finanzas",gs:["fin"],ic:'<path d="M12 3v18"/><path d="M16.500 7.500c0-1.700-2-3-4.500-3s-4.500 1.300-4.500 3 2 3 4.500 3 4.500 1.300 4.500 3-2 3-4.500 3-4.500-1.300-4.500-3"/>'},
+    {k:"fin",solo:"fin",ic:'<path d="M12 3v18"/><path d="M16.500 7.500c0-1.700-2-3-4.500-3s-4.500 1.300-4.500 3 2 3 4.500 3 4.500 1.300 4.500 3-2 3-4.500 3-4.500-1.300-4.500-3"/>'},
     {k:"hrm",solo:"hrm"},
     {k:"mer",solo:"mer"},{k:"aju",solo:"aju"}];
   var SOPEN={};try{SOPEN=JSON.parse(localStorage.getItem("ec_sgopen")||"{}")||{}}catch(e){SOPEN={}}
@@ -4118,7 +4115,7 @@ window.addEventListener('resize',function(){if(innerWidth>=900)set(false)})})();
     if(db){db.collection("publicidad").limit(1000).onSnapshot(function(snap){P=snap.docs.map(function(d){var x=d.data();x.id=x.id||d.id;return x}).filter(function(x){return x.fecha&&x.producto!=null});render()},function(){P=[];render()})}
     render()};
   bind();render();
-  document.addEventListener("click",function(e){if(e.target.closest('#side button[data-p="pub"]'))setTimeout(render,0)});
+  document.addEventListener("click",function(e){if(e.target.closest('#side button[data-p="gan"]'))setTimeout(render,0)});
   if(window.__dbw&&!pDb)window.pubWire(window.__dbw.db,window.__dbw.can);
   var t=$("pb-tabla");
 })();
@@ -4352,7 +4349,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var HEAD={rtf:["Rastreo de guías","Toca una guía para abrir el rastreo de su transportadora (Forza o Gintracom)"],rdm:["Registro diario","Anota cada día cuánto gastaste y cuánto vendiste, en soles y en quetzales"],cim:["Comprimir imágenes","Elige tus imágenes, di a qué formato quieres pasarlas y bájalas más livianas"],rcv:["Recortar video","Sube un video, elige desde dónde hasta dónde y bájalo recortado"],dlt:["Descargar o comprimir","Baja videos de TikTok o Facebook pegando el enlace (se detecta solo) y comprime tus imágenes, todo en esta sección"],dlf:["Descargar video de Facebook","Pega el enlace de un video público y bájalo en HD"],mtg:["Método Golden","Escalar con Meta Ads: lo que funciona no se toca, se duplica"],mtl:["Métricas de Landing","Visitas, formulario, pedidos y conversión de tus páginas de venta"],mtw:["Métricas de WhatsApp","Conversaciones, respuestas y temas de tus chats de venta"],res:["Resumen de la tienda","Cómo va tu negocio"],ped:["Semáforo transportadora","Entrega por zona y por producto, y todos tus pedidos de Dropi"],din:["Dinero","Ventas, ganancias y lo que ya te pagaron"],met:["Meta Ads","Campañas, conjuntos y anuncios"],tik:["TikTok Ads","Campañas, grupos y anuncios"],inv:["Caza diaria","Productos ganadores nuevos, por fecha"],mer:["Mercado","Los nichos que más se venden"],tts:["Investigación TikTok Shop","Productos que ves en TikTok Shop: compara, califica y decide"],val:["Validador manual","Valida un producto antes de pautar"],cal:["Calculadora","Precio, costo y ganancia por pedido"],gan:["Utilidad neta","Lo que realmente te queda cada mes"],adm:["Costo administrativo","Lo que cuesta operar el negocio"],gas:["Gastos","Gastos fijos y variables de la plataforma"],pub:["Publicidad","Registro manual del gasto en anuncios"],pro:["Proyección","Cómo cerraría el mes si sigues a este ritmo"],aju:["Ajustes","Apariencia, moneda y tus números de operación"]};
+  var HEAD={rtf:["Rastreo de guías","Toca una guía para abrir el rastreo de su transportadora (Forza o Gintracom)"],rdm:["Registro diario","Anota cada día cuánto gastaste y cuánto vendiste, en soles y en quetzales"],cim:["Comprimir imágenes","Elige tus imágenes, di a qué formato quieres pasarlas y bájalas más livianas"],rcv:["Recortar video","Sube un video, elige desde dónde hasta dónde y bájalo recortado"],dlt:["Descargar o comprimir","Baja videos de TikTok o Facebook pegando el enlace (se detecta solo) y comprime tus imágenes, todo en esta sección"],dlf:["Descargar video de Facebook","Pega el enlace de un video público y bájalo en HD"],mtg:["Método Golden","Escalar con Meta Ads: lo que funciona no se toca, se duplica"],mtl:["Métricas de Landing","Visitas, formulario, pedidos y conversión de tus páginas de venta"],mtw:["Métricas de WhatsApp","Conversaciones, respuestas y temas de tus chats de venta"],res:["Resumen de la tienda","Cómo va tu negocio"],ped:["Semáforo transportadora","Entrega por zona y por producto, y todos tus pedidos de Dropi"],din:["Dinero","Ventas, ganancias y lo que ya te pagaron"],met:["Meta Ads","Campañas, conjuntos y anuncios"],tik:["TikTok Ads","Campañas, grupos y anuncios"],inv:["Caza diaria","Productos ganadores nuevos, por fecha"],mer:["Mercado","Los nichos que más se venden"],tts:["Investigación TikTok Shop","Productos que ves en TikTok Shop: compara, califica y decide"],val:["Validador manual","Valida un producto antes de pautar"],cal:["Calculadora","Precio, costo y ganancia por pedido"],gan:["Finanzas","Utilidad neta, costo administrativo, gastos y publicidad en un solo lugar"],adm:["Costo administrativo","Lo que cuesta operar el negocio"],gas:["Gastos","Gastos fijos y variables de la plataforma"],pub:["Publicidad","Registro manual del gasto en anuncios"],pro:["Proyección","Cómo cerraría el mes si sigues a este ritmo"],aju:["Ajustes","Apariencia, moneda y tus números de operación"]};
   function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+((window.EC_IC||{})[k]||"")+'</svg>'}
   /* marca en la barra lateral */
   var nw=document.querySelector(".navwrap");
