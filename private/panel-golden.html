@@ -221,7 +221,7 @@ function api(path,opt){
 }
 const post=(path,body)=>api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 /* ---------- estado ---------- */
-let ORD=[],PER=ls.get('per','30d'),FD=ls.get('fd',''),FH=ls.get('fh',''),TAB=ls.get('tab','logi');
+let ORD=[],PER=ls.get('per','30d'),FD=ls.get('fd',''),FH=ls.get('fh',''),TAB=ls.get('tab','logi')==='meta'?'logi':ls.get('tab','logi');
 let KV={dec:[],cli:[],ia:[],env:[],shot:[]},UPD=0,CHA={ok:false,nombre:'',motivo:'',tpl:[]};
 const GEST_DEF=CO?2000:0;
 const gest=()=>num(ls.get('gest',GEST_DEF));
@@ -816,7 +816,7 @@ async function huellaDropi(id,hk){
    '<div class="small" style="margin-top:8px">La huella no distingue el pago por adelantado: Dropi lo cuenta como contra entrega. Por eso el panel lo cruza con el campo de recaudo del pedido.</div>');
 }
 /* ---- Pauta Meta ---- */
-let MT={tab:'camp',sort:'sp',dir:-1,trm:null,forzar:true};
+let MT={tab:'camp',sort:'sp',dir:-1,trm:null,forzar:false};
 const rateSolQ=()=>{try{const r=parent.ecFx&&parent.ecFx.st&&parent.ecFx.st.rate;return r>0?r:0.4504}catch(e){return 0.4504}};
 function factorDef(mon){ // moneda de la cuenta de Meta → moneda de este panel
   if(CO){if(mon==='COP')return 1;if(mon==='USD')return (MT.trm&&MT.trm.trm)||0;return 0}

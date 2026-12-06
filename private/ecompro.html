@@ -2519,8 +2519,9 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     var ULT=0;
     function sync(manual){
       ULT=Date.now();
-      msg("Meta en vivo: consultando a Meta...","av");
-      fetch("/api/meta-sync?refresh=1"+(manual===true?"&force=1":""),{credentials:"same-origin"}).then(function(r){
+      /* manual===true: botón «Actualizar ahora»; "leer": al abrir o recargar la página, solo lee lo guardado SIN consultar a Meta; sin argumento: el reloj de 5 minutos */
+      msg(manual==="leer"?"Meta en vivo: leyendo lo guardado...":"Meta en vivo: consultando a Meta...","av");
+      fetch("/api/meta-sync"+(manual==="leer"?"":"?refresh=1"+(manual===true?"&force=1":"")),{credentials:"same-origin"}).then(function(r){
         return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}return {st:r.status,j:j}});
       }).then(function(x){
         var j=x.j;
@@ -2559,7 +2560,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       }).catch(function(e){o.textContent="No se pudo probar: "+(e&&e.message||e)});
     });
     window.ecMetaLive={sync:sync,apply:apply};
-    sync(true);setInterval(sync,5*60*1000);document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-ULT>5*60*1000)sync()});
+    sync("leer");setInterval(sync,5*60*1000);
   })();
   renderMeta();
   (function(){
