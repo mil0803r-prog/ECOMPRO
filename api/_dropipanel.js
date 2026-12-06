@@ -610,7 +610,18 @@ async function handle0(req, send, res) {
     if (a === "trm" && req.method === "GET") return send(200, await trm());
     if (a === "gmeta" && req.method === "GET") {
       const f = okDate(u.searchParams.get("from")) || new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), t = okDate(u.searchParams.get("to")) || new Date().toISOString().slice(0, 10);
-      return send(200, await require("./_gmeta").resumen(f, t, u.searchParams.get("f") === "1"));
+      // solo=1: lee lo último guardado SIN consultar a Meta (así recargar la página no gasta consultas).
+      const kk = f + "|" + t, HK = "golden_gmeta";
+      if (u.searchParams.get("solo") === "1") {
+        if (!RURL || !RTOK) return send(200, { vacio: true });
+        try { const g = await redis(["HGET", HK, kk]); if (g) { const v = JSON.parse(g); return send(200, Object.assign(v, { guardado: true })); } } catch (e) {}
+        return send(200, { vacio: true });
+      }
+      const v = await require("./_gmeta").resumen(f, t, u.searchParams.get("f") === "1");
+      if (RURL && RTOK && v && Array.isArray(v.cuentas) && v.cuentas.length) {
+        try { const sv = Object.assign({}, v, { ts: v.ts || Date.now() }); const txt = JSON.stringify(sv); if (txt.length < 900000) { if (((await redis(["HLEN", HK])) || 0) > 12) await redis(["DEL", HK]); await redis(["HSET", HK, kk, txt]); } } catch (e) {}
+      }
+      return send(200, v);
     }
     if (a === "gwaba" && req.method === "GET") {
       const f = okDate(u.searchParams.get("from")) || new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), t = okDate(u.searchParams.get("to")) || new Date().toISOString().slice(0, 10);

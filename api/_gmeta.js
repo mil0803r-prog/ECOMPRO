@@ -73,7 +73,7 @@ async function resumen(desde, hasta, forzar) {
   if (hit && Date.now() - hit.t < (forzar ? 30 * 1000 : 5 * 60 * 1000)) return hit.v;
   const cuentas = [], fallas = {};
   await Promise.all(CUENTAS().map(async (id) => { try { cuentas.push(await cuenta(id, desde, hasta)); } catch (e) { fallas[id] = String(e.message || e).slice(0, 160); } }));
-  const v = { cuentas: cuentas.filter((c) => c.gasto > 0 || c.presupuestoDia > 0 || c.saldo > 0), fallas, desde, hasta };
+  const v = { cuentas: cuentas.filter((c) => c.gasto > 0 || c.presupuestoDia > 0 || c.saldo > 0), fallas, desde, hasta, ts: Date.now() };
   CACHE.set(key, { t: Date.now(), v }); if (CACHE.size > 20) CACHE.delete(CACHE.keys().next().value);
   return v;
 }

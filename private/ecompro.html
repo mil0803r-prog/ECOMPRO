@@ -1069,6 +1069,96 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       <div class="chips" id="m-presets"></div>
     </div>
     <div class="pane" id="cta-view"></div>
+    <div id="mx" style="margin-top:14px"></div>
+    <script>
+    /* Meta Ads · gráfico por día, embudos de WhatsApp y de landing, y tabla por campañas, conjuntos, anuncios, regiones y días.
+       Al abrir o recargar solo LEE lo guardado (no consulta a Meta); consulta cada 5 minutos o con «Actualizar ahora». */
+    (function(){
+      var box=document.getElementById("mx"),msel=document.getElementById("cta"),md=document.getElementById("m-desde"),mh=document.getElementById("m-hasta");
+      if(!box||!msel||!md||!mh)return;
+      var S={tab:"camp",gm:"gasto",q:"",est:"todos",ord:"gasto",solo:false,d:null,aviso:"",ts:0};
+      function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+      function nf(n,d){return (+n||0).toLocaleString("de-DE",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+      function load(mode){
+        var a=md.value,b=mh.value;if(!a||!b)return;S.rk=a+"|"+b;
+        S.aviso=mode==="leer"?"Leyendo lo guardado…":"Consultando a Meta…";render();
+        fetch("/api/dropi?a=gmeta&from="+a+"&to="+b+(mode==="leer"?"&solo=1":mode==="force"?"&f=1":""),{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+          if(j&&j.cuentas&&j.cuentas.length){S.d=j;S.ts=j.ts||0;S.aviso=""}
+          else if(j&&j.vacio){S.d=null;S.aviso="Aún no hay datos guardados para este rango. Pulsa «Actualizar ahora» (arriba) para traerlos de Meta; después la página los renueva sola cada 5 minutos."}
+          else if(j&&j.sinToken){S.d=null;S.aviso="Falta META_ACCESS_TOKEN en Vercel."}
+          else{S.aviso=(j&&j.error)||"Meta no devolvió datos para este rango."}
+          render();
+        }).catch(function(){S.aviso="No se pudo leer.";render()});
+      }
+      /* cuentas visibles con su factor de moneda */
+      function cuentas(){
+        var d=S.d;if(!d)return {L:[],mo:"",nota:""};
+        var fx=window.ecFx,sel=window.ecCta&&window.ecCta(),L=[],mo="",nota="";
+        (d.cuentas||[]).forEach(function(c){
+          if(sel&&String(c.id)!==String(sel.id))return;
+          var f=1,m=c.moneda;
+          if(sel){if(fx&&fx.st&&fx.st.on&&m!=="PEN"&&fx.pen){var q=fx.pen(1,m);if(q>0){f=q;m="PEN"}}}
+          else{if(m!=="PEN"){var q2=fx&&fx.pen?fx.pen(1,m):null;if(!(q2>0))return;f=q2;m="PEN"}}
+          L.push({c:c,f:f});mo=mo&&mo!==m?"mixto":m;
+        });
+        if(!sel)nota="Todas las cuentas, pasadas a soles (PEN) con la tasa del interruptor Q / S/.";
+        return {L:L,mo:mo,nota:nota};
+      }
+      function money(v,mo){return (mo||"")+" "+nf(v,2)}
+      function graficos(CU){
+        var D={},Wh={imp:0,clics:0,conv:0,compras:0,gasto:0},La={imp:0,clics:0,lpv:0,vc:0,atc:0,ic:0,compras:0,gasto:0};
+        CU.L.forEach(function(x){var c=x.c;(c.dia||[]).forEach(function(r){var m=D[r.d]=D[r.d]||{d:r.d,gasto:0,res:0,clics:0,compras:0};m.gasto+=r.gasto*x.f;m.res+=r.compras+r.conv;m.clics+=r.clics;m.compras+=r.compras});
+          var t=c.destinos||{},w=t.whatsapp||{},l=t.landing||{};["imp","clics","conv","compras"].forEach(function(k){Wh[k]+=w[k]||0});Wh.gasto+=(w.gasto||0)*x.f;["imp","clics","lpv","vc","atc","ic","compras"].forEach(function(k){La[k]+=l[k]||0});La.gasto+=(l.gasto||0)*x.f});
+        var dias=Object.keys(D).sort().map(function(k){return D[k]}),gm=S.gm,mx=Math.max(1,Math.max.apply(null,dias.map(function(x){return x[gm]}).concat([0]))),col={gasto:"var(--rojo)",res:"var(--azul)",clics:"var(--amar)",compras:"var(--verde)"}[gm],nom={gasto:"Gasto",res:"Resultados",clics:"Clics",compras:"Compras"};
+        var h='<div class="card" style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Por día</h2><span style="flex:1"></span><div class="chips" style="margin:0">'+[["gasto","Gasto"],["res","Resultados"],["clics","Clics"],["compras","Compras"]].map(function(x){return '<button type="button" class="chip" data-gm="'+x[0]+'" aria-pressed="'+(gm===x[0])+'">'+x[1]+'</button>'}).join("")+'</div></div>';
+        h+=dias.length?'<div style="display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:10px">'+dias.map(function(x){return '<div title="'+esc(x.d)+" · "+nom[gm]+": "+(gm==="gasto"?money(x[gm],CU.mo):nf(x[gm]))+'" style="flex:1;min-width:3px;height:'+Math.max(2,Math.round(x[gm]/mx*100))+'%;background:'+col+';border-radius:3px 3px 0 0;opacity:.85"></div>'}).join("")+'</div><div class="sub" style="display:flex;justify-content:space-between;margin-top:4px"><span>'+esc(dias[0].d)+'</span><span>'+esc(dias[dias.length-1].d)+'</span></div>':'<div class="sub" style="margin-top:8px">Sin datos por día en este rango.</div>';
+        h+='</div>';
+        function emb(t,P,pie,c){var top=Math.max(1,P[0][1]);return '<div class="card" style="flex:1 1 360px;min-width:0"><h2 style="margin:0 0 8px">'+t+'</h2>'+P.map(function(p,i){var pc=i&&P[i-1][1]?Math.round(p[1]/P[i-1][1]*1000)/10:null;return '<div style="margin-bottom:6px"><div style="display:flex;gap:8px;align-items:baseline"><span class="sub">'+p[0]+'</span><span style="flex:1"></span><b>'+nf(p[1])+'</b>'+(pc==null?'':'<span class="sub" style="min-width:56px;text-align:right">'+String(pc).replace(".",",")+'%</span>')+'</div><div style="height:12px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(1,Math.round(p[1]/top*100))+'%;background:'+c+';opacity:'+(1-i*.09)+'"></i></div></div>'}).join("")+'<div class="sub" style="margin-top:6px">'+pie+'</div></div>'}
+        var wa=emb("Embudo de WhatsApp",[["Impresiones",Wh.imp],["Clics en el anuncio",Wh.clics],["Conversaciones iniciadas",Wh.conv],["Compras",Wh.compras]],"Gasto "+money(Wh.gasto,CU.mo)+" · por conversación "+(Wh.conv?money(Wh.gasto/Wh.conv,CU.mo):"–")+" · por compra "+(Wh.compras?money(Wh.gasto/Wh.compras,CU.mo):"–"),"var(--verde)");
+        var la=emb("Embudo de landing",[["Impresiones",La.imp],["Clics en el enlace",La.clics],["Vistas de la landing",La.lpv],["Contenido visto",La.vc],["Agregó al carrito",La.atc],["Inició el pago",La.ic],["Compras",La.compras]],"Gasto "+money(La.gasto,CU.mo)+" · por clic "+(La.clics?money(La.gasto/La.clics,CU.mo):"–")+" · por compra "+(La.compras?money(La.gasto/La.compras,CU.mo):"–"),"var(--azul)");
+        return h+'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+wa+la+'</div>';
+      }
+      function filas(CU){
+        var T=S.tab,R=[];
+        CU.L.forEach(function(x){var c=x.c,L=T==="camp"?c.camp:T==="conj"?c.conj:T==="anun"?c.anun:T==="reg"?c.reg:c.dia;(L||[]).forEach(function(r){
+          var m=Object.assign({},r);m.nombre=r.nombre||r.region||r.d||"—";m.cta=c.nombre;m.sp=r.gasto*x.f;m.va=r.valor*x.f;m.ctr=r.imp?r.clics/r.imp*100:null;
+          m.res=r.destino==="WhatsApp"?r.conv:r.destino==="Landing"?r.compras:(r.conv+r.compras);m.cres=m.res?m.sp/m.res:null;m.cpa=r.compras?m.sp/r.compras:null;m.roas=m.sp?m.va/m.sp:null;R.push(m)})});
+        var q=S.q.trim().toLowerCase();
+        R=R.filter(function(m){return (!q||String(m.nombre).toLowerCase().indexOf(q)>=0)&&(S.est==="todos"||(S.est==="ACTIVE"?m.estado==="ACTIVE":(m.estado&&m.estado!=="ACTIVE")))&&(!S.solo||m.sp>0)});
+        var K={gasto:function(m){return m.sp},compras:function(m){return m.compras},res:function(m){return m.res},roas:function(m){return m.roas==null?-1:m.roas},cpa:function(m){return m.cpa==null?1e15:m.cpa}}[S.ord]||function(m){return m.sp};
+        R.sort(function(a,b){return S.ord==="cpa"?K(a)-K(b):K(b)-K(a)});
+        if(T==="dia")R.sort(function(a,b){return a.nombre<b.nombre?1:-1});
+        return R;
+      }
+      function tabla(CU){
+        var R=filas(CU),T=S.tab,tot={sp:0,imp:0,clics:0,res:0,c:0,v:0},filt=T==="camp"||T==="conj"||T==="anun";
+        R.forEach(function(m){tot.sp+=m.sp;tot.imp+=m.imp;tot.clics+=m.clics;tot.res+=m.res;tot.c+=m.compras;tot.v+=m.va});
+        var h='<div class="chips" style="margin:0 0 8px">'+[["camp","Campañas"],["conj","Conjuntos"],["anun","Anuncios"],["reg","Regiones"],["dia","Días"]].map(function(x){return '<button type="button" class="chip" data-t="'+x[0]+'" aria-pressed="'+(T===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
+        h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input id="mx-q" placeholder="Buscar por nombre..." value="'+esc(S.q)+'" style="flex:1 1 220px"><select id="mx-e"'+(filt?'':' disabled')+'><option value="todos">Todos los estados</option><option value="ACTIVE"'+(S.est==="ACTIVE"?" selected":"")+'>Solo activos</option><option value="off"'+(S.est==="off"?" selected":"")+'>No activos</option></select><select id="mx-o">'+[["gasto","Mayor gasto"],["compras","Más compras"],["res","Más resultados"],["roas","Mejor ROAS"],["cpa","Menor costo por compra"]].map(function(x){return '<option value="'+x[0]+'"'+(S.ord===x[0]?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select><label class="sub"><input type="checkbox" id="mx-s"'+(S.solo?" checked":"")+'> Solo con gasto</label></div>';
+        var mo=CU.mo,ro=function(v){return v==null?"–":nf(v,2)+"x"};
+        h+='<div class="tbl"><table><thead><tr><th>'+({camp:"Campaña",conj:"Conjunto",anun:"Anuncio",reg:"Región",dia:"Día"})[T]+'</th><th>Cuenta</th><th class="num">Gasto</th><th class="num">Impresiones</th><th class="num">Clics</th><th class="num">CTR</th><th class="num">Resultados</th><th class="num">Costo/res.</th><th class="num">Compras</th><th class="num">Costo/compra</th><th class="num">ROAS</th></tr></thead><tbody>';
+        h+=R.length?R.slice(0,80).map(function(m){return '<tr><td>'+esc(m.nombre)+(m.estado==="ACTIVE"?' <span class="pill v">activo</span>':'')+(m.destino?' <span class="sub">'+esc(m.destino)+'</span>':'')+(m.conjunto?'<div class="sub">'+esc(m.conjunto)+'</div>':'')+'</td><td class="sub">'+esc(m.cta)+'</td><td class="num">'+nf(m.sp,2)+'</td><td class="num">'+nf(m.imp)+'</td><td class="num">'+nf(m.clics)+'</td><td class="num">'+(m.ctr==null?"–":nf(m.ctr,2)+"%")+'</td><td class="num">'+nf(m.res)+'</td><td class="num">'+(m.cres==null?"–":nf(m.cres,2))+'</td><td class="num">'+nf(m.compras)+'</td><td class="num">'+(m.cpa==null?"–":nf(m.cpa,2))+'</td><td class="num">'+ro(m.roas)+'</td></tr>'}).join("")+'<tr><td><b>Total</b></td><td></td><td class="num"><b>'+nf(tot.sp,2)+'</b></td><td class="num"><b>'+nf(tot.imp)+'</b></td><td class="num"><b>'+nf(tot.clics)+'</b></td><td class="num"><b>'+(tot.imp?nf(tot.clics/tot.imp*100,2)+"%":"–")+'</b></td><td class="num"><b>'+nf(tot.res)+'</b></td><td class="num"><b>'+(tot.res?nf(tot.sp/tot.res,2):"–")+'</b></td><td class="num"><b>'+nf(tot.c)+'</b></td><td class="num"><b>'+(tot.c?nf(tot.sp/tot.c,2):"–")+'</b></td><td class="num"><b>'+(tot.sp?ro(tot.v/tot.sp):"–")+'</b></td></tr>':'<tr><td colspan="11" class="sub">Sin datos con ese filtro.</td></tr>';
+        return '<div class="card"><div class="sub" style="margin-bottom:6px">Montos en '+esc(mo||"la moneda de la cuenta")+'.</div>'+h+'</tbody></table></div></div>';
+      }
+      function render(){
+        var CU=cuentas(),h='<h2 style="margin:0 0 8px">Embudos y detalle de Meta Ads</h2>';
+        if(S.aviso)h+='<div class="warn" role="status" style="margin-bottom:8px"><span>'+esc(S.aviso)+'</span></div>';
+        if(S.d&&CU.L.length){h+='<div class="sub" style="margin-bottom:8px">'+esc(CU.nota)+(S.ts?" Guardado "+new Date(S.ts).toLocaleString("es-GT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+".":"")+' Las vistas de la landing, el carrito y el pago salen del pixel de Meta: si el pixel no los envía, quedan en 0.</div>'+graficos(CU)+tabla(CU)}
+        else if(S.d)h+='<div class="sub">Esta cuenta no tiene datos en el rango, o su moneda no tiene tasa para pasarla a soles.</div>';
+        box.innerHTML=h;
+      }
+      box.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.gm){S.gm=b.dataset.gm;render()}else if(b.dataset.t){S.tab=b.dataset.t;render()}});
+      box.addEventListener("change",function(e){var t=e.target;if(t.id==="mx-q")S.q=t.value;else if(t.id==="mx-e")S.est=t.value;else if(t.id==="mx-o")S.ord=t.value;else if(t.id==="mx-s")S.solo=t.checked;else return;render()});
+      msel.addEventListener("change",render);
+      [md,mh].forEach(function(i){i.addEventListener("change",function(){load("leer")})});
+      document.getElementById("m-presets")&&document.getElementById("m-presets").addEventListener("click",function(){setTimeout(function(){load("leer")},50)});
+      if(window.ecFx)window.ecFx.hooks.push(render);
+      document.addEventListener("click",function(e){if(e.target&&e.target.id==="m-resync")load("force")});
+      setTimeout(function(){load("leer")},400);
+      setInterval(function(){load("refresh")},5*60*1000);
+      setInterval(function(){if(md.value&&mh.value&&S.rk!==md.value+"|"+mh.value)load("leer")},3000);
+    })();
+    </script>
     <div class="card" id="mh-box" style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
       <div class="cal-top"><div><h2 style="margin:0">¿A qué horas y qué días entran más pedidos?</h2><span class="sub" id="mh-sub"></span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="chips" id="mh-modo"><button type="button" class="chip" data-m="n" aria-pressed="true">Pedidos</button><button type="button" class="chip" data-m="v" aria-pressed="false">Venta (Q)</button></div><div class="chips" id="mh-tz" aria-label="Zona horaria"><button type="button" class="chip" data-z="gt" aria-pressed="true">Guatemala</button><button type="button" class="chip" data-z="pe" aria-pressed="false">Perú</button></div></div></div>
