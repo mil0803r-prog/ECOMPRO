@@ -4428,7 +4428,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+((window.EC_IC||{})[k]||"")+'</svg>'}
   /* marca en la barra lateral */
   var nw=document.querySelector(".navwrap");
-  if(nw&&!nw.querySelector(".sbrand")){var br=document.createElement("div");br.className="sbrand";br.innerHTML='<img class="logo" src="/logo.png" alt="ECOMPRO" width="58" height="58"><small>Tu operación COD, al mando</small>';nw.insertBefore(br,nw.firstChild)}
+  if(nw&&!nw.querySelector(".sbrand")){var br=document.createElement("div");br.className="sbrand";br.innerHTML='<img class="logo" src="/logo.png" alt="ECOMPRO" width="58" height="58"><small>Tu operación COD,<br><span class="ser">al mando</span></small>';nw.insertBefore(br,nw.firstChild)}
   /* encabezado de página */
   var hd=document.querySelector(".wrap>header"),ph=document.createElement("div");ph.id="phead";
   if(hd)hd.parentNode.insertBefore(ph,hd.nextSibling);
@@ -5599,7 +5599,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .wrap>.navwrap{display:flex!important;flex-direction:column}
 .sbrand{border-bottom:0!important;padding:6px 8px 10px!important;margin:0!important}
 .sbrand img{width:46px!important;height:46px!important;border-radius:14px!important}
-.sbrand small{font-size:.6rem!important}
+.sbrand small{font-size:.8rem!important;text-transform:none!important;letter-spacing:0!important;font-weight:800!important;color:var(--fg)!important;line-height:1.05!important;margin-top:0!important}.sbrand small .ser{font-size:1.5em}
 .ssearch{display:flex;align-items:center;gap:8px;margin:2px 2px 12px;padding:10px 12px;border-radius:15px;border:1px solid color-mix(in srgb,var(--fg) 12%,transparent);background:color-mix(in srgb,var(--card2) 65%,transparent);cursor:text;flex:none}
 .ssearch svg{width:16px;height:16px;color:var(--muted);flex:none}
 .ssearch input{flex:1;min-width:0;background:none!important;border:0!important;outline:0!important;color:var(--fg);font:inherit;font-size:.86rem!important;padding:0!important;min-height:0!important;box-shadow:none!important}

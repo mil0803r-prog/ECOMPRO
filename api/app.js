@@ -7,6 +7,7 @@ const ICONS = '<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link r
 
 const LOGIN = `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ECOMPRO</title>${ICONS}
 <style>
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap");
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#030c13;color:#e9fcff;overflow:hidden;display:grid;place-items:center;min-height:100vh}
 .bg{position:fixed;inset:0;overflow:hidden;z-index:0}
@@ -32,7 +33,7 @@ main{position:relative;z-index:1;width:min(420px,calc(100% - 32px));padding:34px
 @keyframes dr{to{stroke-dashoffset:0}}
 h1{margin:0;font-size:30px;letter-spacing:.14em;font-weight:800;background:linear-gradient(90deg,#fff,#8fe9ff 50%,#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}
 @keyframes sh{to{background-position:-200% 0}}
-.sub{margin:8px 0 18px;color:#8fb8c8;font-size:14px}
+.sub{margin:10px 0 4px;font-size:20px;color:#e9fcff}.sub b{font-weight:800}.sub em{font-family:'Instrument Serif',Georgia,serif;font-size:1.35em;font-weight:400;background:linear-gradient(135deg,#26b5ff,#5df0ff);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:2px}.acc{margin:0 0 18px;color:#6f98a8;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
 .sem{display:flex;gap:8px;justify-content:center;margin:0 0 22px}
 .sem span{width:11px;height:11px;border-radius:50%;animation:pu 1.8s ease-in-out infinite}
 .sem span:nth-child(1){background:#ff4d5a;box-shadow:0 0 10px #ff4d5a}
@@ -54,7 +55,7 @@ h1{margin:0;font-size:30px;letter-spacing:.14em;font-weight:800;background:linea
 <main>
 <svg class="logo" viewBox="0 0 512 512" role="img" aria-label="ECOMPRO"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f2f45"/><stop offset="1" stop-color="#041018"/></linearGradient><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1e6bff"/><stop offset=".55" stop-color="#26b5ff"/><stop offset="1" stop-color="#5df0ff"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#bg)"/><rect class="b" x="120" y="290" width="70" height="110" rx="16" fill="url(#g)" opacity=".55"/><rect class="b" x="221" y="220" width="70" height="180" rx="16" fill="url(#g)" opacity=".8"/><rect class="b" x="322" y="140" width="70" height="260" rx="16" fill="url(#g)"/><path class="ln" d="M130 250 L250 170 L300 200 L400 100" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path class="hd" d="M350 98 L408 92 L402 150" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <h1>ECOMPRO</h1>
-<p class="sub">Tu operación COD, al mando · acceso privado</p>
+<p class="sub"><b>Tu operación COD,</b> <em>al mando</em></p><p class="acc">acceso privado</p>
 <div class="sem"><span></span><span></span><span></span></div>
 <a class="btn" id="go" href="/login"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span class="t">Iniciar sesión con Google</span></a>
 <p class="lock">🔒 Conexión segura · solo cuentas autorizadas</p>
