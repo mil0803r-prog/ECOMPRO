@@ -1121,6 +1121,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         h+=dias.length?'<div style="display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:10px">'+dias.map(function(x){return '<div title="'+esc(x.d)+" · "+nom[gm]+": "+(gm==="gasto"?money(x[gm],CU.mo):nf(x[gm]))+'" style="flex:1;min-width:3px;height:'+Math.max(2,Math.round(x[gm]/mx*100))+'%;background:'+col+';border-radius:3px 3px 0 0;opacity:.85"></div>'}).join("")+'</div><div class="sub" style="display:flex;justify-content:space-between;margin-top:4px"><span>'+esc(dias[0].d)+'</span><span>'+esc(dias[dias.length-1].d)+'</span></div>':'<div class="sub" style="margin-top:8px">Sin datos por día en este rango.</div>';
         h+='</div>';
         function emb(t,P,pie,c,ir){var top=Math.max(1,P[0][1]);return '<div class="card" style="flex:1 1 360px;min-width:0"><div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><h2 style="margin:0">'+t+'</h2><span style="flex:1"></span><button type="button" class="chip" data-ir="'+ir+'" style="font-size:.74rem;padding:3px 10px" title="Abrir el detalle completo">Más detalles →</button></div>'+P.map(function(p,i){var pc=i&&P[i-1][1]?Math.round(p[1]/P[i-1][1]*1000)/10:null;return '<div style="margin-bottom:6px"><div style="display:flex;gap:8px;align-items:baseline"><span class="sub">'+p[0]+'</span><span style="flex:1"></span><b>'+nf(p[1])+'</b>'+(pc==null?'':'<span class="sub" style="min-width:56px;text-align:right">'+String(pc).replace(".",",")+'%</span>')+'</div><div style="height:12px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(1,Math.round(p[1]/top*100))+'%;background:'+c+';opacity:'+(1-i*.09)+'"></i></div></div>'}).join("")+'<div class="sub" style="margin-top:6px">'+pie+'</div></div>'}
+        S.wa={Wh:Wh,mo:CU.mo};
         var wa=emb("Embudo de WhatsApp",[["Impresiones",Wh.imp],["Clics en el anuncio",Wh.clics],["Conversaciones iniciadas",Wh.conv],["Compras",Wh.compras]],"Gasto "+money(Wh.gasto,CU.mo)+" · por conversación "+(Wh.conv?money(Wh.gasto/Wh.conv,CU.mo):"–")+" · por compra "+(Wh.compras?money(Wh.gasto/Wh.compras,CU.mo):"–"),"var(--verde)","mtw");
         var la=emb("Embudo de landing",[["Impresiones",La.imp],["Clics en el enlace",La.clics],["Vistas de la landing",La.lpv],["Contenido visto",La.vc],["Agregó al carrito",La.atc],["Inició el pago",La.ic],["Compras",La.compras]],"Gasto "+money(La.gasto,CU.mo)+" · por clic "+(La.clics?money(La.gasto/La.clics,CU.mo):"–")+" · por compra "+(La.compras?money(La.gasto/La.compras,CU.mo):"–"),"var(--azul)","mtl");
         return h+'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+wa+la+'</div>';
@@ -1162,7 +1163,17 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         if(d1&&d2){if(d1>d2){var tt=d1;d1=d2;d2=tt}nd=Math.round((Date.parse(d2)-Date.parse(d1))/864e5)+1}
         var rg=d1&&d2?("Rango que tenías en Meta Ads: "+fmt(d1)+" a "+fmt(d2)+" ("+nd+" "+(nd===1?"día":"días")+"). "):"Meta Ads estaba sin rango elegido (todo el periodo). ";
         if(b.dataset.ir==="mtl"&&window.ecLandPer){var kk=nd&&nd<=10?"d7":"d30";window.ecLandPer(kk);txt=rg+"Esta sección solo guarda dos periodos fijos (7 y 30 días), así que se muestra el más cercano; no puede cortar justo en esas fechas."}
-        if(b.dataset.ir==="mtw")txt=rg+"Esta sección usa la muestra de chats guardada: no se puede filtrar por fecha."
+        if(b.dataset.ir==="mtw"){
+          txt=rg+"Las cuatro tarjetas de arriba (anuncios de WhatsApp) sí respetan ese rango. El resto de la página (chats abiertos, esperando respuesta, temas y calidad) usa la muestra de chats guardada y no se puede cortar por fecha.";
+          var W2=S.wa,rb=document.getElementById("mtw-rango");
+          if(rb){if(W2&&(W2.Wh.conv||W2.Wh.gasto||W2.Wh.clics)){var Wh2=W2.Wh;
+            rb.innerHTML='<div class="grid g4" style="margin:0 0 10px">'+
+              '<div class="card kpi"><h3>Conversaciones iniciadas</h3><div class="big">'+nf(Wh2.conv)+'</div><div class="sub">desde tus anuncios · '+(d1&&d2?fmt(d1)+' a '+fmt(d2):"todo el periodo")+'</div></div>'+
+              '<div class="card kpi"><h3>Costo por conversación</h3><div class="big">'+(Wh2.conv?money(Wh2.gasto/Wh2.conv,W2.mo):"–")+'</div><div class="sub">gasto ÷ conversaciones</div></div>'+
+              '<div class="card kpi"><h3>Compras desde WhatsApp</h3><div class="big">'+nf(Wh2.compras)+'</div><div class="sub">'+(Wh2.conv?(Math.round(Wh2.compras/Wh2.conv*1000)/10).toString().replace(".",",")+" % de las conversaciones":"sin conversaciones")+'</div></div>'+
+              '<div class="card kpi"><h3>Gasto en anuncios de WhatsApp</h3><div class="big">'+money(Wh2.gasto,W2.mo)+'</div><div class="sub">'+nf(Wh2.clics)+' clics en el anuncio</div></div></div>'}
+          else rb.innerHTML='<div class="alert"><b>Sin datos de Meta para ese rango</b><span>Todavía no hay cifras guardadas de anuncios de WhatsApp en esas fechas. En Meta Ads pulsa «Actualizar ahora» y vuelve a tocar Más detalles.</span></div>'}
+        }
         var nt=document.getElementById(b.dataset.ir+"-nota");if(nt){nt.textContent=txt;nt.hidden=!txt}
         if(window.__ecShow){window.__ecShow("mtc",b.dataset.ir);try{window.scrollTo({top:0})}catch(x){}}return}if(b.dataset.gm){S.gm=b.dataset.gm;render()}else if(b.dataset.t){S.tab=b.dataset.t;render()}});
       box.addEventListener("change",function(e){var t=e.target;if(t.id==="mx-q")S.q=t.value;else if(t.id==="mx-e")S.est=t.value;else if(t.id==="mx-o")S.ord=t.value;else if(t.id==="mx-s")S.solo=t.checked;else return;render()});
@@ -1280,6 +1291,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
   <section class="pane" id="p-mtw" hidden>
     <div style="margin:0 0 8px"><button type="button" class="chip" data-vol="1" style="font-size:.8rem;padding:5px 12px">← Volver a Meta Ads</button></div>
     <p class="sub" id="mtw-nota" role="status" style="margin:0 0 10px" hidden></p>
+    <div id="mtw-rango"></div>
     <div class="grid g4" id="mtw-kpis"></div>
     <div class="alert"><b>Lectura de la muestra</b><span id="mtw-lect"></span></div>
     <div><h2>Temas que más salen en los chats</h2><div class="card fun" id="mtw-temas"></div></div>
