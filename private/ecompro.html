@@ -2559,7 +2559,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       }).catch(function(e){o.textContent="No se pudo probar: "+(e&&e.message||e)});
     });
     window.ecMetaLive={sync:sync,apply:apply};
-    sync();setInterval(sync,5*60*1000);document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-ULT>5*60*1000)sync()});
+    sync(true);setInterval(sync,5*60*1000);document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-ULT>5*60*1000)sync()});
   })();
   renderMeta();
   (function(){
