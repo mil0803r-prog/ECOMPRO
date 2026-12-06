@@ -662,6 +662,8 @@ button.pbd{border:0;padding:0;cursor:pointer;width:14px;height:14px;box-shadow:0
 .mgs2{border-color:#29b6f0!important;background:color-mix(in srgb,#29b6f0 9%,var(--card))}
 .mgbar{display:flex;border-radius:10px;overflow:hidden;min-height:44px;font-size:.8rem;font-weight:700;color:#fff}
 .mgbar span{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 8px}
+.fsec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:18px;box-shadow:0 1px 3px rgba(20,30,60,.05);min-width:0}
+@media(max-width:560px){.fsec{padding:14px 12px}}
 .dlv .dlres{display:grid;grid-template-columns:140px 1fr;gap:14px;margin-top:14px;align-items:start}
 .dlv .dlres img{width:140px;max-height:250px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .dlv .dlres h3{margin:0 0 4px;font-size:1rem;overflow-wrap:anywhere}
@@ -1727,6 +1729,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
   </section>
 
   <section class="pane" id="p-gan" hidden>
+    <div id="p-utl" class="fsec">
     <div class="fxmini" role="group" aria-label="Moneda"><button type="button" class="fxopt" data-c="GTQ" aria-pressed="true">Q</button><button type="button" class="fxopt" data-c="PEN" aria-pressed="false">S/</button></div>
     <div><h2 style="margin:0">Utilidad neta</h2><span class="sub">Lo que dejó cada mes según Lumy, y cuánto queda al restar la pauta y los gastos de plataforma. Marca qué quieres restar.</span></div>
     <div class="card" style="display:flex;flex-direction:column;gap:14px">
@@ -1765,7 +1768,8 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       </table></div>
       <p class="foot">% entrega = entregados ÷ (entregados + devueltos): solo cuenta pedidos que ya tuvieron resultado. Incidencias = incidencia validada o en ruta. En proceso = pendiente de confirmar, pendiente, guía generada, recolectado o en ruta. Se actualiza cuando me pides "actualiza". <b>Neto del día</b> = ganancia estimada de los pedidos entregados que se hicieron ese día (su venta × el margen del mes según Lumy) − gasto de Meta y TikTok de ese día − devoluciones (con el costo por devolución de Utilidad neta). No incluye gastos fijos ni variables, que se cuentan por mes. La pauta de TikTok llega hasta la última actualización de TikTok y la de Meta hasta ayer; un pedido entregado cuenta en la fecha en que se hizo, no en la que se entregó.</p>
     </div>
-    <div id="p-adm" class="fsec" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line)">
+    </div>
+    <div id="p-adm" class="fsec">
     <div class="fxmini" role="group" aria-label="Moneda"><button type="button" class="fxopt" data-c="GTQ" aria-pressed="true">Q</button><button type="button" class="fxopt" data-c="PEN" aria-pressed="false">S/</button></div>
     <div><h2 style="margin:0">Costo administrativo</h2><span class="sub">Lo que cuesta mantener el negocio funcionando, sacado de los gastos que registraste (sin contar la pauta): cuánto por mes, por categoría, por plataforma y por pedido.</span></div>
     <div class="grid g4" id="a-kpis"></div>
@@ -1786,7 +1790,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       <p class="foot" id="a-pie"></p>
     </div>
     </div>
-    <div id="p-gas" class="fsec" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line)">
+    <div id="p-gas" class="fsec">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:flex-end">
       <div><h2 style="margin:0">Gastos de plataforma</h2><span class="sub">Software, suscripciones, sueldos y costos por venta. Se guardan solos y se calcula el impacto mensual.</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="g-csv">Exportar CSV</button><button class="btn vprim" type="button" id="g-nuevo">＋ Registrar gasto</button></div>
@@ -1824,7 +1828,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       <p class="foot" id="g-pie"></p>
     </div>
     </div>
-    <div id="p-pub" class="fsec" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line)">
+    <div id="p-pub" class="fsec">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:flex-end">
       <div><h2 style="margin:0">Publicidad manual</h2><span class="sub">Registra a mano lo que gastas en anuncios (producto, plataforma y cuenta) y mira cuánto va por mes, por plataforma y por cuenta. Montos en soles (S/).</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="pb-imp">Importar lista</button><button class="btn" type="button" id="pb-auto">Traer de Meta y TikTok</button><button class="btn" type="button" id="pb-csv">Exportar CSV</button><button class="btn vprim" type="button" id="pb-nuevo">＋ Registrar gasto</button></div>
