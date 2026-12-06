@@ -2521,25 +2521,6 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       var a=agg(c,true);
       h+='<div class="grid g5">'+kpi("Gasto en el rango",fm(a.sp)+' <small style="font-size:1rem">'+cmo(c)+'</small>',r[0]+" a "+r[1])+kpi("Impresiones",fi(a.im),"CTR "+ctr(a))+kS(sCtr(a),kpi("Clics",fi(a.cl),"CPC "+(a.cl?fm(a.sp/a.cl):"–")+" "+cmo(c)+" · CTR "+ctr(a)))+kS(sCosto(a.sp,a.cv,1,2,4),kpi("Conversaciones",fi(a.cv),a.cv?fm(a.sp/a.cv)+" "+cmo(c)+" cada una":"sin datos"))+kS(sCosto(a.sp,a.cp,8,12,8),kpi("Compras (según Meta)",fi(a.cp),a.cp?fm(a.sp/a.cp)+" "+cmo(c)+" cada una":"sin compras"))+'</div>';
       h+=metricas(a.sp,a.cp,cmo(c),true);
-      var g=grafico(a);
-      if(g)h+='<div class="card"><h3>Gasto por día</h3>'+g+'</div>';
-      var ks=Object.keys(a.camp).sort(function(x,y){return a.camp[y].sp-a.camp[x].sp});
-      var kAll=ks.slice(),cnt={todas:kAll.length,act:0,off:0};kAll.forEach(function(k){if((c.data.est||{})[k]==="A")cnt.act++;else cnt.off++});
-      ks=ks.filter(function(k){var e=(c.data.est||{})[k]==="A";return CF==="todas"||(CF==="act"?e:!e)});
-      var ta={sp:0,im:0,cl:0,cv:0,cp:0};ks.forEach(function(k){var x=a.camp[k];ta.sp+=x.sp;ta.im+=x.im;ta.cl+=x.cl;ta.cv+=x.cv;ta.cp+=(x.cp||0)});
-      var fch='<div class="chips" id="m-estado">'+[["todas","Todas ("+cnt.todas+")"],["act","Activas ("+cnt.act+")"],["off","Desactivadas ("+cnt.off+")"]].map(function(f){return '<button type="button" class="chip" data-f="'+f[0]+'" aria-pressed="'+(CF===f[0])+'">'+f[1]+'</button>'}).join("")+'</div>';
-      var h0=h;
-      if(kAll.length){
-        var dn=dropiCnt(r),est=asig(r)[CT.indexOf(c)]||{},xc=[["e","Entregados"],["d","Devueltos"],["c","Cancelados"],["t","En camino"]].filter(function(m){return MM[m[0]]});
-        var xh=(MM.cp?'<th class="num m-cp">Compras</th><th class="num m-cp">Costo/compra</th>':'')+xc.map(function(m){return '<th class="num m-'+m[0]+'" title="En 0 hasta encontrar cómo ligar los pedidos de Dropi con cada campaña">'+m[1]+'</th>'}).join("");
-        var sumE={e:0,d:0,c:0,t:0};
-        CPMREF=a.im?a.sp/a.im*1000:0;
-        h+='<div><h2>Campañas en el rango</h2>'+lvch()+fch+(ks.length?'':'<div class="sub" style="margin:8px 0">No hay campañas con ese filtro en este rango.</div>')+'<div class="tbl"><table><thead><tr><th>Campaña</th><th class="num">Gasto</th><th class="num">Impresiones</th><th class="num">Clics</th><th class="num">CTR</th><th class="num">CPM</th><th class="num">Conv.</th><th class="num">Costo/conv.</th>'+xh+'</tr></thead><tbody>'+
-         ks.map(function(k){var x=a.camp[k],cp=x.cp||0,m=est[k];if(m)xc.forEach(function(q){sumE[q[0]]+=m[q[0]]});var es=EST_L[(c.data.est||{})[k]]||EST_L.X;var co=campOf(c,k);if(co){es=lvLab(co.estado)}return '<tr><td>'+swc(c,"campana",co)+(co?'<a href="#" data-drill="conj|'+co.id+'|'+esc(co.nombre)+'" style="color:inherit;font-weight:600;text-decoration:none">'+esc(c.data.names[k])+'</a>':esc(c.data.names[k]))+' <span class="pill '+es[1]+'">'+es[0]+'</span></td><td class="num">'+fm(x.sp)+'</td><td class="num">'+fi(x.im)+'</td><td class="num">'+fi(x.cl)+'</td>'+ctrTd(x)+cpmTd(x,CPMREF)+'<td class="num">'+fi(x.cv)+'</td><td class="num">'+(x.cv?fm(x.sp/x.cv):"–")+'</td>'+(MM.cp?'<td class="num m-cp">'+fi(cp)+'</td><td class="num m-cp">'+(cp?fm(x.sp/cp):"–")+'</td>':'')+xc.map(function(q){return '<td class="num m-'+q[0]+'">0</td>'}).join("")+'</tr>'}).join("")+
-         '<tr><td class="lab">Total</td><td class="num">'+fm(ta.sp)+'</td><td class="num">'+fi(ta.im)+'</td><td class="num">'+fi(ta.cl)+'</td>'+ctrTd(ta)+cpmTd(ta,0)+'<td class="num">'+fi(ta.cv)+'</td><td class="num">'+(ta.cv?fm(ta.sp/ta.cv):"–")+'</td>'+(MM.cp?'<td class="num m-cp">'+fi(ta.cp)+'</td><td class="num m-cp">'+(ta.cp?fm(ta.sp/ta.cp):"–")+'</td>':'')+xc.map(function(q){return '<td class="num m-'+q[0]+'">0</td>'}).join("")+'</tr>'+
-         (xc.length?'<tr><td class="lab">Total Dropi, todas las fuentes</td><td class="num sub" colspan="'+(6+(MM.cp?2:0))+'"></td>'+xc.map(function(q){return '<td class="num m-'+q[0]+'">'+fi(dn[q[0]])+'</td>'}).join("")+'</tr>':'')+'</tbody></table></div>'+(xc.length?'<p class="foot">Entregados, devueltos, cancelados y en camino por campaña están en 0 por ahora: Lumy y Dropi no dicen de qué campaña vino cada pedido y todavía no hay forma de ligarlos. La fila de abajo es el total real de Dropi según Lumy, de todas las fuentes.</p>':'')+'</div>';
-      } else h+='<div class="warn"><b>Sin gasto en este rango</b><span>Prueba con otras fechas o con "Todo el periodo".</span></div>';
-      if(LVL!=="camp")h=h0+nivelHTML(c,r,fch);
     }
     h+='<p class="foot">'+c.nota+'</p>';
     mview.innerHTML=h;
