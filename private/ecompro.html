@@ -662,6 +662,9 @@ button.pbd{border:0;padding:0;cursor:pointer;width:14px;height:14px;box-shadow:0
 .mgs2{border-color:#29b6f0!important;background:color-mix(in srgb,#29b6f0 9%,var(--card))}
 .mgbar{display:flex;border-radius:10px;overflow:hidden;min-height:44px;font-size:.8rem;font-weight:700;color:#fff}
 .mgbar span{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 8px}
+.ftabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+.ftab{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:9px 18px;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
+.ftab[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
 .fsec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:18px;box-shadow:0 1px 3px rgba(20,30,60,.05);min-width:0}
 @media(max-width:560px){.fsec{padding:14px 12px}}
 .dlv .dlres{display:grid;grid-template-columns:140px 1fr;gap:14px;margin-top:14px;align-items:start}
@@ -1729,6 +1732,12 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
   </section>
 
   <section class="pane" id="p-gan" hidden>
+    <div class="ftabs" id="fin-tabs" role="tablist" aria-label="Herramientas de Finanzas">
+      <button type="button" class="ftab" role="tab" data-t="utl" aria-selected="true">Utilidad neta</button>
+      <button type="button" class="ftab" role="tab" data-t="adm" aria-selected="false">Costo administrativo</button>
+      <button type="button" class="ftab" role="tab" data-t="gas" aria-selected="false">Gastos</button>
+      <button type="button" class="ftab" role="tab" data-t="pub" aria-selected="false">Publicidad</button>
+    </div>
     <div id="p-utl" class="fsec">
     <div class="fxmini" role="group" aria-label="Moneda"><button type="button" class="fxopt" data-c="GTQ" aria-pressed="true">Q</button><button type="button" class="fxopt" data-c="PEN" aria-pressed="false">S/</button></div>
     <div><h2 style="margin:0">Utilidad neta</h2><span class="sub">Lo que dejó cada mes según Lumy, y cuánto queda al restar la pauta y los gastos de plataforma. Marca qué quieres restar.</span></div>
@@ -1882,6 +1891,17 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     <div class="card"><h3>Análisis por cuenta</h3><div id="pb-gcta"></div></div>
     <p class="foot">Lo que registras aquí se guarda en tu base y es independiente de las cifras que vienen de Meta y TikTok. Si usas "Traer de Meta y TikTok" se copian los gastos diarios de esas cuentas como registros que puedes editar o borrar.</p>
     </div>
+    <script>
+    (function(){
+      var T=["utl","adm","gas","pub"],bar=document.getElementById("fin-tabs");if(!bar)return;
+      function ir(t){if(T.indexOf(t)<0)t="utl";
+        T.forEach(function(k){var e=document.getElementById("p-"+k);if(e)e.style.display=k===t?"":"none"});
+        bar.querySelectorAll(".ftab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===t)});
+        try{sessionStorage.setItem("fin_tab",t)}catch(e){}}
+      bar.addEventListener("click",function(ev){var b=ev.target.closest(".ftab");if(b)ir(b.dataset.t)});
+      var t0="utl";try{t0=sessionStorage.getItem("fin_tab")||"utl"}catch(e){}ir(t0);
+    })();
+    </script>
   </section>
 
 
@@ -2056,7 +2076,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
   window.ecGan={MG:MG,st:st,costo:costo,rate:rate,fill:completar};
   bind();render();
   setTimeout(function(){if(window.ecFx)window.ecFx.hooks.push(render);if(window.ecGastos)window.ecGastos.onChange(render)},0);
-  document.addEventListener("click",function(e){if(e.target.closest('#side button[data-p="gan"]'))setTimeout(render,0)});
+  document.addEventListener("click",function(e){if(e.target.closest('#side button[data-p="gan"],.ftab[data-t="utl"]'))setTimeout(render,0)});
 })();
 </script>
 <script>
@@ -2097,7 +2117,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
   }
   render();
   setTimeout(function(){if(window.ecFx)window.ecFx.hooks.push(render);if(window.ecGastos)window.ecGastos.onChange(render)},0);
-  document.addEventListener("click",function(e){if(e.target.closest('#side button[data-p="gan"]')||e.target.closest("#p-adm .fxopt"))setTimeout(render,0)});
+  document.addEventListener("click",function(e){if(e.target.closest('#side button[data-p="gan"],.ftab[data-t="utl"]')||e.target.closest("#p-adm .fxopt"))setTimeout(render,0)});
 })();
 </script>
 <script>
@@ -3988,7 +4008,7 @@ window.addEventListener('resize',function(){if(innerWidth>=900)set(false)})})();
   $("cal-grid-w").addEventListener("click",function(e){var b=e.target.closest(".cal-d[data-k]");if(!b)return;S.dia=S.dia===b.dataset.k?null:b.dataset.k;render();var d=$("cal-dia");if(S.dia&&d.scrollIntoView)d.scrollIntoView({block:"nearest",behavior:"smooth"})});
   function mover(n){var y=+S.mes.slice(0,4),m=+S.mes.slice(5,7)-1+n,x=new Date(Date.UTC(y,m,1));S.mes=x.getUTCFullYear()+"-"+("0"+(x.getUTCMonth()+1)).slice(-2);S.dia=null;render()}
   $("cal-prev").addEventListener("click",function(){mover(-1)});$("cal-next").addEventListener("click",function(){mover(1)});
-  document.addEventListener("click",function(e){if(e.target.closest('#side button[data-p="gan"]'))setTimeout(render,0)});
+  document.addEventListener("click",function(e){if(e.target.closest('#side button[data-p="gan"],.ftab[data-t="utl"]'))setTimeout(render,0)});
   window.ecCalRender=render;render();
 })();
 </script>
@@ -4119,7 +4139,7 @@ window.addEventListener('resize',function(){if(innerWidth>=900)set(false)})})();
     if(db){db.collection("publicidad").limit(1000).onSnapshot(function(snap){P=snap.docs.map(function(d){var x=d.data();x.id=x.id||d.id;return x}).filter(function(x){return x.fecha&&x.producto!=null});render()},function(){P=[];render()})}
     render()};
   bind();render();
-  document.addEventListener("click",function(e){if(e.target.closest('#side button[data-p="gan"]'))setTimeout(render,0)});
+  document.addEventListener("click",function(e){if(e.target.closest('#side button[data-p="gan"],.ftab[data-t="utl"]'))setTimeout(render,0)});
   if(window.__dbw&&!pDb)window.pubWire(window.__dbw.db,window.__dbw.can);
   var t=$("pb-tabla");
 })();
