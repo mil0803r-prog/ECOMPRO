@@ -54,10 +54,10 @@ async function cuenta(id, desde, hasta) {
     camp: Object.values(C).sort((a, b) => b.gasto - a.gasto).slice(0, 60), conj: Object.values(J).sort((a, b) => b.gasto - a.gasto).slice(0, 80) };
 }
 const CACHE = new Map();
-async function resumen(desde, hasta) {
+async function resumen(desde, hasta, forzar) {
   if (!MTOKEN()) return { sinToken: true, cuentas: [] };
   const key = desde + "|" + hasta, hit = CACHE.get(key);
-  if (hit && Date.now() - hit.t < 5 * 60 * 1000) return hit.v;
+  if (hit && Date.now() - hit.t < (forzar ? 30 * 1000 : 5 * 60 * 1000)) return hit.v;
   const cuentas = [], fallas = {};
   await Promise.all(CUENTAS().map(async (id) => { try { cuentas.push(await cuenta(id, desde, hasta)); } catch (e) { fallas[id] = String(e.message || e).slice(0, 160); } }));
   const v = { cuentas: cuentas.filter((c) => c.gasto > 0 || c.presupuestoDia > 0 || c.saldo > 0), fallas, desde, hasta };

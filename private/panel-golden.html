@@ -353,7 +353,7 @@ function periodos(){
 }
 $('#per').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;PER=b.dataset.p;ls.set('per',PER);pintar()});
 $('#rd').addEventListener('change',e=>{FD=e.target.value;ls.set('fd',FD);pintar()});$('#rh').addEventListener('change',e=>{FH=e.target.value;ls.set('fh',FH);pintar()});
-$('#ref').addEventListener('click',()=>cargar(true));
+$('#ref').addEventListener('click',()=>{MT.forzar=true;cargar(true)});
 /* ---------- Resumen: rentabilidad y la cuenta paso a paso ---------- */
 function rentab(){
   const O=inRange(),c=calc(O),r=rango();
@@ -860,9 +860,9 @@ async function tMetaAlm(){
 async function tMeta(){
   $('#tab').innerHTML='<div class="card"><b>Pauta Meta</b><div class="small">Leyendo Meta…</div></div>';
   const r=rango(),h=hoy(),de=r.d>'2000'?r.d:addD(h,-29),a=r.h<h?r.h:h;
-  let j=null;try{j=DEMO?demoGmeta():await api('a=gmeta&from='+de+'&to='+a)}catch(e){}
+  let j=null;try{j=DEMO?demoGmeta():await api('a=gmeta&from='+de+'&to='+a+(MT.forzar?'&f=1':''))}catch(e){}
   if(!j||j.sinToken||!(j.cuentas||[]).length){MT.vivo=false;return tMetaAlm()}
-  MT.vivo=true;
+  MT.vivo=true;MT.forzar=false;
   if(CO&&!MT.trm){try{MT.trm=await api('a=trm')}catch(e){MT.trm={trm:0}}}
   const fm=n=>(+n||0).toLocaleString('es-CO',{maximumFractionDigits:2});
   const cu=j.cuentas.map(c=>{const fac=ls.get('fac_'+c.id,null),f=fac!=null?+fac:factorDef(c.moneda);return Object.assign({},c,{f,k:k=>(+k||0)*f})});

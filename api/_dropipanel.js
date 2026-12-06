@@ -610,7 +610,7 @@ async function handle0(req, send, res) {
     if (a === "trm" && req.method === "GET") return send(200, await trm());
     if (a === "gmeta" && req.method === "GET") {
       const f = okDate(u.searchParams.get("from")) || new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), t = okDate(u.searchParams.get("to")) || new Date().toISOString().slice(0, 10);
-      return send(200, await require("./_gmeta").resumen(f, t));
+      return send(200, await require("./_gmeta").resumen(f, t, u.searchParams.get("f") === "1"));
     }
     if (a === "gwaba" && req.method === "GET") {
       const f = okDate(u.searchParams.get("from")) || new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), t = okDate(u.searchParams.get("to")) || new Date().toISOString().slice(0, 10);

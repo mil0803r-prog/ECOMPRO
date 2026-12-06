@@ -1,6 +1,6 @@
 // Trae las métricas de Meta Ads directo de la Marketing API y las guarda en la base (ec:metalive).
 // Token: variable de entorno META_ACCESS_TOKEN (usuario del sistema con permiso ads_read). Nunca va en el repo.
-// GET  -> devuelve lo guardado.  GET ?refresh=1 -> vuelve a consultar Meta (máx. 1 vez cada 10 min).
+// GET  -> devuelve lo guardado.  GET ?refresh=1 -> vuelve a consultar Meta (máx. 1 vez cada 5 min); ?refresh=1&force=1 (botón manual) -> máx. 1 vez cada 30 s.
 // Guarda una cuenta por campo (c:<id>) y va ACUMULANDO los días: cada consulta trae los últimos 5 y conserva los anteriores.
 // Cron de Vercel: llega con Authorization: Bearer CRON_SECRET.
 const crypto = require("crypto");
@@ -15,7 +15,8 @@ const CUENTAS = (process.env.META_ACCOUNTS || "1345913420795708,2751728379794092
 const DIAS = 5;
 const BASE = "2026-10-28"; // último día de los datos fijos del tablero: la primera consulta de cada cuenta arranca aquí
 const MAX_DIAS = 120; // historia en vivo que se conserva por cuenta
-const MIN_MS = 10 * 60 * 1000;
+const MIN_MS = 5 * 60 * 1000; // consulta automática: como mucho una vez cada 5 minutos
+const FORCE_MS = 30 * 1000; // el botón «Actualizar ahora» salta los 5 minutos, pero nunca más de una vez cada 30 s
 
 async function redis(cmd) {
   const r = await fetch(URL_, { method: "POST", headers: { Authorization: "Bearer " + TOKEN, "Content-Type": "application/json" }, body: JSON.stringify(cmd) });
@@ -226,7 +227,7 @@ module.exports = async (req, res) => {
     const g = await leer();
     const cur = salida(g.meta, g.cuentas);
     const quiere = cron || q.refresh === "1";
-    if (!quiere || (!cron && g.meta && Object.keys(g.cuentas).length && Date.now() - g.meta.ts < MIN_MS)) return send(200, { ok: true, cur, sin_token: !MTOKEN });
+    if (!quiere || (!cron && g.meta && Object.keys(g.cuentas).length && Date.now() - g.meta.ts < (q.force === "1" ? FORCE_MS : MIN_MS))) return send(200, { ok: true, cur, sin_token: !MTOKEN });
     if (!MTOKEN) return send(200, { ok: false, error: "Falta META_ACCESS_TOKEN en Vercel.", cur, sin_token: true });
     const { since, until, corte } = fechas();
     const nuevas = {}, fallas = {};
