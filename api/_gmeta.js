@@ -8,9 +8,9 @@ const OFFSET1 = new Set(["CLP", "JPY", "KRW", "VND", "ISK", "HUF", "PYG", "TWD",
 const minor = (cur, v) => (parseFloat(v) || 0) / (OFFSET1.has(cur) ? 1 : 100);
 const num = (x) => { const n = parseFloat(x); return isFinite(n) ? n : 0; };
 
-async function graph(path, params) {
+async function graph(path, params, tok) {
   const out = [];
-  let url = "https://graph.facebook.com/" + GV + "/" + path + "?" + new URLSearchParams(Object.assign({ access_token: MTOKEN(), limit: "500" }, params)).toString();
+  let url = "https://graph.facebook.com/" + GV + "/" + path + "?" + new URLSearchParams(Object.assign({ access_token: tok || MTOKEN(), limit: "500" }, params)).toString();
   for (let i = 0; i < 6 && url; i++) {
     const r = await fetch(url, { signal: AbortSignal.timeout(25000) });
     const j = await r.json().catch(() => ({}));
@@ -80,10 +80,11 @@ async function resumen(desde, hasta, forzar) {
 // Consumo de conversaciones de WhatsApp Business (Cloud API): cuántas y cuánto costaron, por categoría.
 async function waba(n, desde, hasta) {
   const id = process.env[n === 1 ? "WABA_ID" : "WABA_ID_" + n] || process.env.WABA_ID;
-  if (!MTOKEN() || !id) return { sinConfig: true, motivo: "Falta " + (MTOKEN() ? (n === 1 ? "WABA_ID" : "WABA_ID_" + n) : "META_ACCESS_TOKEN") + " en Vercel." };
+  const tk = process.env[n === 1 ? "WABA_TOKEN" : "WABA_TOKEN_" + n] || process.env.WABA_TOKEN || MTOKEN();
+  if (!tk || !id) return { sinConfig: true, motivo: "Falta " + (tk ? (n === 1 ? "WABA_ID" : "WABA_ID_" + n) : "WABA_TOKEN (o META_ACCESS_TOKEN)") + " en Vercel." };
   const ts = (d) => Math.floor(Date.parse(d + "T00:00:00Z") / 1000);
   const f = "conversation_analytics.start(" + ts(desde) + ").end(" + (ts(hasta) + 86400) + ").granularity(MONTHLY).dimensions([\"CONVERSATION_CATEGORY\"])";
-  const j = await graph(id, { fields: f });
+  const j = await graph(id, { fields: f }, tk);
   const pts = ((((j || {}).conversation_analytics || {}).data || [])[0] || {}).data_points || [];
   const cat = {}; let conv = 0, costo = 0;
   pts.forEach((p) => { const c = String(p.conversation_category || "OTRA"); const m = cat[c] = cat[c] || { conv: 0, costo: 0 }; m.conv += num(p.conversation); m.costo += num(p.cost); conv += num(p.conversation); costo += num(p.cost); });
