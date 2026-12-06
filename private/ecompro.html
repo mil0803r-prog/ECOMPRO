@@ -1891,6 +1891,11 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     </div>
     <div>
       <h2 style="margin-bottom:2px">Resumen de inversión por mes (suma total)</h2><span class="sub">Resultados agrupados por el mes en que ocurrió el gasto.</span>
+      <style>#pb-meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin-top:10px}
+#pb-meses .kpi{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:104px;padding:14px 16px;margin:0;text-align:left}
+#pb-meses .kpi h3{margin:0;font-size:.66rem;letter-spacing:.12em;white-space:nowrap}
+#pb-meses .kpi .big{margin:0;font-size:clamp(1.15rem,1.7vw,1.5rem);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#pb-meses .kpi .sub{margin:0;font-size:.74rem}</style>
       <div class="grid g4" id="pb-meses"></div>
     </div>
     <div>
