@@ -73,10 +73,14 @@ h2{font-size:15px;margin:0 0 8px}
 .hero2 .big.neg{border-color:var(--red)}.hero2 .big.neg .v{color:var(--red)}
 .row7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .row7 .kc{border:1px solid var(--line);border-top:3px solid var(--tc,var(--line));border-radius:12px;padding:8px 12px;background:var(--card)}
+.row7 .kc.cv .v{color:var(--tc)}
+.row7.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mc2{border-left:4px solid var(--accent)}
+.row7 .kc{display:flex;flex-direction:column;justify-content:space-between;min-height:84px}
 .row7 .kc .v{font-size:20px;font-weight:800;margin:2px 0}.row7 .kc .s{font-size:11px;color:var(--muted)}
 .chipb{border:1px solid var(--line);border-radius:999px;background:var(--card);padding:2px 10px;font-size:11.5px;font-weight:600;cursor:pointer}
 @media(max-width:1200px){.row7{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:800px){.hero2{grid-template-columns:1fr}.row7{grid-template-columns:repeat(2,minmax(0,1fr))}.row7 .kc:last-child{grid-column:span 2}}
+@media(max-width:800px){.row7.r4{grid-template-columns:repeat(2,minmax(0,1fr))}.hero2{grid-template-columns:1fr}.row7{grid-template-columns:repeat(2,minmax(0,1fr))}.row7 .kc:last-child{grid-column:span 2}}
 .cuenta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px}
 .cuenta>div{border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--card)}
 .cuenta .v{font-size:17px;font-weight:800;margin-top:1px}.cuenta .s{font-size:11px;color:var(--muted)}
@@ -865,17 +869,17 @@ async function tMeta(){
   const T={g:0,pu:0,va:0,cv:0,pr:0,sa:0,lg:0,lc:0,lv:0,wg:0,wc:0,sinF:false};
   cu.forEach(c=>{if(!c.f)T.sinF=true;T.g+=c.k(c.gasto);T.pu+=c.compras;T.va+=c.k(c.valor);T.cv+=c.conv;T.pr+=c.k(c.presupuestoDia);T.sa+=c.k(c.saldo);const d=c.destinos||{};T.lg+=c.k((d.landing||{}).gasto);T.lc+=(d.landing||{}).compras||0;T.lv+=c.k((d.landing||{}).valor);T.wg+=c.k((d.whatsapp||{}).gasto);T.wc+=(d.whatsapp||{}).conv||0});
   const O=inRange().filter(o=>o.group!=='cancelado'&&!isRech(o)),tk=O.length?O.reduce((x,o)=>x+(+o.total||0),0)/O.length:0;
-  const K=(t,v,sb,c)=>'<div style="--tc:'+(c||'var(--accent)')+'"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="s">'+sb+'</div></div>';
+  const K=(t,v,sb,c)=>'<div class="kc cv" style="--tc:'+(c||'var(--accent)')+'"><div class="k">'+t+'</div><div class="v">'+v+'</div><div class="s">'+sb+'</div></div>';
   const rows=MT.tab==='conj'?cu.flatMap(c=>(c.conj||[]).map(x=>Object.assign({cta:c.nombre,f:c.f},x))):cu.flatMap(c=>(c.camp||[]).map(x=>Object.assign({cta:c.nombre,f:c.f},x)));
   rows.forEach(m=>{m.sp=m.gasto*m.f;m.va2=m.valor*m.f;m.roas=m.sp?m.va2/m.sp:null;m.cpa=m.compras?m.sp/m.compras:(m.conv?m.sp/m.conv:null)});
   rows.sort((x,y)=>((x[MT.sort]==null?-1:x[MT.sort])-(y[MT.sort]==null?-1:y[MT.sort]))*MT.dir);
   const th=(k,t,n)=>'<th class="'+(n?'n':'')+'" data-ms="'+k+'" style="cursor:pointer">'+t+(MT.sort===k?(MT.dir<0?' ▼':' ▲'):'')+'</th>';
   const roas=T.g?T.va/T.g:null;
-  $('#tab').innerHTML='<div class="card"><b>Pauta Meta</b> <span class="small">'+E(de)+' a '+E(a)+' · leído de Meta ahora'+(j.fallas&&Object.keys(j.fallas).length?' · '+Object.keys(j.fallas).length+' cuenta(s) no respondieron':'')+'</span>'+
+  $('#tab').innerHTML='<div class="card mc2"><b>Pauta Meta</b> <span class="small">'+E(de)+' a '+E(a)+' · leído de Meta ahora'+(j.fallas&&Object.keys(j.fallas).length?' · '+Object.keys(j.fallas).length+' cuenta(s) no respondieron':'')+'</span>'+
    (T.sinF?'<div class="warn" style="margin-top:6px">Una cuenta está en una moneda sin factor: pon el factor abajo para sumarla.</div>':'')+
    '<div class="row7" style="margin-top:8px">'+K('Gasto',money(T.g),'en anuncios','var(--red)')+K('Compras',fm(T.pu),'las que Meta acredita','var(--green)')+K('Valor de compras',money(T.va),'según el pixel','var(--green)')+K('ROAS atribuido',roas==null?'–':fm(roas)+'x','valor ÷ gasto','var(--blue)')+K('CPA',T.pu?money(T.g/T.pu):'–','gasto ÷ compras','var(--yellow)')+K('Ticket real',tk?money(tk):'–','de tus pedidos del período','var(--accent)')+K('Presupuesto diario',money(T.pr),'campañas activas','var(--blue)')+'</div>'+
    '<div class="row" style="margin-top:8px"><span class="small">Saldo / deuda de las cuentas: <b>'+money(T.sa)+'</b></span>'+(CO?'<span class="small">· TRM '+(MT.trm&&MT.trm.trm?'<b>$'+fm(MT.trm.trm)+'</b>':'no disponible')+'</span>':'')+'</div></div>'+
-   '<div class="card" style="margin-top:10px"><b>Landing contra WhatsApp</b><div class="small">Se separa por el destino de cada conjunto: sitio web (landing) o mensajes (WhatsApp).</div><div class="row7" style="margin-top:8px">'+K('Landing · gasto',money(T.lg),T.lc+' compras','var(--blue)')+K('Landing · ROAS',T.lg?fm(T.lv/T.lg)+'x':'–','valor ÷ gasto','var(--blue)')+K('WhatsApp · gasto',money(T.wg),fm(T.wc)+' conversaciones','var(--green)')+K('WhatsApp · por conversación',T.wc?money(T.wg/T.wc):'–','gasto ÷ conversaciones','var(--green)')+'</div>'+
+   '<div class="card mc2" style="margin-top:10px"><b>Landing contra WhatsApp</b><div class="small">Se separa por el destino de cada conjunto: sitio web (landing) o mensajes (WhatsApp).</div><div class="row7 r4" style="margin-top:8px">'+K('Landing · gasto',money(T.lg),T.lc+' compras','var(--blue)')+K('Landing · ROAS',T.lg?fm(T.lv/T.lg)+'x':'–','valor ÷ gasto','var(--blue)')+K('WhatsApp · gasto',money(T.wg),fm(T.wc)+' conversaciones','var(--green)')+K('WhatsApp · por conversación',T.wc?money(T.wg/T.wc):'–','gasto ÷ conversaciones','var(--green)')+'</div>'+
    '<div class="row" style="margin-top:8px"><button class="btn sm" id="wab" type="button">Ver consumo de WhatsApp Business</button><span class="small" id="wat"></span></div></div>'+
    '<div class="card" style="margin-top:10px"><b>Cuentas</b><div class="tbl"><table><thead><tr><th>Cuenta</th><th>Moneda</th><th class="n">Gasto</th><th class="n">Compras</th><th class="n">Presupuesto/día</th><th class="n">Saldo</th><th class="n">Factor a '+(CO?'COP':'Q')+'</th></tr></thead><tbody>'+cu.map(c=>'<tr><td>'+E(c.nombre)+'</td><td>'+E(c.moneda)+'</td><td class="n">'+fm(c.gasto)+'</td><td class="n">'+c.compras+'</td><td class="n">'+fm(c.presupuestoDia)+'</td><td class="n">'+fm(c.saldo)+'</td><td class="n"><input data-fv="'+E(c.id)+'" type="number" step="any" value="'+(c.f||'')+'" style="width:90px"></td></tr>').join('')+'</tbody></table></div></div>'+
    '<div class="card" style="margin-top:10px"><div class="row">'+[['camp','Campañas'],['conj','Conjuntos']].map(x=>'<button class="chip '+(MT.tab===x[0]?'on':'')+'" data-mt="'+x[0]+'">'+x[1]+'</button>').join('')+'<span class="small">Toca una columna para ordenar.</span></div><div class="tbl"><table><thead><tr>'+th('nombre','Nombre')+'<th>Cuenta</th>'+th('sp','Gasto',1)+th('compras','Compras',1)+th('va2','Valor',1)+th('roas','ROAS',1)+th('cpa','CPA',1)+'</tr></thead><tbody>'+
