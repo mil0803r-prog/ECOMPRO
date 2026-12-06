@@ -1084,6 +1084,20 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       var box=document.getElementById("mx"),msel=document.getElementById("cta"),md=document.getElementById("m-desde"),mh=document.getElementById("m-hasta");
       if(!box||!msel||!md||!mh)return;
       var S={tab:"camp",gm:"gasto",q:"",est:"todos",ord:"gasto",solo:false,d:null,aviso:"",ts:0};
+      var LK={};try{LK=JSON.parse(localStorage.getItem("ec_camplink")||"{}")||{}}catch(e){LK={}}
+      function saveLK(){try{localStorage.setItem("ec_camplink",JSON.stringify(LK))}catch(e){}}
+      box.addEventListener("change",function(e){var i=e.target.closest(".mx-did");if(!i)return;var v=i.value.replace(/[^\d]/g,"");if(v)LK[i.dataset.k]=v;else delete LK[i.dataset.k];i.value=v;saveLK()});
+      box.addEventListener("click",function(e){
+        var b=e.target.closest(".mx-env");if(!b)return;var m=(S.R||[])[+b.dataset.ix];if(!m)return;
+        var CU=cuentas(),mo=CU.mo;if(mo!=="PEN"&&mo!=="GTQ"){alert("Esta vista mezcla monedas. Elige una cuenta o pon el interruptor en Q o S/ para enviar el gasto.");return}
+        var k=m.id||m.nombre,did=(LK[k]||"").trim();
+        var desde=md.value,hasta=mh.value;
+        var o={f:hasta,cta:m.cid,ids:m.id?[{id:String(m.id),n:m.nombre}]:[],nombre:m.nombre,dropi:did,gasto:Math.round(m.sp*100)/100,gm:mo,ventas:m.compras||0,monto:Math.round((m.va||0)*100)/100,mm:mo,
+          nota:"Desde Meta Ads · "+(desde===hasta?desde:desde+" al "+hasta)+" · "+nf(m.imp)+" impr., "+nf(m.clics)+" clics"+(did?" · ID Dropi "+did:"")};
+        if(typeof window.ecRegEnviar!=="function"){alert("Registro diario aún no cargó. Intenta de nuevo.");return}
+        var r=window.ecRegEnviar(o);
+        if(r&&r.ok){b.textContent=r.upd?"✓ Actualizado":"✓ Enviado";b.disabled=true;setTimeout(function(){b.textContent="→ Registro";b.disabled=false},2500)}else alert((r&&r.msg)||"No se pudo enviar.")
+      });
       function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
       function nf(n,d){return (+n||0).toLocaleString("de-DE",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
       function load(mode){
@@ -1129,7 +1143,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       function filas(CU){
         var T=S.tab,R=[];
         CU.L.forEach(function(x){var c=x.c,L=T==="camp"?c.camp:T==="conj"?c.conj:T==="anun"?c.anun:T==="reg"?c.reg:c.dia;(L||[]).forEach(function(r){
-          var m=Object.assign({},r);m.nombre=r.nombre||r.region||r.d||"—";m.cta=c.nombre;m.sp=r.gasto*x.f;m.va=r.valor*x.f;m.ctr=r.imp?r.clics/r.imp*100:null;
+          var m=Object.assign({},r);m.nombre=r.nombre||r.region||r.d||"—";m.cta=c.nombre;m.cid=c.id;m.sp=r.gasto*x.f;m.va=r.valor*x.f;m.ctr=r.imp?r.clics/r.imp*100:null;
           m.res=r.destino==="WhatsApp"?r.conv:r.destino==="Landing"?r.compras:(r.conv+r.compras);m.cres=m.res?m.sp/m.res:null;m.cpa=r.compras?m.sp/r.compras:null;m.roas=m.sp?m.va/m.sp:null;R.push(m)})});
         var q=S.q.trim().toLowerCase();
         R=R.filter(function(m){return (!q||String(m.nombre).toLowerCase().indexOf(q)>=0)&&(S.est==="todos"||(S.est==="ACTIVE"?m.estado==="ACTIVE":(m.estado&&m.estado!=="ACTIVE")))&&(!S.solo||m.sp>0)});
@@ -1146,8 +1160,8 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         var h='<div class="chips" style="margin:0 0 8px">'+[["camp","Campañas"],["conj","Conjuntos"],["anun","Anuncios"],["reg","Regiones"],["dia","Días"]].map(function(x){return '<button type="button" class="chip" data-t="'+x[0]+'" aria-pressed="'+(T===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
         h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input id="mx-q" placeholder="Buscar por nombre..." value="'+esc(S.q)+'" style="flex:1 1 220px"><select id="mx-e"'+(filt?'':' disabled')+'><option value="todos">Todos los estados</option><option value="ACTIVE"'+(S.est==="ACTIVE"?" selected":"")+'>Solo activos</option><option value="off"'+(S.est==="off"?" selected":"")+'>No activos</option></select><select id="mx-o">'+[["gasto","Mayor gasto"],["compras","Más compras"],["res","Más resultados"],["roas","Mejor ROAS"],["cpa","Menor costo por compra"]].map(function(x){return '<option value="'+x[0]+'"'+(S.ord===x[0]?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select><label class="sub"><input type="checkbox" id="mx-s"'+(S.solo?" checked":"")+'> Solo con gasto</label></div>';
         var cpmRef=tot.imp?tot.sp/tot.imp*1000:0,mo=CU.mo,ro=function(v){return v==null?"–":nf(v,2)+"x"};
-        h+='<div class="tbl"><table><thead><tr><th>'+({camp:"Campaña",conj:"Conjunto",anun:"Anuncio",reg:"Región",dia:"Día"})[T]+'</th><th>Cuenta</th><th class="num">Gasto</th><th class="num">Impresiones</th><th class="num">Clics</th><th class="num">CTR</th><th class="num">CPM</th><th class="num">Resultados</th><th class="num">Costo/res.</th><th class="num">Compras</th><th class="num">Costo/compra</th><th class="num">ROAS</th></tr></thead><tbody>';
-        h+=R.length?R.slice(0,80).map(function(m){return '<tr><td>'+esc(m.nombre)+(m.estado==="ACTIVE"?' <span class="pill v">activo</span>':'')+(m.destino?' <span class="sub">'+esc(m.destino)+'</span>':'')+(m.conjunto?'<div class="sub">'+esc(m.conjunto)+'</div>':'')+'</td><td class="sub">'+esc(m.cta)+'</td><td class="num">'+nf(m.sp,2)+'</td><td class="num">'+nf(m.imp)+'</td><td class="num">'+nf(m.clics)+'</td><td class="num">'+ctrC(m.ctr,m.imp)+'</td><td class="num">'+cpmC(m.cpm,cpmRef,m.imp)+'</td><td class="num">'+nf(m.res)+'</td><td class="num">'+(m.cres==null?"–":nf(m.cres,2))+'</td><td class="num">'+nf(m.compras)+'</td><td class="num">'+(m.cpa==null?"–":nf(m.cpa,2))+'</td><td class="num">'+ro(m.roas)+'</td></tr>'}).join("")+'<tr><td><b>Total</b></td><td></td><td class="num"><b>'+nf(tot.sp,2)+'</b></td><td class="num"><b>'+nf(tot.imp)+'</b></td><td class="num"><b>'+nf(tot.clics)+'</b></td><td class="num"><b>'+(tot.imp?ctrC(tot.clics/tot.imp*100,tot.imp):"–")+'</b></td><td class="num"><b>'+(cpmRef?nf(cpmRef,2):"–")+'</b></td><td class="num"><b>'+nf(tot.res)+'</b></td><td class="num"><b>'+(tot.res?nf(tot.sp/tot.res,2):"–")+'</b></td><td class="num"><b>'+nf(tot.c)+'</b></td><td class="num"><b>'+(tot.c?nf(tot.sp/tot.c,2):"–")+'</b></td><td class="num"><b>'+(tot.sp?ro(tot.v/tot.sp):"–")+'</b></td></tr>':'<tr><td colspan="12" class="sub">Sin datos con ese filtro.</td></tr>';
+        h+='<div class="tbl"><table><thead><tr><th>'+({camp:"Campaña",conj:"Conjunto",anun:"Anuncio",reg:"Región",dia:"Día"})[T]+'</th><th>Cuenta</th><th class="num">Gasto</th><th class="num">Impresiones</th><th class="num">Clics</th><th class="num">CTR</th><th class="num">CPM</th><th class="num">Resultados</th><th class="num">Costo/res.</th><th class="num">Compras</th><th class="num">Costo/compra</th><th class="num">ROAS</th>'+(filt?'<th>ID Dropi</th><th></th>':'')+'</tr></thead><tbody>';S.R=R.slice(0,80);
+        h+=R.length?R.slice(0,80).map(function(m,ix){return '<tr><td>'+esc(m.nombre)+(m.estado==="ACTIVE"?' <span class="pill v">activo</span>':'')+(m.destino?' <span class="sub">'+esc(m.destino)+'</span>':'')+(m.conjunto?'<div class="sub">'+esc(m.conjunto)+'</div>':'')+'</td><td class="sub">'+esc(m.cta)+'</td><td class="num">'+nf(m.sp,2)+'</td><td class="num">'+nf(m.imp)+'</td><td class="num">'+nf(m.clics)+'</td><td class="num">'+ctrC(m.ctr,m.imp)+'</td><td class="num">'+cpmC(m.cpm,cpmRef,m.imp)+'</td><td class="num">'+nf(m.res)+'</td><td class="num">'+(m.cres==null?"–":nf(m.cres,2))+'</td><td class="num">'+nf(m.compras)+'</td><td class="num">'+(m.cpa==null?"–":nf(m.cpa,2))+'</td><td class="num">'+ro(m.roas)+'</td>'+(filt?'<td><input class="mx-did" data-k="'+esc(m.id||m.nombre)+'" inputmode="numeric" placeholder="ID Dropi" value="'+esc(LK[m.id||m.nombre]||"")+'" style="width:96px"></td><td><button type="button" class="chip mx-env" data-ix="'+ix+'" title="Mandar esta campaña al Registro diario con la fecha, el gasto y las compras">→ Registro</button></td>':'')+'</tr>'}).join("")+'<tr><td><b>Total</b></td><td></td><td class="num"><b>'+nf(tot.sp,2)+'</b></td><td class="num"><b>'+nf(tot.imp)+'</b></td><td class="num"><b>'+nf(tot.clics)+'</b></td><td class="num"><b>'+(tot.imp?ctrC(tot.clics/tot.imp*100,tot.imp):"–")+'</b></td><td class="num"><b>'+(cpmRef?nf(cpmRef,2):"–")+'</b></td><td class="num"><b>'+nf(tot.res)+'</b></td><td class="num"><b>'+(tot.res?nf(tot.sp/tot.res,2):"–")+'</b></td><td class="num"><b>'+nf(tot.c)+'</b></td><td class="num"><b>'+(tot.c?nf(tot.sp/tot.c,2):"–")+'</b></td><td class="num"><b>'+(tot.sp?ro(tot.v/tot.sp):"–")+'</b></td>'+(filt?'<td></td><td></td>':'')+'</tr>':'<tr><td colspan="14" class="sub">Sin datos con ese filtro.</td></tr>';
         return '<div class="card"><div class="sub" style="margin-bottom:6px">Montos en '+esc(mo||"la moneda de la cuenta")+'. CTR: verde 1,5 % o más, ámbar de 0,8 a 1,5 %, rojo menos de 0,8 % (con muy pocas impresiones el color es solo una guía). CPM (costo por mil impresiones): verde si está 15 % por debajo del promedio de la tabla, rojo si está 25 % por encima.</div>'+h+'</tbody></table></div></div>';
       }
       function render(){
@@ -5418,6 +5432,23 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
     abreForm(true);$("rd-add").textContent="Guardar cambios";$("rd-cancel").hidden=false;$("rd-msg").textContent="Editando el registro del "+r.f.split("-").reverse().join("/")+". Cambia lo que quieras y pulsa «Guardar cambios».";
     $("rd-f").scrollIntoView({behavior:"smooth",block:"center"});
   }
+  window.ecRegEnviar=function(o){
+    try{
+      if(!o||!o.f)return {msg:"Falta la fecha."};
+      var tc=rate(),did=String(o.dropi||"").trim(),pr="";
+      if(did){Object.keys(PID).forEach(function(pn){if(!pr&&idsDe2(pn).indexOf(did)>=0)pr=pn})}
+      if(!pr)pr=String(o.nombre||"Campaña").trim().slice(0,120);
+      if(did&&idsDe2(pr).indexOf(did)<0){PID[pr]=(PID[pr]?PID[pr]+", ":"")+did;savePid()}
+      var g=+o.gasto||0,mo=+o.monto||0,gm=o.gm==="GTQ"?"GTQ":"PEN",mm=o.mm==="PEN"?"PEN":"GTQ";
+      var gs=gm==="PEN"?g:g*tc,gq=gm==="GTQ"?g:g/tc,ms=mm==="PEN"?mo:mo*tc,mq=mm==="GTQ"?mo:mo/tc,r2=function(x){return Math.round(x*100)/100};
+      var ids=(o.ids||[]).map(function(x){return {id:x.id,n:x.n}});
+      var base={f:o.f,i:ids.map(function(x){return x.id}).join(", "),ids:ids,in:ids.map(function(x){return x.n}).filter(Boolean).join(" · "),ct:o.cta||"",p:pr,gs:r2(gs),gq:r2(gq),v:parseInt(o.ventas,10)||0,ms:r2(ms),mq:r2(mq),tc:tc,n:o.nota||"",gm:gm,gv:g,mm:mm,mv:mo};
+      var k=L.findIndex(function(r){return r.f===base.f&&r.p===base.p&&r.i===base.i&&String(r.n||"").indexOf("Desde Meta Ads")===0});
+      if(k>=0){L[k]=Object.assign({},L[k],base);save();draw();return {ok:true,upd:true}}
+      L.push(Object.assign({id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now()},base));
+      save();draw();return {ok:true}
+    }catch(e){return {msg:"Error: "+e.message}}
+  };
   $("rd-cancel").addEventListener("click",function(){salirEdicion();abreForm(false);$("rd-msg").textContent="Edición cancelada."});
   $("rd-add").addEventListener("click",function(){
     var m=$("rd-msg"),f=$("rd-f").value,tc=parseFloat($("rd-tc").value),g=parseFloat($("rd-g").value)||0,mo=parseFloat($("rd-m").value)||0,v=parseInt($("rd-v").value,10)||0,pr=prod();
