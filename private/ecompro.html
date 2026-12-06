@@ -830,7 +830,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       var N={1:"Dropi 1",2:"Dropi 2",3:"Dropi Colombia",4:"Dropi 4"},CON={1:true,2:true,3:true,4:true},OC=[],PA={3:"CO"},cur="1";
       try{var g=localStorage.getItem("ec_dropicta");if(g==="2"||g==="3"||g==="4")cur=g}catch(e){}
       function e(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-      function vis(){return [1,2,3,4].filter(function(n){return OC.indexOf(n)<0})}
+      function vis(){return [1,2,3,4]}
       function guarda(){window.ecDropiOc=OC.slice();document.dispatchEvent(new CustomEvent("ec-dropi-cuentas"));fetch("/api/dropi?a=cuentas",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({ocultas:OC})}).catch(function(){})}
       function pinta(){
         var V=vis();if(V.length&&V.indexOf(+cur)<0){abre(V[0]);return}
