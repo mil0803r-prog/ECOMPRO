@@ -171,15 +171,31 @@ function salida(meta, cuentas) {
   return out;
 }
 
-// Alertas al celular: anuncio ACTIVO con S/ 8 gastados desde que empezó y 0 compras, y anuncio activo con costo por conversación mayor a S/ 1.
+// Moneda real de la cuenta (por defecto quetzales) y tasa GTQ→PEN para mostrar el equivalente en soles junto a cada monto.
+async function monedaCta(id) {
+  try { const j = await (await fetch("https://graph.facebook.com/" + GV + "/act_" + id + "?fields=currency&access_token=" + MTOKEN, { signal: AbortSignal.timeout(8000) })).json(); return j.currency || "GTQ"; } catch (e) { return "GTQ"; }
+}
+async function tasaPEN() {
+  try { const j = await (await fetch("https://open.er-api.com/v6/latest/GTQ", { signal: AbortSignal.timeout(6000) })).json(); if (j && j.rates && j.rates.PEN > 0) return j.rates.PEN; } catch (e) {}
+  return 0.4504;
+}
+function dinero(v, cur, t) {
+  const n = (+v || 0).toFixed(2);
+  if (cur === "GTQ") return "Q " + n + " (≈ S/ " + (v * t).toFixed(2) + ")";
+  if (cur === "PEN") return "S/ " + n + " (≈ Q " + (v / t).toFixed(2) + ")";
+  return cur + " " + n;
+}
+// Alertas al celular (montos en la moneda de la cuenta, con su equivalente en soles/quetzales): anuncio ACTIVO con 8 gastados y 0 compras, costo por conversación mayor a 1 y CTR bajo.
 const LIM_GASTO = 8, LIM_CONV = 1, LIM_CTR = 0.8, MIN_IMP = 1000; // CTR de enlace por debajo de 0,8 % con al menos 1.000 impresiones
 async function alertar(cuentas) {
   const visto = {};
   const flat = (await redis(["HGETALL", "ec:metaalert"])) || [];
   for (let i = 0; i < flat.length; i += 2) visto[flat[i]] = parseFloat(flat[i + 1]) || 0;
   const A = [], C = [], R = [], upd = [];
+  const t = await tasaPEN(), MON = {};
+  await Promise.all(Object.keys(cuentas).map(async (cid) => { MON[cid] = await monedaCta(cid); }));
   Object.keys(cuentas).forEach((cid) => {
-    const L = cuentas[cid];
+    const L = cuentas[cid], cur = MON[cid] || "GTQ";
     const activo = {};
     L.anuncios.forEach((a) => { if (a.estado === "ACTIVE") activo[a.id] = a.nombre; });
     (L.acum || []).forEach((x) => {
@@ -187,21 +203,21 @@ async function alertar(cuentas) {
       if (!nom) return;
       if (x.pu === 0 && x.sp >= LIM_GASTO) {
         const k = "A:" + x.id;
-        if (visto[k] === undefined || x.sp >= visto[k] + 4) { A.push("«" + nom + "»: S/ " + x.sp.toFixed(2) + " gastados, 0 compras"); upd.push(k, x.sp); }
+        if (visto[k] === undefined || x.sp >= visto[k] + 4) { A.push("«" + nom + "»: " + dinero(x.sp, cur, t) + " gastados, 0 compras"); upd.push(k, x.sp); }
       }
       if (x.cv >= 1 && x.sp >= 2 && x.sp / x.cv > LIM_CONV) {
         const c = x.sp / x.cv, k = "C:" + x.id;
-        if (visto[k] === undefined || c >= visto[k] + 0.5) { C.push("«" + nom + "»: S/ " + c.toFixed(2) + " por conversación (" + x.cv + " conv., S/ " + x.sp.toFixed(2) + ")"); upd.push(k, c.toFixed(2)); }
+        if (visto[k] === undefined || c >= visto[k] + 0.5) { C.push("«" + nom + "»: " + dinero(c, cur, t) + " por conversación (" + x.cv + " conv., gastó " + dinero(x.sp, cur, t) + ")"); upd.push(k, c.toFixed(2)); }
       }
       if ((x.im || 0) >= MIN_IMP) {
         const ctr = (x.ck || 0) / x.im * 100, k = "R:" + x.id;
-        if (ctr < LIM_CTR && (visto[k] === undefined || ctr <= visto[k] - 0.2)) { R.push("«" + nom + "»: CTR " + ctr.toFixed(2) + "% (" + x.im + " impr., " + (x.ck || 0) + " clics, S/ " + x.sp.toFixed(2) + ")"); upd.push(k, ctr.toFixed(2)); }
+        if (ctr < LIM_CTR && (visto[k] === undefined || ctr <= visto[k] - 0.2)) { R.push("«" + nom + "»: CTR " + ctr.toFixed(2) + "% (" + x.im + " impr., " + (x.ck || 0) + " clics, gastó " + dinero(x.sp, cur, t) + ")"); upd.push(k, ctr.toFixed(2)); }
       }
     });
   });
   const avisos = [];
-  if (A.length) avisos.push({ kind: "gasto", titulo: "Meta: S/ 8 gastados sin ventas (" + A.length + ")", lineas: A });
-  if (C.length) avisos.push({ kind: "conv", titulo: "Meta: costo por conversación pasó S/ 1 (" + C.length + ")", lineas: C });
+  if (A.length) avisos.push({ kind: "gasto", titulo: "Meta: gasto sin ventas (" + A.length + ")", lineas: A });
+  if (C.length) avisos.push({ kind: "conv", titulo: "Meta: costo por conversación alto (" + C.length + ")", lineas: C });
   if (R.length) avisos.push({ kind: "ctr", titulo: "Meta: CTR bajo, menos de 0,8 % (" + R.length + ")", lineas: R });
   for (const av of avisos) {
     const ts = Date.now();

@@ -567,7 +567,7 @@ button.pbd{border:0;padding:0;cursor:pointer;width:14px;height:14px;box-shadow:0
 .nti .nr strong{display:block;font-size:.84rem;margin-bottom:5px;word-break:break-word}
 .nti .nm{display:flex;flex-wrap:wrap;gap:5px}
 .nti .nm span{font-size:.74rem;padding:2px 8px;border-radius:99px;background:var(--gris-bg);color:var(--fg);font-weight:600}
-.nti .nm span.h{background:var(--c);color:#fff}
+.nti .nm span.h{background:var(--c);color:#fff}.nti .nm em{font-style:normal;opacity:.8;font-weight:500}
 .nti p{margin:8px 0 0;font-size:.84rem}
 .ntf{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);overflow:auto}
 .ntf button{font:inherit;font-size:.76rem;font-weight:600;padding:4px 11px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);cursor:pointer;white-space:nowrap}
@@ -5090,9 +5090,12 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   function hace(ts){var m=Math.round((Date.now()-ts)/60000);return m<1?"ahora":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":hora(ts)}
   function fila(l){
     var m=/^«(.+?)»:\s*(.*)$/.exec(l);if(!m)return '<div class="nr"><div class="nm"><span>'+esc(l)+'</span></div></div>';
-    var parts=m[2].split(/\s*\(|\)\s*/).join(", ").split(/,\s*/).filter(Boolean),first=parts.shift(),chips='<span class="h">'+esc(first)+'</span>'+parts.map(function(x){return '<span>'+esc(x)+'</span>'}).join("");
-    return '<div class="nr"><strong>'+esc(m[1])+'</strong><div class="nm">'+chips+'</div></div>'}
-  function lista(){
+    function top(t,sep){var o=[],d=0,c="";for(var q=0;q<t.length;q++){var ch=t[q];if(ch==="(")d++;if(ch===")")d--;if(d===0&&t.substr(q,sep.length)===sep){o.push(c);c="";q+=sep.length-1}else c+=ch}o.push(c);return o}
+    function chip(x,h){return '<span'+(h?' class="h"':'')+'>'+esc(x).replace(/\(≈ ([^)]*)\)/g,'<em>≈ $1</em>')+'</span>'}
+    var txt=m[2],k=-1,dd=0;for(var q=0;q<txt.length;q++){if(txt[q]==="(")dd++;if(txt[q]===")")dd--;if(txt[q]==="("&&dd===1&&!/^\(≈/.test(txt.substr(q))){k=q;break}}
+    var main=k<0?txt:txt.slice(0,k).trim(),inner=k<0?"":txt.slice(k+1,txt.lastIndexOf(")"));
+    var chips=chip(main,true)+(inner?top(inner,", ").map(function(x){return chip(x.trim(),false)}).join(""):"");
+    return '<div class="nr"><strong>'+esc(m[1])+'</strong><div class="nm">'+chips+'</div></div>'}  function lista(){
     var L=N.filter(function(a){return !FIL||kind(a)===FIL});
     if(!L.length)return '<div class="nti"><small>'+(N.length?"No hay avisos de este tipo.":"Todavía no hay avisos. Cada 2 horas llega un resumen y, cuando un anuncio gasta sin vender, tiene el costo alto o el CTR bajo, llega una alerta.")+'</small></div>';
     return L.map(function(a){var k=kind(a),ki=KI[k]||KI.res,ls=a.lineas||[];
