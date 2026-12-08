@@ -123,14 +123,14 @@ async function cuenta(id, since, until) {
     ins("campaign", "campaign_id"),
     ins("adset", "adset_id"),
     ins("ad", "ad_id"),
-    graph(act + "/insights", { level: "ad", date_preset: "maximum", fields: "ad_id,spend,actions", filtering: JSON.stringify([{ field: "ad.effective_status", operator: "IN", value: ["ACTIVE"] }]) }).catch(() => []),
+    graph(act + "/insights", { level: "ad", date_preset: "maximum", fields: "ad_id,spend,impressions,inline_link_clicks,actions", filtering: JSON.stringify([{ field: "ad.effective_status", operator: "IN", value: ["ACTIVE"] }]) }).catch(() => []),
   ]);
   return {
     campanas: camp.map((x) => ({ id: x.id, nombre: x.name, estado: x.effective_status })),
     conjuntos: conj.map((x) => ({ id: x.id, nombre: x.name, campId: x.campaign_id, estado: x.effective_status })),
     anuncios: anun.map((x) => ({ id: x.id, nombre: x.name, conjId: x.adset_id, estado: x.effective_status })),
     filasCamp: fc, filasConj: fj, filasAnun: fa,
-    acum: ac.map((x) => ({ id: x.ad_id, sp: num(x.spend), cv: acc(x.actions, ["onsite_conversion.messaging_conversation_started_7d"]), pu: acc(x.actions, ["omni_purchase", "purchase"]) })),
+    acum: ac.map((x) => ({ id: x.ad_id, sp: num(x.spend), im: parseInt(x.impressions, 10) || 0, ck: parseInt(x.inline_link_clicks, 10) || 0, cv: acc(x.actions, ["onsite_conversion.messaging_conversation_started_7d"]), pu: acc(x.actions, ["omni_purchase", "purchase"]) })),
   };
 }
 
@@ -172,12 +172,12 @@ function salida(meta, cuentas) {
 }
 
 // Alertas al celular: anuncio ACTIVO con S/ 8 gastados desde que empezó y 0 compras, y anuncio activo con costo por conversación mayor a S/ 1.
-const LIM_GASTO = 8, LIM_CONV = 1;
+const LIM_GASTO = 8, LIM_CONV = 1, LIM_CTR = 0.8, MIN_IMP = 1000; // CTR de enlace por debajo de 0,8 % con al menos 1.000 impresiones
 async function alertar(cuentas) {
   const visto = {};
   const flat = (await redis(["HGETALL", "ec:metaalert"])) || [];
   for (let i = 0; i < flat.length; i += 2) visto[flat[i]] = parseFloat(flat[i + 1]) || 0;
-  const A = [], C = [], upd = [];
+  const A = [], C = [], R = [], upd = [];
   Object.keys(cuentas).forEach((cid) => {
     const L = cuentas[cid];
     const activo = {};
@@ -193,15 +193,20 @@ async function alertar(cuentas) {
         const c = x.sp / x.cv, k = "C:" + x.id;
         if (visto[k] === undefined || c >= visto[k] + 0.5) { C.push("«" + nom + "»: S/ " + c.toFixed(2) + " por conversación (" + x.cv + " conv., S/ " + x.sp.toFixed(2) + ")"); upd.push(k, c.toFixed(2)); }
       }
+      if ((x.im || 0) >= MIN_IMP) {
+        const ctr = (x.ck || 0) / x.im * 100, k = "R:" + x.id;
+        if (ctr < LIM_CTR && (visto[k] === undefined || ctr <= visto[k] - 0.2)) { R.push("«" + nom + "»: CTR " + ctr.toFixed(2) + "% (" + x.im + " impr., " + (x.ck || 0) + " clics, S/ " + x.sp.toFixed(2) + ")"); upd.push(k, ctr.toFixed(2)); }
+      }
     });
   });
   const avisos = [];
-  if (A.length) avisos.push({ titulo: "Meta: S/ 8 gastados sin ventas (" + A.length + ")", lineas: A });
-  if (C.length) avisos.push({ titulo: "Meta: costo por conversación pasó S/ 1 (" + C.length + ")", lineas: C });
+  if (A.length) avisos.push({ kind: "gasto", titulo: "Meta: S/ 8 gastados sin ventas (" + A.length + ")", lineas: A });
+  if (C.length) avisos.push({ kind: "conv", titulo: "Meta: costo por conversación pasó S/ 1 (" + C.length + ")", lineas: C });
+  if (R.length) avisos.push({ kind: "ctr", titulo: "Meta: CTR bajo, menos de 0,8 % (" + R.length + ")", lineas: R });
   for (const av of avisos) {
     const ts = Date.now();
     const id = "m" + ts.toString(36) + crypto.randomBytes(2).toString("hex");
-    const doc = { ts, tipo: "alerta", titulo: av.titulo, texto: av.lineas.slice(0, 3).join(" · ").slice(0, 400), lineas: av.lineas.slice(0, 40) };
+    const doc = { ts, tipo: "alerta", kind: av.kind, titulo: av.titulo, texto: av.lineas.slice(0, 3).join(" · ").slice(0, 400), lineas: av.lineas.slice(0, 40) };
     await redis(["HSET", "ec:alertas", id, JSON.stringify(doc)]);
     try { await Promise.race([push.enviar({ id, ...doc }), new Promise((r) => setTimeout(r, 8000))]); } catch (e) {}
   }

@@ -555,6 +555,23 @@ button.pbd{border:0;padding:0;cursor:pointer;width:14px;height:14px;box-shadow:0
 .nti small{color:var(--muted)}
 .nti p{margin:3px 0 0;font-size:.84rem;white-space:pre-wrap;word-break:break-word}
 .nti ul{margin:4px 0 0;padding-left:18px;font-size:.84rem}
+.nti{--c:var(--azul);--cb:var(--gris-bg);margin:8px 10px;padding:11px 12px 11px 14px;border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));border-left:5px solid var(--c);border-radius:14px;background:linear-gradient(135deg,var(--cb),transparent 80%)}
+.nti.k-gasto{--c:var(--rojo);--cb:var(--rojo-bg)}.nti.k-conv{--c:var(--amar);--cb:var(--amar-bg)}.nti.k-ctr{--c:#d9560b;--cb:color-mix(in srgb,#f97316 16%,transparent)}.nti.k-res{--c:var(--azul);--cb:var(--gris-bg)}
+.nti.nw{box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 35%,transparent)}
+.nti .nh{display:flex;align-items:center;gap:9px}
+.nti .ni{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:1.05rem;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.nti .nt{flex:1;min-width:0}.nti .nt b{display:block;font-size:.92rem;line-height:1.2}
+.nti .nk{font-size:.66rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--c)}
+.nti time{flex:none;font-size:.7rem;color:var(--muted);align-self:flex-start;white-space:nowrap}
+.nti .nr{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--line)}
+.nti .nr strong{display:block;font-size:.84rem;margin-bottom:5px;word-break:break-word}
+.nti .nm{display:flex;flex-wrap:wrap;gap:5px}
+.nti .nm span{font-size:.74rem;padding:2px 8px;border-radius:99px;background:var(--gris-bg);color:var(--fg);font-weight:600}
+.nti .nm span.h{background:var(--c);color:#fff}
+.nti p{margin:8px 0 0;font-size:.84rem}
+.ntf{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);overflow:auto}
+.ntf button{font:inherit;font-size:.76rem;font-weight:600;padding:4px 11px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--fg);cursor:pointer;white-space:nowrap}
+.ntf button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .aih{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--cel) 16%,transparent),transparent)}
 .aih b{flex:1;font-family:var(--display);font-size:1.15rem;letter-spacing:.03em}
 .aih button{font:inherit;font-size:.78rem;font-weight:600;color:var(--muted);background:none;border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer}
@@ -763,6 +780,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
 <div class="ntp" id="nt-panel" role="dialog" aria-label="Avisos de ventas">
   <div class="nth"><b>Avisos de ventas</b><button type="button" id="nt-perm">Activar avisos del navegador</button><button type="button" id="nt-close" aria-label="Cerrar">✕</button></div>
   <div class="ntx" id="nt-pushrow"><button type="button" class="pri" id="nt-push">Recibir avisos en este celular</button><button type="button" id="nt-test" hidden>Probar aviso</button><button type="button" id="nt-off" hidden>Desactivar</button><button type="button" id="nt-snd">🔊 Sonido: sí</button><p id="nt-pmsg">En iPhone: primero toca Compartir → Añadir a pantalla de inicio y abre ECOMPRO desde ese ícono.</p></div>
+  <div class="ntf" id="nt-f"><button type="button" data-f="" aria-pressed="true">Todas</button><button type="button" data-f="gasto" aria-pressed="false">🔴 Sin ventas</button><button type="button" data-f="conv" aria-pressed="false">🟠 Costo alto</button><button type="button" data-f="ctr" aria-pressed="false">📉 CTR bajo</button><button type="button" data-f="res" aria-pressed="false">📊 Resúmenes</button></div>
   <div class="ntl" id="nt-list"></div>
 </div>
 <div class="aip" id="ai-panel" role="dialog" aria-label="Asistente IA">
@@ -5066,11 +5084,25 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   try{seen=+localStorage.getItem("ec_nt_seen")||0}catch(e){}
   function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function hora(ts){var d=new Date(ts);return d.toLocaleString("es-GT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false})}
+  var FIL="";
+  function kind(a){if(a.kind)return a.kind;var t=String(a.titulo||"");return /sin ventas/i.test(t)?"gasto":/conversaci/i.test(t)?"conv":/CTR/i.test(t)?"ctr":a.tipo==="alerta"?"gasto":"res"}
+  var KI={gasto:["🔴","Gasto sin ventas"],conv:["🟠","Costo por conversación alto"],ctr:["📉","CTR bajo"],res:["📊","Resumen"]};
+  function hace(ts){var m=Math.round((Date.now()-ts)/60000);return m<1?"ahora":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":hora(ts)}
+  function fila(l){
+    var m=/^«(.+?)»:\s*(.*)$/.exec(l);if(!m)return '<div class="nr"><div class="nm"><span>'+esc(l)+'</span></div></div>';
+    var parts=m[2].split(/\s*\(|\)\s*/).join(", ").split(/,\s*/).filter(Boolean),first=parts.shift(),chips='<span class="h">'+esc(first)+'</span>'+parts.map(function(x){return '<span>'+esc(x)+'</span>'}).join("");
+    return '<div class="nr"><strong>'+esc(m[1])+'</strong><div class="nm">'+chips+'</div></div>'}
+  function lista(){
+    var L=N.filter(function(a){return !FIL||kind(a)===FIL});
+    if(!L.length)return '<div class="nti"><small>'+(N.length?"No hay avisos de este tipo.":"Todavía no hay avisos. Cada 2 horas llega un resumen y, cuando un anuncio gasta sin vender, tiene el costo alto o el CTR bajo, llega una alerta.")+'</small></div>';
+    return L.map(function(a){var k=kind(a),ki=KI[k]||KI.res,ls=a.lineas||[];
+      return '<div class="nti k-'+k+(a.ts>seen?" nw":"")+'"><div class="nh"><span class="ni">'+ki[0]+'</span><div class="nt"><span class="nk">'+ki[1]+'</span><b>'+esc(String(a.titulo||"").replace(/^Meta:\s*/,"").replace(/^./,function(c){return c.toUpperCase()}))+'</b></div><time title="'+esc(hora(a.ts))+'">'+esc(hace(a.ts))+'</time></div>'+
+        (ls.length?ls.map(fila).join(""):(a.texto?'<p>'+esc(a.texto)+'</p>':""))+'</div>'}).join("")}
+  var fb=$("nt-f");if(fb)fb.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;FIL=b.dataset.f;Array.from(fb.children).forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});$("nt-list").innerHTML=lista()});
   function draw(){
     var sinver=N.filter(function(a){return a.ts>seen}).length;
     $("nt-n").hidden=!sinver;$("nt-n").textContent=sinver>99?"99+":sinver;
-    $("nt-list").innerHTML=N.length?N.map(function(a){
-      return '<div class="nti'+(a.tipo==="alerta"?" al":"")+(a.ts>seen?" nw":"")+'"><b>'+(a.tipo==="alerta"?"⚠ ":"")+esc(a.titulo)+'</b><small>'+esc(hora(a.ts))+'</small>'+(a.texto?'<p>'+esc(a.texto)+'</p>':"")+((a.lineas&&a.lineas.length)?'<ul>'+a.lineas.map(function(l){return "<li>"+esc(l)+"</li>"}).join("")+'</ul>':"")+'</div>'}).join(""):'<div class="nti"><small>Todavía no hay avisos. Cada 2 horas llega un resumen de ventas.</small></div>';
+    $("nt-list").innerHTML=lista();
     var p=$("nt-perm");if(p){p.hidden=!("Notification" in window)||Notification.permission!=="default"}
   }
   function marcar(){var m=N.length?N[0].ts:0;if(m>seen){seen=m;try{localStorage.setItem("ec_nt_seen",String(seen))}catch(e){}}draw()}
