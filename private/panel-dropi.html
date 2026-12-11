@@ -50,7 +50,7 @@
 .subtot{margin-top:10px;border-top:1px solid var(--line)}.subtot>div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line)}.subgan{color:var(--green)}
 .subform input,.subform select,.subform textarea{width:100%;min-width:0;box-sizing:border-box;font-size:15px;padding:12px 13px;border-radius:12px}
 .subform .subtg2 input,.subform .subr input,.subform .subk input{width:auto;padding:0}
-.subform>input,.subform>select,.subform>textarea,.subform>span#s-ciuw,.subform>.subph,.subform>.sub2{margin-top:9px;display:block}
+.subform>input,.subform>select,.subform>textarea,.subform>.subph,.subform>.sub2{margin-top:9px;display:block}
 .subform>.sub2{display:grid}.subform>.subph{display:flex}
 #s-ciuw select,#s-ciuw input{display:block}
 .subpf{display:flex;flex:none;align-items:center;gap:7px;padding:0 14px;white-space:nowrap;font-size:15px}.subph input{flex:1;min-width:0}
@@ -877,8 +877,8 @@ function subPinta(){
    '<div class="sec">Información del cliente</div>'+
    '<div class="sub2">'+fi('s-nom','Nombres','autocomplete="off"')+fi('s-ape','Apellidos','autocomplete="off"')+'</div>'+
    '<div class="subph"><span class="subpf"><span>🇨🇴</span><b>57</b></span><input id="s-tel" placeholder="Número de teléfono" aria-label="Número de teléfono" inputmode="tel" autocomplete="off"></div>'+
-   '<select id="s-dep" aria-label="Departamento" class="subfull"><option value="">Departamento</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'">'+E(d.nombre)+'</option>').join('')+'</select>'+
-   '<span id="s-ciuw"><select id="s-ciu" aria-label="Ciudad" disabled><option value="">Ciudad</option></select></span>'+
+   '<div class="sub2"><select id="s-dep" aria-label="Departamento"><option value="">Departamento</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'">'+E(d.nombre)+'</option>').join('')+'</select>'+
+   '<span id="s-ciuw"><select id="s-ciu" aria-label="Ciudad" disabled><option value="">Ciudad</option></select></span></div>'+
    fi('s-dir','Dirección y complementos')+fi('s-mail','Correo electrónico','inputmode="email"')+fi('s-ptd','Tienda (ID, opcional)')+
    '<label class="subtg2"><input type="checkbox" id="s-notck"> ¿Desea agregar notas para el proveedor?</label><textarea id="s-not" rows="2" placeholder="Notas para el proveedor" style="display:none;width:100%"></textarea>'+
    '<details class="subdet"><summary>Más datos del cliente (opcional)</summary><div class="sub2">'+f('s-ced','Cédula','','inputmode="numeric"')+f('s-bar','Barrio','')+'</div></details>'+
