@@ -602,20 +602,28 @@ async function subir(req, send, u) {
     const dep = parseInt(u.searchParams.get("dep")) || 0;
     if (!DEPT_CO.some((d) => d.id === dep)) return send(400, { error: "Departamento no válido." });
     st_ciu = st_ciu || new Map();
-    if (st_ciu.has(dep) && Date.now() - st_ciu.get(dep).t < 6 * 3600 * 1000) return send(200, { ciudades: st_ciu.get(dep).v });
+    if (st_ciu.has(dep) && Date.now() - st_ciu.get(dep).t < 6 * 3600 * 1000) return send(200, { ciudades: st_ciu.get(dep).v, dane: st_ciu.get(dep).d || {} });
     let lista = null, motivo = "";
-    for (const ruta of ["/integrations/department/" + dep + "/cities", "/integrations/department/" + dep + "/city"]) {
+    // Según la documentación de Dropi: POST /trajectory/bycity { rate_type, department_id } (ciudades con cobertura). Respaldo: GET /department/{id}/cities.
+    const nomC = (x) => spLimpia(x && (x.name || x.nombre || x.city_name || (x.city && (x.city.name || x.city)) || x.destination_city), 80).toUpperCase();
+    const daneC = (x) => String((x && (x.cod_dane != null ? x.cod_dane : x.dane_code != null ? x.dane_code : x.city && x.city.cod_dane)) || "");
+    const intentos = [
+      () => dropiPost("/integrations/trajectory/bycity", { rate_type: u.searchParams.get("rate") === "SIN RECAUDO" ? "SIN RECAUDO" : "CON RECAUDO", department_id: dep }, 12000),
+      () => dropi("/integrations/department/" + dep + "/cities", 9000),
+    ];
+    for (const ir of intentos) {
       try {
-        const j = await dropi(ruta, 9000);
+        const j = await ir();
         const o = Array.isArray(j) ? j : j && (j.objects || j.data || j.cities || j.items);
         const L = Array.isArray(o) ? o : o && Array.isArray(o.data) ? o.data : [];
-        const nombres = [...new Set(L.map((x) => spLimpia(x && (x.name || x.nombre), 80).toUpperCase()).filter(Boolean))].sort((x, y) => x.localeCompare(y, "es"));
-        if (nombres.length) { lista = nombres; CIU_OBJ.set(dep, L.filter((x) => x && x.id != null).map((x) => ({ id: x.id, n: spLimpia(x.name || x.nombre, 80).toUpperCase(), dane: x.cod_dane != null ? String(x.cod_dane) : "", zip: x.zip_code != null ? String(x.zip_code) : "" }))); break; }
+        const nombres = [...new Set(L.map(nomC).filter(Boolean))].sort((x, y) => x.localeCompare(y, "es"));
+        if (nombres.length) { lista = nombres; CIU_OBJ.set(dep, L.filter((x) => nomC(x)).map((x) => ({ id: x.id != null ? x.id : x.city_id, n: nomC(x), dane: daneC(x), zip: x.zip_code != null ? String(x.zip_code) : "" }))); break; }
       } catch (e) { motivo = String(e.message || e).slice(0, 120); }
     }
     if (!lista) return send(200, { ciudades: [], motivo: motivo || "Dropi no devolvió los municipios de este departamento." });
-    st_ciu.set(dep, { t: Date.now(), v: lista });
-    return send(200, { ciudades: lista });
+    const dm = {}; (CIU_OBJ.get(dep) || []).forEach((c) => { if (c.dane) dm[c.n] = c.dane; });
+    st_ciu.set(dep, { t: Date.now(), v: lista, d: dm });
+    return send(200, { ciudades: lista, dane: dm });
   }
   if (op === "cotiza" && req.method === "POST") {
     // Cotiza el envío por transportadora como el formulario de Dropi. Si Dropi no deja cotizar, se devuelve la lista sin precios.
@@ -625,12 +633,13 @@ async function subir(req, send, u) {
     const prods = (Array.isArray(b.productos) ? b.productos : []).slice(0, 20).map((x) => ({ id: parseInt(x.id), type: x.variacion ? "VARIABLE" : "SIMPLE", quantity: parseInt(x.cantidad) || 1, price: num(x.precio), variation_id: x.variacion ? parseInt(x.variacion) || null : undefined }));
     const sinPrecio = (motivo) => send(200, { ok: false, motivo, carriers: CARR_CO.map((x) => ({ id: x[0], nombre: x[1], costo: null, error: null })) });
     if (!dep || !ciudad || !prods.length) return sinPrecio("Faltan departamento, ciudad o productos.");
-    const ciu = (CIU_OBJ.get(dep.id) || []).find((c) => c.n === ciudad);
+    const ciu = (CIU_OBJ.get(dep.id) || []).find((c) => c.n === ciudad) || (b.dane ? { id: null, n: ciudad, dane: String(b.dane), zip: "" } : null);
     if (!ciu) return sinPrecio("No tengo el código de esa ciudad para cotizar.");
     const cod = b.pago !== "SIN RECAUDO";
+    const danne = (t) => String(parseInt(String(t || "").replace(/\D/g, "")) || "");
     const intentos = [
+      ["/integrations/orders/cotizaEnvioTransportadoraV2", { EnvioConCobro: cod, amount: prods.reduce((a, x) => a + x.price * x.quantity, 0), ciudad_destino: { cod_dane: danne(ciu.dane) }, ciudad_remitente: { cod_dane: String(b.origenDane || "11001000") } }],
       ["/integrations/orders/quote", { cash_on_delivery: cod, destination_city: { id: ciu.id, dane_code: ciu.dane || undefined, zip_code: ciu.zip || null }, products: prods }],
-      ["/integrations/orders/cotizaEnvioTransportadoraDirecta", { EnvioConCobro: cod, amount: prods.reduce((a, x) => a + x.price * x.quantity, 0), ClientCity: ciu.id, products: prods }],
     ];
     let motivo = "";
     for (const [ruta, cuerpo] of intentos) {
@@ -640,9 +649,9 @@ async function subir(req, send, u) {
         const L = Array.isArray(o) ? o : Array.isArray(o && o.carriers) ? o.carriers : [];
         const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
         const out = L.map((x) => {
-          const nom = String((x && (x.carrier || x.name || (x.distribution_company && x.distribution_company.name))) || "").toUpperCase();
+          const nom = String((x && (x.carrier || x.transportadora || x.name || x.nombre || (x.distribution_company && x.distribution_company.name))) || "").toUpperCase();
           const ref = CARR_CO.find((c) => norm(c[1]) === norm(nom));
-          const costo = x && (x.shipping_cost != null ? x.shipping_cost : x.price != null ? x.price : null);
+          const costo = x && [x.shipping_cost, x.price, x.precio, x.valor, x.flete, x.value, x.cost, x.total].find((v) => v != null && !isNaN(num(v)));
           return { id: ref ? ref[0] : (x && x.distribution_company_id) || null, nombre: nom, costo: costo == null ? null : num(costo), seguro: x && x.insurance != null ? num(x.insurance) : null, error: x && x.error ? spLimpia(x.error, 200) : null };
         }).filter((x) => x.nombre);
         if (out.length) return send(200, { ok: true, carriers: out });

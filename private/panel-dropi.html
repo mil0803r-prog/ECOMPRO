@@ -47,7 +47,7 @@
 .subk{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;margin-top:8px}.subk.on{border-color:#e8923a;background:rgba(232,146,58,.1)}.subk.off{opacity:.6;cursor:not-allowed;background:var(--card2)}
 .subkb{flex:1}.subkp{font-weight:800}
 #s-resumen .subt{table-layout:fixed}#s-resumen .subt th:last-child,#s-resumen .subt td:last-child{width:36%}#s-resumen .subt td{word-break:break-word}.subtot span:last-child{text-align:right}
-.subtot{margin-top:10px;border-top:1px solid var(--line)}.subtot>div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line)}.subgan{color:var(--green)}
+.subsbar{position:sticky;bottom:0;z-index:20;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card,#101a2b);border:1px solid var(--accent,#3b82f6);border-radius:12px;padding:8px 12px;margin-top:10px;box-shadow:0 -6px 18px rgba(0,0,0,.35)}.subsbar>div{display:flex;flex-direction:column;font-size:11px;line-height:1.2}.subsbar b{font-size:15px}.subsbar button{border:0;border-radius:8px;padding:8px 10px;background:var(--accent,#3b82f6);color:#fff;font-weight:700;font-size:12px;cursor:pointer}.subtot{margin-top:10px;border-top:1px solid var(--line)}.subtot>div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line)}.subgan{color:var(--green)}
 .subform input,.subform select,.subform textarea{width:100%;min-width:0;box-sizing:border-box;font-size:15px;padding:12px 13px;border-radius:12px}
 .subform .subtg2 input,.subform .subr input,.subform .subk input{width:auto;padding:0}
 .subform>input,.subform>select,.subform>textarea,.subform>.subph,.subform>.sub2{margin-top:9px;display:block}
@@ -879,7 +879,7 @@ function subPinta(){
    '<div class="subph"><span class="subpf"><span>🇨🇴</span><b>57</b></span><input id="s-tel" placeholder="Número de teléfono" aria-label="Número de teléfono" inputmode="tel" autocomplete="off"></div>'+
    '<div class="sub2"><select id="s-dep" aria-label="Departamento"><option value="">Departamento</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'">'+E(d.nombre)+'</option>').join('')+'</select>'+
    '<span id="s-ciuw"><select id="s-ciu" aria-label="Ciudad" disabled><option value="">Ciudad</option></select></span></div>'+
-   fi('s-dir','Dirección y complementos')+fi('s-mail','Correo electrónico','inputmode="email"')+fi('s-ptd','Tienda (ID, opcional)')+
+   '<div id="s-ofiw" style="display:none"></div>'+fi('s-dir','Dirección y complementos')+fi('s-mail','Correo electrónico','inputmode="email"')+fi('s-ptd','Tienda (ID, opcional)')+
    '<label class="subtg2"><input type="checkbox" id="s-notck"> ¿Desea agregar notas para el proveedor?</label><textarea id="s-not" rows="2" placeholder="Notas para el proveedor" style="display:none;width:100%"></textarea>'+
    '<details class="subdet"><summary>Más datos del cliente (opcional)</summary><div class="sub2">'+f('s-ced','Cédula','','inputmode="numeric"')+f('s-bar','Barrio','')+'</div></details>'+
    '<div class="sec">Seleccionar productos</div><div class="small" style="margin:0 0 4px">⭐ Tus favoritos (toca uno para agregarlo)</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div><div id="s-lin"></div>'+
@@ -888,8 +888,7 @@ function subPinta(){
    '<div class="sec">Seleccione una transportadora:</div>'+
    '<div class="subrad"><label class="subr on" data-pago="CON RECAUDO"><input type="radio" name="spago" checked> Con Recaudo</label><label class="subr" data-pago="SIN RECAUDO"><input type="radio" name="spago"> Sin Recaudo</label></div>'+
    '<div id="s-carl"></div>'+
-   '<label class="subtg2" id="s-ofiw" style="display:none"><input type="checkbox" id="s-ofi"> Entregar en oficina Interrapidísimo</label>'+
-   '<div class="sec">Resumen de la orden:</div><div id="s-resumen"></div>'+
+   '<div class="sec" id="s-resh">Resumen de la orden:</div><div id="s-resumen"></div>'+
    '<div class="row" style="margin-top:12px"><button class="btn" id="s-cancel" type="button" style="flex:1;border-color:#e8923a;color:#e8923a">Cancelar</button><button class="btn gold" id="s-rev" type="button" style="flex:2">Revisar pedido</button></div><div id="s-rv"></div><div class="small" id="s-msg" role="status">'+E(SUB.msg)+'</div></div>'+
    '<div class="card" style="margin-top:10px"><h2 style="margin:0">📑 Varios pedidos a la vez (CSV)</h2><div class="small">Sube un archivo CSV o pega las filas. Una fila por producto: si un cliente lleva dos productos, repite sus datos en dos filas seguidas con el mismo teléfono. La transportadora de abajo se aplica a todos.</div>'+
    '<div class="row"><button class="btn" id="c-pl" type="button">Descargar plantilla</button><input type="file" id="c-file" accept=".csv,text/csv,text/plain"><label class="sf" style="min-width:200px"><span>Transportadora para todos</span>'+subCarrSel('c-car')+'</label></div>'+
@@ -900,7 +899,6 @@ function subPinta(){
   $('#s-addb').onclick=()=>{const a=$('#s-add');a.style.display=a.style.display==='none'?'block':'none'};
   $('#s-bus').oninput=e=>{clearTimeout(subPinta.t);const q=e.target.value.trim();if(q.length<2){$('#s-res').innerHTML='';return}subPinta.t=setTimeout(()=>subBuscar(q),350)};
   document.querySelectorAll('.subr').forEach(l=>l.onclick=()=>{SUB.pago=l.dataset.pago;document.querySelectorAll('.subr').forEach(x=>{x.classList.toggle('on',x===l);x.querySelector('input').checked=x===l});subCotizaSoon();subResumen()});
-  $('#s-ofi').onchange=subOficina;
   $('#s-cancel').onclick=()=>{SUB.items=[];SUB.carr='';SUB.cot=null;SUB.rev=null;SUB.msg='';subPinta()};
   $('#s-rev').onclick=()=>subEnviar(true);
   $('#c-pl').onclick=subPlantilla;$('#c-ver').onclick=()=>subCsv($('#c-txt').value);
@@ -952,8 +950,13 @@ function subTotales(){
   const recaudo=SUB.pago==='CON RECAUDO'?venta:0;
   return {venta,prov,envio,recaudo,gan:envio==null?null:recaudo-prov-envio}
 }
+function subBarra(t){
+  let b=$('#s-sbar');if(!b){b=document.createElement('div');b.id='s-sbar';b.className='subsbar';b.innerHTML='<div><span>A recaudar</span><b id="sb-r"></b></div><div><span>Envío</span><b id="sb-e"></b></div><div><span>Ganancia</span><b id="sb-g"></b></div><button type="button" id="sb-v">Ver resumen ↓</button>';$('#tab-sub').appendChild(b);$('#sb-v').onclick=()=>{const h=$('#s-resh');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}}
+  b.style.display=SUB.items.length?'flex':'none';
+  $('#sb-r').textContent=m0(t.recaudo);$('#sb-e').textContent=t.envio==null?'–':m0(t.envio);const g=$('#sb-g');g.textContent=t.gan==null?'–':m0(t.gan);g.style.color=t.gan!=null&&t.gan<0?'var(--red,#e5484d)':'var(--green)'
+}
 function subResumen(){
-  const el=$('#s-resumen');if(!el)return;const t=subTotales();
+  const el=$('#s-resumen');if(!el)return;const t=subTotales();subBarra(t);
   el.innerHTML=SUB.items.length?'<table class="subt"><thead><tr><th>Producto</th><th style="text-align:right">Precio de venta</th></tr></thead><tbody>'+SUB.items.map(x=>{const v=x.variaciones.find(y=>String(y.id)===String(x.variacion));return '<tr><td><b>'+E(x.nombre)+'</b> ('+E(x.cant)+')'+(v?'<div class="small">🏷 '+E(v.nombre)+'</div>':'')+'</td><td style="text-align:right">'+m0((+x.precio||0)*(+x.cant||0))+'</td></tr>'}).join('')+'</tbody></table>'+
     '<div class="subtot"><div><b>Total a recaudar:</b><b>'+m0(t.recaudo)+'</b></div><div><span>Precio proveedor:</span><span>'+m0(t.prov)+'</span></div><div><span>Precio de envío:</span><span>'+(t.envio==null?'– <small>(elige transportadora con precio)</small>':m0(t.envio))+'</span></div><div><span>Comisión de la plataforma:</span><span>Dropi la calcula al crear</span></div><div class="subgan"><b>Ganancias (sin comisión):</b><b>'+(t.gan==null?'–':m0(t.gan))+'</b></div></div>':'<div class="small">Agrega productos para ver el resumen.</div>'
 }
@@ -964,7 +967,7 @@ function subCotiza(){
   const ok=d.departamento&&d.ciudad&&d.productos.length&&!SUB.items.some(x=>x.variaciones.length&&!x.variacion)&&d.productos.every(x=>x.cantidad>=1);
   if(!ok){SUB.cot=null;SUB.cotBusy=false;subCarrList();subResumen();return}
   const key=JSON.stringify([d.departamento,d.ciudad,d.pago,d.productos]);SUB.cotKey=key;SUB.cotBusy=true;subCarrList();
-  post('a=sp&op=cotiza',{departamento:d.departamento,ciudad:d.ciudad,pago:d.pago,productos:d.productos}).then(j=>{if(SUB.cotKey!==key)return;SUB.cot=j;SUB.cotBusy=false;subCarrList();subResumen()}).catch(e=>{if(SUB.cotKey!==key)return;SUB.cot={ok:false,motivo:e.message,carriers:[]};SUB.cotBusy=false;subCarrList();subResumen()})
+  post('a=sp&op=cotiza',{departamento:d.departamento,ciudad:d.ciudad,dane:(SUB.dane&&SUB.dane[d.ciudad])||'',pago:d.pago,productos:d.productos}).then(j=>{if(SUB.cotKey!==key)return;SUB.cot=j;SUB.cotBusy=false;subCarrList();subResumen()}).catch(e=>{if(SUB.cotKey!==key)return;SUB.cot={ok:false,motivo:e.message,carriers:[]};SUB.cotBusy=false;subCarrList();subResumen()})
 }
 function subCarrList(){
   const el=$('#s-carl');if(!el)return;
@@ -983,15 +986,29 @@ function subCiudades(){
   const pinta=L=>{if(sel.value!==opt.value)return;
     w.innerHTML=L.length?'<select id="s-ciu" aria-label="Ciudad"><option value="">Ciudad</option>'+L.map(c=>'<option>'+E(c)+'</option>').join('')+'</select>':'<input id="s-ciu" aria-label="Ciudad" placeholder="Escribe la ciudad, ej. Medellín" autocomplete="off"><span class="small" style="display:block">No pude cargar la lista de Dropi: escríbela igual que en Dropi.</span>';subOficina()};
   if(ya[id]){pinta(ya[id]);return}
-  api('a=sp&op=ciu&dep='+id).then(j=>{const L=j.ciudades||[];if(L.length)ya[id]=L;pinta(L)}).catch(()=>pinta([]))
+  api('a=sp&op=ciu&dep='+id).then(j=>{const L=j.ciudades||[];if(L.length)ya[id]=L;SUB.dane=Object.assign(SUB.dane||{},j.dane||{});pinta(L)}).catch(()=>pinta([]))
 }
+function ofisLee(){try{return JSON.parse(localStorage.getItem('dp_ofis')||'{}')||{}}catch(e){return {}}}
+function ofisGuarda(o){try{localStorage.setItem('dp_ofis',JSON.stringify(o))}catch(e){}}
 function subOficina(){
-  const w=$('#s-ofiw'),ck=$('#s-ofi'),dir=$('#s-dir'),bar=$('#s-bar');if(!w)return;
-  const esI=String(SUB.carr)==='3';w.style.display=esI?'flex':'none';
-  if(!esI&&ck.checked)ck.checked=false;
-  const ciu=($('#s-ciu')&&$('#s-ciu').value||'').trim();
-  if(esI&&ck.checked){if(dir.dataset.prev===undefined)dir.dataset.prev=dir.value;dir.value='ENTREGA EN OFICINA INTERRAPIDISIMO'+(ciu?' - '+ciu.toUpperCase():'');dir.readOnly=true;bar.value='';bar.disabled=true}
-  else{if(dir.readOnly){dir.value=dir.dataset.prev||'';delete dir.dataset.prev}dir.readOnly=false;bar.disabled=false}
+  const w=$('#s-ofiw'),dir=$('#s-dir'),bar=$('#s-bar');if(!w||!dir)return;
+  const esI=String(SUB.carr)==='3',ciu=($('#s-ciu')&&$('#s-ciu').value||'').trim().toUpperCase();
+  const sel=$('#s-ofis'),previo=sel&&sel.value!=='+'?sel.value:'';
+  if(!esI){w.style.display='none';w.innerHTML='';if(dir.readOnly){dir.value=dir.dataset.prev||'';delete dir.dataset.prev}dir.readOnly=false;if(bar)bar.disabled=false;return}
+  w.style.display='block';
+  const L=(ofisLee()[ciu])||[];
+  w.innerHTML='<select id="s-ofis" aria-label="Oficina Interrapidísimo" class="subfull"><option value="">🏢 Oficina Interrapidísimo'+(ciu?' de '+E(ciu):' (elige primero la ciudad)')+'</option>'+
+    L.map((o,k)=>'<option value="'+k+'">'+E(o)+'</option>').join('')+(ciu?'<option value="+">➕ Agregar oficina de '+E(ciu)+'…</option>':'')+'<option value="d">📦 Entrega a domicilio (mi dirección)</option></select>'+
+    '<div class="small" style="margin:4px 0 8px">Dropi no entrega las direcciones de las oficinas: las que agregues aquí se guardan en este navegador y salen solas cada vez que eliges esa ciudad.</div>';
+  const o2=$('#s-ofis');
+  if(previo&&o2.querySelector('option[value="'+previo+'"]'))o2.value=previo;
+  const aplica=()=>{
+    const v=o2.value;
+    if(v==='+'){const t=(prompt('Dirección de la oficina Interrapidísimo en '+ciu+':')||'').trim();if(t){const m=ofisLee();(m[ciu]=m[ciu]||[]).push(t.toUpperCase());ofisGuarda(m);subOficina();const n=$('#s-ofis');n.value=String(m[ciu].length-1);n.onchange();return}o2.value='';return}
+    if(v!==''&&v!=='d'){if(dir.dataset.prev===undefined)dir.dataset.prev=dir.value;dir.value='INTERRAPIDISIMO OFICINA - '+L[+v]+' - '+ciu;dir.readOnly=true;if(bar){bar.value='';bar.disabled=true}}
+    else{if(dir.readOnly){dir.value=dir.dataset.prev||'';delete dir.dataset.prev}dir.readOnly=false;if(bar)bar.disabled=false}
+  };
+  o2.onchange=aplica;aplica()
 }
 $('#tab-sub').addEventListener('click',e=>{
   const mk=(p)=>{if(p){SUB.items.push(subNuevo(p));subLineas();subCarrList();subResumen();subCotizaSoon();$('#s-add').style.display='none';$('#s-bus').value='';$('#s-res').innerHTML=''}};
