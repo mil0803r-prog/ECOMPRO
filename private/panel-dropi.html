@@ -845,7 +845,7 @@ function subPinta(){
   $('#tab-sub').innerHTML=
    '<div class="card"><h2 style="margin:0">📤 Subir pedido a Dropi</h2><div class="small">Llena los datos del cliente, elige los productos y la transportadora. Primero toca <b>Revisar</b>: te muestra lo que se enviará. Solo se crea el pedido en Dropi cuando lo confirmas.</div>'+
    '<div class="sec">Cliente</div><div class="subg">'+f('s-nom','Nombre','Ej. Ana','autocomplete="off"')+f('s-ape','Apellido','Ej. Ruiz','autocomplete="off"')+f('s-tel','Teléfono','3001234567','inputmode="tel"')+f('s-mail','Correo (opcional)','','inputmode="email"')+f('s-ced','Cédula (opcional)','','inputmode="numeric"')+'</div>'+
-   '<div class="sec">Entrega</div><div class="subg"><label class="sf"><span>Departamento</span><select id="s-dep"><option value="">Elige…</option>'+dep.map(d=>'<option>'+E(d)+'</option>').join('')+'</select></label>'+f('s-ciu','Ciudad / municipio','Ej. Medellín')+f('s-dir','Dirección completa','Calle, número, referencias')+f('s-bar','Barrio (opcional)')+'</div>'+
+   '<div class="sec">Entrega</div><div class="subg"><label class="sf"><span>Departamento</span><select id="s-dep"><option value="">Elige…</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'">'+E(d.nombre)+'</option>').join('')+'</select></label><label class="sf"><span>Ciudad / municipio</span><span id="s-ciuw"><select id="s-ciu" disabled><option value="">Primero elige el departamento</option></select></span></label>'+f('s-dir','Dirección completa','Calle, número, referencias')+f('s-bar','Barrio (opcional)')+'</div>'+
    '<div class="sec">⭐ Tus favoritos de Dropi</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div>'+
    '<div class="sec">Productos</div><div class="row" style="position:relative"><input id="s-bus" placeholder="Busca el producto en Dropi por nombre" style="flex:1;min-width:240px" autocomplete="off"><span class="small" id="s-bmsg"></span></div><div id="s-res"></div><div id="s-lin"></div>'+
    '<div class="sec">Envío y pago</div><div class="subg"><label class="sf"><span>Transportadora</span>'+subCarrSel('s-car')+'</label><label class="sf"><span>Tipo de pago</span><select id="s-pago"><option>CON RECAUDO</option><option>SIN RECAUDO</option></select></label>'+f('s-ptd','ID del pedido en tu tienda (opcional)')+f('s-not','Notas (opcional)')+'</div>'+
@@ -856,6 +856,7 @@ function subPinta(){
    '<textarea id="c-txt" rows="4" placeholder="Pega aquí las filas del CSV" style="width:100%;margin-top:6px"></textarea><div class="row"><button class="btn" id="c-ver" type="button">Revisar archivo</button></div><div id="c-pv"></div></div>';
   subLineas();subTotal();subFavs();
   $('#s-bus').oninput=e=>{clearTimeout(subPinta.t);const q=e.target.value.trim();if(q.length<2){$('#s-res').innerHTML='';return}subPinta.t=setTimeout(()=>subBuscar(q),350)};
+  $('#s-dep').onchange=subCiudades;
   $('#s-rev').onclick=()=>subEnviar(true);
   $('#c-pl').onclick=subPlantilla;$('#c-ver').onclick=()=>subCsv($('#c-txt').value);
   $('#c-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#c-txt').value=r.result;subCsv(r.result)};r.readAsText(f)};
@@ -865,6 +866,16 @@ function subFavs(){
     el.innerHTML=L.length?'<div class="subfg">'+L.map((p,i)=>'<button type="button" class="subf" data-addf="'+i+'" title="Agregar al pedido"><b>'+E(p.nombre)+'</b><span class="small">Costo '+money(p.precio)+(p.sugerido?' · sugerido '+money(p.sugerido):'')+(p.stock!=null?' · stock '+E(p.stock):'')+'</span></button>').join('')+'</div>':'<div class="small">'+E(SUB.favMsg||'No encontré favoritos en Dropi. Márcalos con la estrella en Dropi y vuelve a abrir esta pestaña.')+'</div>'};
   if(SUB.favs){pinta();return}
   api('a=sp&op=prod&fav=1').then(j=>{SUB.favs=j.items||[];SUB.favMsg=SUB.favs.length?'':'No encontré favoritos en Dropi (o Dropi no los filtra con este token). Usa el buscador de abajo.';pinta()}).catch(e=>{SUB.favs=[];SUB.favMsg='No pude leer los favoritos: '+e.message;pinta()})
+}
+function subCiudades(){
+  const sel=$('#s-dep'),opt=sel.options[sel.selectedIndex],w=$('#s-ciuw'),id=opt&&opt.dataset.id;
+  if(!id){w.innerHTML='<select id="s-ciu" disabled><option value="">Primero elige el departamento</option></select>';return}
+  w.innerHTML='<select id="s-ciu" disabled><option value="">Cargando municipios…</option></select>';
+  const ya=SUB.ciu=SUB.ciu||{};
+  const pinta=L=>{if(sel.value!==opt.value)return;
+    w.innerHTML=L.length?'<select id="s-ciu"><option value="">Elige el municipio…</option>'+L.map(c=>'<option>'+E(c)+'</option>').join('')+'</select>':'<input id="s-ciu" placeholder="Escribe el municipio, ej. Medellín" autocomplete="off"><span class="small" style="display:block">No pude cargar la lista de Dropi: escríbelo igual que en Dropi.</span>'};
+  if(ya[id]){pinta(ya[id]);return}
+  api('a=sp&op=ciu&dep='+id).then(j=>{const L=j.ciudades||[];if(L.length)ya[id]=L;pinta(L)}).catch(()=>pinta([]))
 }
 function subBuscar(q){
   $('#s-bmsg').textContent='Buscando…';

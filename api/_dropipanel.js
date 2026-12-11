@@ -580,7 +580,8 @@ async function guiaArchivo(req, send, res, id) {
 // ---------- Subir pedidos a Dropi (pestaña "Subir pedidos" del Panel Golden) ----------
 // Transportadoras y departamentos de Dropi Colombia (lista guardada: se usa si la API no devuelve la suya).
 const CARR_CO = [[6, "VELOCES"], [2, "ENVIA"], [3, "INTERRAPIDISIMO"], [5, "COORDINADORA"], [7, "99MINUTOS"], [10, "TCC"], [13, "JAMV-DRIVE"], [17, "WIILOG"], [14, "DEROCHA-EXPRESS"]];
-const DEPT_CO = ["AMAZONAS", "ANTIOQUIA", "ARAUCA", "ARCHIPIELAGO DE SAN ANDRES", "ATLANTICO", "BOLIVAR", "BOYACA", "CALDAS", "CAQUETA", "CASANARE", "CAUCA", "CESAR", "CHOCO", "CORDOBA", "CUNDINAMARCA", "GUAINIA", "GUAVIARE", "HUILA", "LA GUAJIRA", "MAGDALENA", "META", "NARIÑO", "NORTE DE SANTANDER", "PUTUMAYO", "QUINDIO", "RISARALDA", "SANTANDER", "SUCRE", "TOLIMA", "VALLE", "VAUPES", "VICHADA"];
+let st_ciu = null;
+const DEPT_CO = [{ id: 81, nombre: "AMAZONAS" }, { id: 13, nombre: "ANTIOQUIA" }, { id: 39, nombre: "ARAUCA" }, { id: 91, nombre: "ARCHIPIELAGO DE SAN ANDRES" }, { id: 22, nombre: "ATLANTICO" }, { id: 18, nombre: "BOLIVAR" }, { id: 15, nombre: "BOYACA" }, { id: 5, nombre: "CALDAS" }, { id: 38, nombre: "CAQUETA" }, { id: 7, nombre: "CASANARE" }, { id: 28, nombre: "CAUCA" }, { id: 4, nombre: "CESAR" }, { id: 54, nombre: "CHOCO" }, { id: 20, nombre: "CORDOBA" }, { id: 3, nombre: "CUNDINAMARCA" }, { id: 92, nombre: "GUAINIA" }, { id: 51, nombre: "GUAVIARE" }, { id: 49, nombre: "HUILA" }, { id: 9, nombre: "LA GUAJIRA" }, { id: 16, nombre: "MAGDALENA" }, { id: 1, nombre: "META" }, { id: 40, nombre: "NARIÑO" }, { id: 17, nombre: "NORTE DE SANTANDER" }, { id: 67, nombre: "PUTUMAYO" }, { id: 19, nombre: "QUINDIO" }, { id: 21, nombre: "RISARALDA" }, { id: 8, nombre: "SANTANDER" }, { id: 34, nombre: "SUCRE" }, { id: 11, nombre: "TOLIMA" }, { id: 12, nombre: "VALLE" }, { id: 64, nombre: "VAUPES" }, { id: 70, nombre: "VICHADA" }];
 const spLimpia = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
 const SP_VISTOS = new Map(); // evita subir dos veces el mismo pedido por un doble toque
 async function subir(req, send, u) {
@@ -591,6 +592,26 @@ async function subir(req, send, u) {
       try { const j = await dropi(path, 6000, true); const L = j && (j.objects || j.data || j.items || (Array.isArray(j) ? j : null)); if (Array.isArray(L) && L.length && L[0] && (L[0].name || L[0].nombre)) { carr = L.map((x) => [x.id, x.name || x.nombre]).filter((x) => x[0] && x[1]); break; } } catch (e) {}
     }
     return send(200, { transportadoras: (carr || CARR_CO).map((x) => ({ id: x[0], nombre: x[1] })), deLaApi: !!carr, departamentos: DEPT_CO, pais: esCO() ? "CO" : "OTRO" });
+  }
+  if (op === "ciu") {
+    // Municipios de un departamento (para el desplegable). Si Dropi no responde, el panel deja escribir la ciudad.
+    const dep = parseInt(u.searchParams.get("dep")) || 0;
+    if (!DEPT_CO.some((d) => d.id === dep)) return send(400, { error: "Departamento no válido." });
+    st_ciu = st_ciu || new Map();
+    if (st_ciu.has(dep) && Date.now() - st_ciu.get(dep).t < 6 * 3600 * 1000) return send(200, { ciudades: st_ciu.get(dep).v });
+    let lista = null, motivo = "";
+    for (const ruta of ["/integrations/department/" + dep + "/cities", "/integrations/department/" + dep + "/city"]) {
+      try {
+        const j = await dropi(ruta, 9000);
+        const o = Array.isArray(j) ? j : j && (j.objects || j.data || j.cities || j.items);
+        const L = Array.isArray(o) ? o : o && Array.isArray(o.data) ? o.data : [];
+        const nombres = [...new Set(L.map((x) => spLimpia(x && (x.name || x.nombre), 80).toUpperCase()).filter(Boolean))].sort((x, y) => x.localeCompare(y, "es"));
+        if (nombres.length) { lista = nombres; break; }
+      } catch (e) { motivo = String(e.message || e).slice(0, 120); }
+    }
+    if (!lista) return send(200, { ciudades: [], motivo: motivo || "Dropi no devolvió los municipios de este departamento." });
+    st_ciu.set(dep, { t: Date.now(), v: lista });
+    return send(200, { ciudades: lista });
   }
   if (op === "prod") {
     const q = spLimpia(u.searchParams.get("q"), 60), fav = u.searchParams.get("fav") === "1";
