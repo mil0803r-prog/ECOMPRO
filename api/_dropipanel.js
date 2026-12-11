@@ -581,6 +581,7 @@ async function guiaArchivo(req, send, res, id) {
 // Transportadoras y departamentos de Dropi Colombia (lista guardada: se usa si la API no devuelve la suya).
 const CARR_CO = [[6, "VELOCES"], [2, "ENVIA"], [3, "INTERRAPIDISIMO"], [5, "COORDINADORA"], [7, "99MINUTOS"], [10, "TCC"], [13, "JAMV-DRIVE"], [17, "WIILOG"], [14, "DEROCHA-EXPRESS"]];
 let st_ciu = null;
+const CIU_OBJ = new Map();
 const DEPT_CO = [{ id: 81, nombre: "AMAZONAS" }, { id: 13, nombre: "ANTIOQUIA" }, { id: 39, nombre: "ARAUCA" }, { id: 91, nombre: "ARCHIPIELAGO DE SAN ANDRES" }, { id: 22, nombre: "ATLANTICO" }, { id: 18, nombre: "BOLIVAR" }, { id: 15, nombre: "BOYACA" }, { id: 5, nombre: "CALDAS" }, { id: 38, nombre: "CAQUETA" }, { id: 7, nombre: "CASANARE" }, { id: 28, nombre: "CAUCA" }, { id: 4, nombre: "CESAR" }, { id: 54, nombre: "CHOCO" }, { id: 20, nombre: "CORDOBA" }, { id: 3, nombre: "CUNDINAMARCA" }, { id: 92, nombre: "GUAINIA" }, { id: 51, nombre: "GUAVIARE" }, { id: 49, nombre: "HUILA" }, { id: 9, nombre: "LA GUAJIRA" }, { id: 16, nombre: "MAGDALENA" }, { id: 1, nombre: "META" }, { id: 40, nombre: "NARIÑO" }, { id: 17, nombre: "NORTE DE SANTANDER" }, { id: 67, nombre: "PUTUMAYO" }, { id: 19, nombre: "QUINDIO" }, { id: 21, nombre: "RISARALDA" }, { id: 8, nombre: "SANTANDER" }, { id: 34, nombre: "SUCRE" }, { id: 11, nombre: "TOLIMA" }, { id: 12, nombre: "VALLE" }, { id: 64, nombre: "VAUPES" }, { id: 70, nombre: "VICHADA" }];
 const spLimpia = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
 const SP_VISTOS = new Map(); // evita subir dos veces el mismo pedido por un doble toque
@@ -606,19 +607,52 @@ async function subir(req, send, u) {
         const o = Array.isArray(j) ? j : j && (j.objects || j.data || j.cities || j.items);
         const L = Array.isArray(o) ? o : o && Array.isArray(o.data) ? o.data : [];
         const nombres = [...new Set(L.map((x) => spLimpia(x && (x.name || x.nombre), 80).toUpperCase()).filter(Boolean))].sort((x, y) => x.localeCompare(y, "es"));
-        if (nombres.length) { lista = nombres; break; }
+        if (nombres.length) { lista = nombres; CIU_OBJ.set(dep, L.filter((x) => x && x.id != null).map((x) => ({ id: x.id, n: spLimpia(x.name || x.nombre, 80).toUpperCase(), dane: x.cod_dane != null ? String(x.cod_dane) : "", zip: x.zip_code != null ? String(x.zip_code) : "" }))); break; }
       } catch (e) { motivo = String(e.message || e).slice(0, 120); }
     }
     if (!lista) return send(200, { ciudades: [], motivo: motivo || "Dropi no devolvió los municipios de este departamento." });
     st_ciu.set(dep, { t: Date.now(), v: lista });
     return send(200, { ciudades: lista });
   }
+  if (op === "cotiza" && req.method === "POST") {
+    // Cotiza el envío por transportadora como el formulario de Dropi. Si Dropi no deja cotizar, se devuelve la lista sin precios.
+    const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+    const dep = DEPT_CO.find((d) => d.nombre === spLimpia(b.departamento, 60).toUpperCase());
+    const ciudad = spLimpia(b.ciudad, 80).toUpperCase();
+    const prods = (Array.isArray(b.productos) ? b.productos : []).slice(0, 20).map((x) => ({ id: parseInt(x.id), type: x.variacion ? "VARIABLE" : "SIMPLE", quantity: parseInt(x.cantidad) || 1, price: num(x.precio), variation_id: x.variacion ? parseInt(x.variacion) || null : undefined }));
+    const sinPrecio = (motivo) => send(200, { ok: false, motivo, carriers: CARR_CO.map((x) => ({ id: x[0], nombre: x[1], costo: null, error: null })) });
+    if (!dep || !ciudad || !prods.length) return sinPrecio("Faltan departamento, ciudad o productos.");
+    const ciu = (CIU_OBJ.get(dep.id) || []).find((c) => c.n === ciudad);
+    if (!ciu) return sinPrecio("No tengo el código de esa ciudad para cotizar.");
+    const cod = b.pago !== "SIN RECAUDO";
+    const intentos = [
+      ["/integrations/orders/quote", { cash_on_delivery: cod, destination_city: { id: ciu.id, dane_code: ciu.dane || undefined, zip_code: ciu.zip || null }, products: prods }],
+      ["/integrations/orders/cotizaEnvioTransportadoraDirecta", { EnvioConCobro: cod, amount: prods.reduce((a, x) => a + x.price * x.quantity, 0), ClientCity: ciu.id, products: prods }],
+    ];
+    let motivo = "";
+    for (const [ruta, cuerpo] of intentos) {
+      try {
+        const j = await dropiPost(ruta, cuerpo, 15000);
+        const o = (j && (j.carriers || j.objects || j.data || j.options)) || (Array.isArray(j) ? j : []);
+        const L = Array.isArray(o) ? o : Array.isArray(o && o.carriers) ? o.carriers : [];
+        const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const out = L.map((x) => {
+          const nom = String((x && (x.carrier || x.name || (x.distribution_company && x.distribution_company.name))) || "").toUpperCase();
+          const ref = CARR_CO.find((c) => norm(c[1]) === norm(nom));
+          const costo = x && (x.shipping_cost != null ? x.shipping_cost : x.price != null ? x.price : null);
+          return { id: ref ? ref[0] : (x && x.distribution_company_id) || null, nombre: nom, costo: costo == null ? null : num(costo), seguro: x && x.insurance != null ? num(x.insurance) : null, error: x && x.error ? spLimpia(x.error, 200) : null };
+        }).filter((x) => x.nombre);
+        if (out.length) return send(200, { ok: true, carriers: out });
+      } catch (e) { motivo = String(e.message || e).slice(0, 140); }
+    }
+    return sinPrecio(motivo || "Dropi no devolvió la cotización.");
+  }
   if (op === "prod") {
     const q = spLimpia(u.searchParams.get("q"), 60), fav = u.searchParams.get("fav") === "1";
     if (q.length < 2 && !fav) return send(200, { items: [] });
     const j = await dropiPost("/integrations/products/index", Object.assign({ pageSize: fav ? 50 : 12, startData: 0, no_count: true, order_by: "id", order_type: "desc", keywords: fav ? "" : q, privated_product: false, userVerified: false }, fav ? { favorite: true } : {}));
     const o = j && (j.objects || j.data || j.products), L = Array.isArray(o) ? o : (o && Array.isArray(o.data) ? o.data : []);
-    return send(200, { favoritos: fav, items: L.slice(0, fav ? 50 : 12).map((x) => ({ id: x.id, nombre: spLimpia(x.name, 90), precio: num(x.sale_price), sugerido: num(x.suggested_price), stock: x.stock != null ? num(x.stock) : null, foto: ((x.gallery && x.gallery[0] && (x.gallery[0].urlS3 || x.gallery[0].url)) || "").toString().slice(0, 300), variaciones: Array.isArray(x.variations) ? x.variations.slice(0, 30).map((v) => ({ id: v.id, nombre: spLimpia((v.attributes_values || v.attributes || []).map ? (v.attributes_values || v.attributes || []).map((a) => (a && (a.value || a.name)) || "").join(" / ") : "", 60) })) : [] })) });
+    return send(200, { favoritos: fav, items: L.slice(0, fav ? 50 : 12).map((x) => ({ id: x.id, nombre: spLimpia(x.name, 90), precio: num(x.sale_price), sugerido: num(x.suggested_price), stock: x.stock != null ? num(x.stock) : null, foto: ((x.gallery && x.gallery[0] && (x.gallery[0].urlS3 || x.gallery[0].url)) || "").toString().slice(0, 300), prov: spLimpia(nomProv(x, (x.user && typeof x.user === "object" ? x.user : {}))[0], 60), variaciones: Array.isArray(x.variations) ? x.variations.slice(0, 40).map((v) => { const at = v.attributes_values || v.attributes || []; return { id: v.id, nombre: spLimpia(Array.isArray(at) ? at.map((a) => (a && a.name ? a.name + ": " : "") + ((a && (a.value || a.name)) || "")).join(" / ") : "", 80), precio: v.sale_price != null ? num(v.sale_price) : null, sugerido: v.suggested_price != null ? num(v.suggested_price) : null, stock: v.stock != null ? num(v.stock) : null }; }) : [] })) });
   }
   if (op === "crear" && req.method === "POST") {
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
