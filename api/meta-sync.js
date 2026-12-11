@@ -191,7 +191,7 @@ async function alertar(cuentas) {
   const visto = {};
   const flat = (await redis(["HGETALL", "ec:metaalert"])) || [];
   for (let i = 0; i < flat.length; i += 2) visto[flat[i]] = parseFloat(flat[i + 1]) || 0;
-  const A = [], C = [], R = [], upd = [];
+  const A = [], C = [], R = [], upd = [], AA = [], CA = [], RA = [];
   const t = await tasaPEN(), MON = {};
   await Promise.all(Object.keys(cuentas).map(async (cid) => { MON[cid] = await monedaCta(cid); }));
   Object.keys(cuentas).forEach((cid) => {
@@ -203,26 +203,26 @@ async function alertar(cuentas) {
       if (!nom) return;
       if (x.pu === 0 && x.sp >= LIM_GASTO) {
         const k = "A:" + x.id;
-        if (visto[k] === undefined || x.sp >= visto[k] + 4) { A.push("«" + nom + "»: " + dinero(x.sp, cur, t) + " gastados, 0 compras"); upd.push(k, x.sp); }
+        if (visto[k] === undefined || x.sp >= visto[k] + 4) { A.push("«" + nom + "»: " + dinero(x.sp, cur, t) + " gastados, 0 compras"); AA.push({ id: x.id, cid }); upd.push(k, x.sp); }
       }
       if (x.cv >= 1 && x.sp >= 2 && x.sp / x.cv > LIM_CONV) {
         const c = x.sp / x.cv, k = "C:" + x.id;
-        if (visto[k] === undefined || c >= visto[k] + 0.5) { C.push("«" + nom + "»: " + dinero(c, cur, t) + " por conversación (" + x.cv + " conv., gastó " + dinero(x.sp, cur, t) + ")"); upd.push(k, c.toFixed(2)); }
+        if (visto[k] === undefined || c >= visto[k] + 0.5) { C.push("«" + nom + "»: " + dinero(c, cur, t) + " por conversación (" + x.cv + " conv., gastó " + dinero(x.sp, cur, t) + ")"); CA.push({ id: x.id, cid }); upd.push(k, c.toFixed(2)); }
       }
       if ((x.im || 0) >= MIN_IMP) {
         const ctr = (x.ck || 0) / x.im * 100, k = "R:" + x.id;
-        if (ctr < LIM_CTR && (visto[k] === undefined || ctr <= visto[k] - 0.2)) { R.push("«" + nom + "»: CTR " + ctr.toFixed(2) + "% (" + x.im + " impr., " + (x.ck || 0) + " clics, gastó " + dinero(x.sp, cur, t) + ")"); upd.push(k, ctr.toFixed(2)); }
+        if (ctr < LIM_CTR && (visto[k] === undefined || ctr <= visto[k] - 0.2)) { R.push("«" + nom + "»: CTR " + ctr.toFixed(2) + "% (" + x.im + " impr., " + (x.ck || 0) + " clics, gastó " + dinero(x.sp, cur, t) + ")"); RA.push({ id: x.id, cid }); upd.push(k, ctr.toFixed(2)); }
       }
     });
   });
   const avisos = [];
-  if (A.length) avisos.push({ kind: "gasto", titulo: "Meta: gasto sin ventas (" + A.length + ")", lineas: A });
-  if (C.length) avisos.push({ kind: "conv", titulo: "Meta: costo por conversación alto (" + C.length + ")", lineas: C });
-  if (R.length) avisos.push({ kind: "ctr", titulo: "Meta: CTR bajo, menos de 0,8 % (" + R.length + ")", lineas: R });
+  if (A.length) avisos.push({ kind: "gasto", titulo: "Meta: gasto sin ventas (" + A.length + ")", lineas: A, ads: AA });
+  if (C.length) avisos.push({ kind: "conv", titulo: "Meta: costo por conversación alto (" + C.length + ")", lineas: C, ads: CA });
+  if (R.length) avisos.push({ kind: "ctr", titulo: "Meta: CTR bajo, menos de 0,8 % (" + R.length + ")", lineas: R, ads: RA });
   for (const av of avisos) {
     const ts = Date.now();
     const id = "m" + ts.toString(36) + crypto.randomBytes(2).toString("hex");
-    const doc = { ts, tipo: "alerta", kind: av.kind, titulo: av.titulo, texto: av.lineas.slice(0, 3).join(" · ").slice(0, 400), lineas: av.lineas.slice(0, 40) };
+    const doc = { ts, tipo: "alerta", kind: av.kind, titulo: av.titulo, texto: av.lineas.slice(0, 3).join(" · ").slice(0, 400), lineas: av.lineas.slice(0, 40), ads: (av.ads || []).slice(0, 40) };
     await redis(["HSET", "ec:alertas", id, JSON.stringify(doc)]);
     try { await Promise.race([push.enviar({ id, ...doc }), new Promise((r) => setTimeout(r, 8000))]); } catch (e) {}
   }
