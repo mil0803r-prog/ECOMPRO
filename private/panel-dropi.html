@@ -48,7 +48,22 @@
 .subkb{flex:1}.subkp{font-weight:800}
 #s-resumen .subt{table-layout:fixed}#s-resumen .subt th:last-child,#s-resumen .subt td:last-child{width:36%}#s-resumen .subt td{word-break:break-word}.subtot span:last-child{text-align:right}
 .subtot{margin-top:10px;border-top:1px solid var(--line)}.subtot>div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line)}.subgan{color:var(--green)}
-.sub2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:6px}@media(max-width:420px){.sub2{grid-template-columns:1fr}}
+.subform input,.subform select,.subform textarea{width:100%;min-width:0;box-sizing:border-box;font-size:15px;padding:12px 13px;border-radius:12px}
+.subform .subtg2 input,.subform .subr input,.subform .subk input{width:auto;padding:0}
+.subform>input,.subform>select,.subform>textarea,.subform>span#s-ciuw,.subform>.subph,.subform>.sub2{margin-top:9px;display:block}
+.subform>.sub2{display:grid}.subform>.subph{display:flex}
+#s-ciuw select,#s-ciuw input{display:block}
+.subpf{display:flex;flex:none;align-items:center;gap:7px;padding:0 14px;white-space:nowrap;font-size:15px}.subph input{flex:1;min-width:0}
+.sub2>*{min-width:0}
+@media(max-width:640px){
+  body{padding:6px 6px 24px}
+  #tab-sub .card{padding:14px 12px;border-radius:16px}
+  .subform h2{font-size:18px}.subform .small{font-size:12.5px}
+  .subform .sec{margin:16px 0 4px}
+  .subc{padding:10px}.subch img{width:70px;height:70px}
+  .subk,.subr{padding:11px 12px}
+}
+.sub2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:6px}
 .subfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:6px;max-height:260px;overflow:auto}.subf{text-align:left;display:flex;flex-direction:column;gap:3px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--tx);font:inherit;cursor:pointer}.subf:hover{border-color:var(--accent);background:var(--accentsoft)}.subf b{font-size:13.5px}
 .subrv{margin-top:10px;padding:12px;border:2px dashed var(--accent);border-radius:12px;background:var(--card)}
   *{box-sizing:border-box}
@@ -856,14 +871,15 @@ function tSub(){
 function subPinta(){
   const c=SUB.cat,dep=c.departamentos||[];
   const f=(id,lab,ph,extra)=>'<label class="sf"><span>'+lab+'</span><input id="'+id+'" placeholder="'+(ph||'')+'" '+(extra||'')+'></label>';
+  const fi=(id,ph,extra)=>'<input id="'+id+'" placeholder="'+ph+'" aria-label="'+ph+'" '+(extra||'')+'>';
   $('#tab-sub').innerHTML=
    '<div class="card subform"><h2 style="margin:0">📤 Crear orden</h2><div class="small">Igual que en Dropi: llena el cliente, agrega productos y elige la transportadora con su precio. Al final tocas <b>Revisar</b>; solo se crea el pedido cuando lo confirmas.</div>'+
    '<div class="sec">Información del cliente</div>'+
-   '<div class="sub2">'+f('s-nom','Nombres','Nombres','autocomplete="off"')+f('s-ape','Apellidos','Apellidos','autocomplete="off"')+'</div>'+
-   '<div class="subph"><span class="subpf">🇨🇴 57</span><input id="s-tel" placeholder="Número de teléfono" inputmode="tel" autocomplete="off"></div>'+
-   '<label class="sf"><span>Departamento</span><select id="s-dep"><option value="">Departamento</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'">'+E(d.nombre)+'</option>').join('')+'</select></label>'+
-   '<label class="sf"><span>Ciudad</span><span id="s-ciuw"><select id="s-ciu" disabled><option value="">Primero elige el departamento</option></select></span></label>'+
-   f('s-dir','Dirección y complementos','Dirección y complementos')+f('s-mail','Correo electrónico','Correo electrónico','inputmode="email"')+f('s-ptd','Tienda (ID de tu tienda, opcional)','')+
+   '<div class="sub2">'+fi('s-nom','Nombres','autocomplete="off"')+fi('s-ape','Apellidos','autocomplete="off"')+'</div>'+
+   '<div class="subph"><span class="subpf"><span>🇨🇴</span><b>57</b></span><input id="s-tel" placeholder="Número de teléfono" aria-label="Número de teléfono" inputmode="tel" autocomplete="off"></div>'+
+   '<select id="s-dep" aria-label="Departamento" class="subfull"><option value="">Departamento</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'">'+E(d.nombre)+'</option>').join('')+'</select>'+
+   '<span id="s-ciuw"><select id="s-ciu" aria-label="Ciudad" disabled><option value="">Ciudad</option></select></span>'+
+   fi('s-dir','Dirección y complementos')+fi('s-mail','Correo electrónico','inputmode="email"')+fi('s-ptd','Tienda (ID, opcional)')+
    '<label class="subtg2"><input type="checkbox" id="s-notck"> ¿Desea agregar notas para el proveedor?</label><textarea id="s-not" rows="2" placeholder="Notas para el proveedor" style="display:none;width:100%"></textarea>'+
    '<details class="subdet"><summary>Más datos del cliente (opcional)</summary><div class="sub2">'+f('s-ced','Cédula','','inputmode="numeric"')+f('s-bar','Barrio','')+'</div></details>'+
    '<div class="sec">Seleccionar productos</div><div id="s-lin"></div>'+
@@ -940,11 +956,11 @@ function subCarrList(){
 }
 function subCiudades(){
   const sel=$('#s-dep'),opt=sel.options[sel.selectedIndex],w=$('#s-ciuw'),id=opt&&opt.dataset.id;
-  if(!id){w.innerHTML='<select id="s-ciu" disabled><option value="">Primero elige el departamento</option></select>';return}
-  w.innerHTML='<select id="s-ciu" disabled><option value="">Cargando municipios…</option></select>';
+  if(!id){w.innerHTML='<select id="s-ciu" aria-label="Ciudad" disabled><option value="">Ciudad</option></select>';return}
+  w.innerHTML='<select id="s-ciu" aria-label="Ciudad" disabled><option value="">Cargando ciudades…</option></select>';
   const ya=SUB.ciu;
   const pinta=L=>{if(sel.value!==opt.value)return;
-    w.innerHTML=L.length?'<select id="s-ciu"><option value="">Ciudad</option>'+L.map(c=>'<option>'+E(c)+'</option>').join('')+'</select>':'<input id="s-ciu" placeholder="Escribe la ciudad, ej. Medellín" autocomplete="off"><span class="small" style="display:block">No pude cargar la lista de Dropi: escríbela igual que en Dropi.</span>';subOficina()};
+    w.innerHTML=L.length?'<select id="s-ciu" aria-label="Ciudad"><option value="">Ciudad</option>'+L.map(c=>'<option>'+E(c)+'</option>').join('')+'</select>':'<input id="s-ciu" aria-label="Ciudad" placeholder="Escribe la ciudad, ej. Medellín" autocomplete="off"><span class="small" style="display:block">No pude cargar la lista de Dropi: escríbela igual que en Dropi.</span>';subOficina()};
   if(ya[id]){pinta(ya[id]);return}
   api('a=sp&op=ciu&dep='+id).then(j=>{const L=j.ciudades||[];if(L.length)ya[id]=L;pinta(L)}).catch(()=>pinta([]))
 }
