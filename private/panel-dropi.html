@@ -882,9 +882,9 @@ function subPinta(){
    fi('s-dir','Dirección y complementos')+fi('s-mail','Correo electrónico','inputmode="email"')+fi('s-ptd','Tienda (ID, opcional)')+
    '<label class="subtg2"><input type="checkbox" id="s-notck"> ¿Desea agregar notas para el proveedor?</label><textarea id="s-not" rows="2" placeholder="Notas para el proveedor" style="display:none;width:100%"></textarea>'+
    '<details class="subdet"><summary>Más datos del cliente (opcional)</summary><div class="sub2">'+f('s-ced','Cédula','','inputmode="numeric"')+f('s-bar','Barrio','')+'</div></details>'+
-   '<div class="sec">Seleccionar productos</div><div id="s-lin"></div>'+
+   '<div class="sec">Seleccionar productos</div><div class="small" style="margin:0 0 4px">⭐ Tus favoritos (toca uno para agregarlo)</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div><div id="s-lin"></div>'+
    '<div class="row"><button class="btn" id="s-addb" type="button" style="flex:1;border-color:var(--accent)">⊕ Agregar producto</button></div>'+
-   '<div id="s-add" style="display:none"><div class="small" style="margin:4px 0">⭐ Tus favoritos de Dropi</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div><div class="row" style="margin-top:8px"><input id="s-bus" placeholder="O busca el producto en Dropi por nombre" style="flex:1;min-width:220px" autocomplete="off"><span class="small" id="s-bmsg"></span></div><div id="s-res"></div></div>'+
+   '<div id="s-add" style="display:none"><div class="row" style="margin-top:8px"><input id="s-bus" placeholder="O busca el producto en Dropi por nombre" style="flex:1;min-width:220px" autocomplete="off"><span class="small" id="s-bmsg"></span></div><div id="s-res"></div></div>'+
    '<div class="sec">Seleccione una transportadora:</div>'+
    '<div class="subrad"><label class="subr on" data-pago="CON RECAUDO"><input type="radio" name="spago" checked> Con Recaudo</label><label class="subr" data-pago="SIN RECAUDO"><input type="radio" name="spago"> Sin Recaudo</label></div>'+
    '<div id="s-carl"></div>'+
@@ -906,11 +906,32 @@ function subPinta(){
   $('#c-pl').onclick=subPlantilla;$('#c-ver').onclick=()=>subCsv($('#c-txt').value);
   $('#c-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#c-txt').value=r.result;subCsv(r.result)};r.readAsText(f)};
 }
+function subFavLista(){
+  // Favoritos = los que lee Dropi (a=favs) + los de tu lista guardada en Admin Dropi (Productos favoritos).
+  const out=[],vistos=new Set(),add=(n,id,prov)=>{n=String(n||'').trim();if(!n)return;const k=n.toLowerCase();if(vistos.has(k))return;vistos.add(k);out.push({n,id:id?String(id):'',prov:prov||''})};
+  try{if(typeof FAVD!=='undefined'&&FAVD&&FAVD.favs)FAVD.favs.forEach(x=>add(x.n,x.id,x.prov))}catch(e){}
+  try{(PROV&&PROV.favs||[]).forEach(f=>add(f.n,f.d,f.p))}catch(e){}
+  (SUB.favApi||[]).forEach(x=>add(x.n,x.id,x.prov));
+  return out
+}
 function subFavs(){
-  const pinta=()=>{const L=SUB.favs||[];const el=$('#s-fav');if(!el)return;
-    el.innerHTML=L.length?'<div class="subfg">'+L.map((p,i)=>'<button type="button" class="subf" data-addf="'+i+'" title="Agregar al pedido"><b>'+E(p.nombre)+'</b><span class="small">Costo '+money(p.precio)+(p.sugerido?' · sugerido '+money(p.sugerido):'')+(p.stock!=null?' · stock '+E(p.stock):'')+'</span></button>').join('')+'</div>':'<div class="small">'+E(SUB.favMsg||'No encontré favoritos en Dropi. Usa el buscador.')+'</div>'};
-  if(SUB.favs){pinta();return}
-  api('a=sp&op=prod&fav=1').then(j=>{SUB.favs=j.items||[];SUB.favMsg=SUB.favs.length?'':'No encontré favoritos en Dropi (o Dropi no los filtra con este token). Usa el buscador.';pinta()}).catch(e=>{SUB.favs=[];SUB.favMsg='No pude leer los favoritos: '+e.message;pinta()})
+  const pinta=()=>{const L=SUB.favl=subFavLista();const el=$('#s-fav');if(!el)return;
+    el.innerHTML=L.length?'<div class="subfg">'+L.map((p,i)=>'<button type="button" class="subf" data-fav="'+i+'" title="Agregar al pedido"><b>'+E(p.n)+'</b>'+(p.prov?'<span class="small">'+E(p.prov)+'</span>':'')+'</button>').join('')+'</div>':'<div class="small">No encontré favoritos. Márcalos con la estrella en Dropi, o agrégalos en la pestaña ⭐ Productos favoritos, y usa el buscador de abajo.</div>'};
+  pinta();
+  if(SUB.favApi)return;
+  api('a=favs').then(j=>{SUB.favApi=(j&&j.favs||[]).map(x=>({n:x.n,id:x.id,prov:x.prov}));pinta()}).catch(()=>{SUB.favApi=[];pinta()})
+}
+async function subFavAgregar(i,btn){
+  const f=(SUB.favl||[])[i];if(!f)return;
+  const antes=btn.innerHTML;btn.disabled=true;btn.innerHTML='<b>'+E(f.n)+'</b><span class="small">Cargando…</span>';
+  try{
+    let p=null;
+    if(f.id){const j=await api('a=sp&op=prod&id='+encodeURIComponent(f.id));p=(j.items||[])[0]||null}
+    if(!p){const j=await api('a=sp&op=prod&q='+encodeURIComponent(f.n.slice(0,60)));const L=j.items||[];p=L.find(x=>String(x.id)===f.id)||L.find(x=>x.nombre.toLowerCase()===f.n.toLowerCase())||L[0]||null}
+    if(!p){$('#s-msg').textContent='No encontré «'+f.n+'» en Dropi para agregarlo.';return}
+    SUB.items.push(subNuevo(p));subLineas();subCarrList();subResumen();subCotizaSoon();$('#s-msg').textContent=''
+  }catch(e){$('#s-msg').textContent='No pude agregar el favorito: '+e.message}
+  finally{btn.disabled=false;btn.innerHTML=antes}
 }
 function subBuscar(q){
   $('#s-bmsg').textContent='Buscando…';
@@ -974,7 +995,7 @@ function subOficina(){
 }
 $('#tab-sub').addEventListener('click',e=>{
   const mk=(p)=>{if(p){SUB.items.push(subNuevo(p));subLineas();subCarrList();subResumen();subCotizaSoon();$('#s-add').style.display='none';$('#s-bus').value='';$('#s-res').innerHTML=''}};
-  const af=e.target.closest('[data-addf]');if(af){mk((SUB.favs||[])[+af.dataset.addf]);return}
+  const af=e.target.closest('[data-fav]');if(af){subFavAgregar(+af.dataset.fav,af);return}
   const a=e.target.closest('[data-add]');if(a){mk(SUB.res[+a.dataset.add]);return}
   const d=e.target.closest('[data-dup]');if(d){const b=SUB.items[+d.dataset.dup];SUB.items.splice(+d.dataset.dup+1,0,Object.assign({},b,{variacion:''}));subLineas();subResumen();subCotizaSoon();return}
   const x=e.target.closest('[data-x]');if(x){SUB.items.splice(+x.dataset.x,1);subLineas();subResumen();subCotizaSoon();return}

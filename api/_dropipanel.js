@@ -585,6 +585,9 @@ const CIU_OBJ = new Map();
 const DEPT_CO = [{ id: 81, nombre: "AMAZONAS" }, { id: 13, nombre: "ANTIOQUIA" }, { id: 39, nombre: "ARAUCA" }, { id: 91, nombre: "ARCHIPIELAGO DE SAN ANDRES" }, { id: 22, nombre: "ATLANTICO" }, { id: 18, nombre: "BOLIVAR" }, { id: 15, nombre: "BOYACA" }, { id: 5, nombre: "CALDAS" }, { id: 38, nombre: "CAQUETA" }, { id: 7, nombre: "CASANARE" }, { id: 28, nombre: "CAUCA" }, { id: 4, nombre: "CESAR" }, { id: 54, nombre: "CHOCO" }, { id: 20, nombre: "CORDOBA" }, { id: 3, nombre: "CUNDINAMARCA" }, { id: 92, nombre: "GUAINIA" }, { id: 51, nombre: "GUAVIARE" }, { id: 49, nombre: "HUILA" }, { id: 9, nombre: "LA GUAJIRA" }, { id: 16, nombre: "MAGDALENA" }, { id: 1, nombre: "META" }, { id: 40, nombre: "NARIÑO" }, { id: 17, nombre: "NORTE DE SANTANDER" }, { id: 67, nombre: "PUTUMAYO" }, { id: 19, nombre: "QUINDIO" }, { id: 21, nombre: "RISARALDA" }, { id: 8, nombre: "SANTANDER" }, { id: 34, nombre: "SUCRE" }, { id: 11, nombre: "TOLIMA" }, { id: 12, nombre: "VALLE" }, { id: 64, nombre: "VAUPES" }, { id: 70, nombre: "VICHADA" }];
 const spLimpia = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
 const SP_VISTOS = new Map(); // evita subir dos veces el mismo pedido por un doble toque
+function mapProd(x) {
+  return { id: x.id, nombre: spLimpia(x.name, 90), precio: num(x.sale_price), sugerido: num(x.suggested_price), stock: x.stock != null ? num(x.stock) : null, foto: ((x.gallery && x.gallery[0] && (x.gallery[0].urlS3 || x.gallery[0].url)) || "").toString().slice(0, 300), prov: spLimpia(nomProv(x, (x.user && typeof x.user === "object" ? x.user : {}))[0], 60), variaciones: Array.isArray(x.variations) ? x.variations.slice(0, 40).map((v) => { const at = v.attributes_values || v.attributes || []; return { id: v.id, nombre: spLimpia(Array.isArray(at) ? at.map((a) => (a && a.name ? a.name + ": " : "") + ((a && (a.value || a.name)) || "")).join(" / ") : "", 80), precio: v.sale_price != null ? num(v.sale_price) : null, sugerido: v.suggested_price != null ? num(v.suggested_price) : null, stock: v.stock != null ? num(v.stock) : null }; }) : [] };
+}
 async function subir(req, send, u) {
   const op = u.searchParams.get("op");
   if (op === "cat") {
@@ -648,11 +651,19 @@ async function subir(req, send, u) {
     return sinPrecio(motivo || "Dropi no devolvió la cotización.");
   }
   if (op === "prod") {
+    const pid = parseInt(u.searchParams.get("id")) || 0;
+    if (pid > 0) {
+      const d = await dropi("/integrations/products/" + pid, 9000);
+      const x = (d && (d.objects || d.data || d.product)) || d || {};
+      const o = Array.isArray(x) ? x[0] : x;
+      if (!o || o.id == null) return send(200, { items: [] });
+      return send(200, { items: [mapProd(o)] });
+    }
     const q = spLimpia(u.searchParams.get("q"), 60), fav = u.searchParams.get("fav") === "1";
     if (q.length < 2 && !fav) return send(200, { items: [] });
     const j = await dropiPost("/integrations/products/index", Object.assign({ pageSize: fav ? 50 : 12, startData: 0, no_count: true, order_by: "id", order_type: "desc", keywords: fav ? "" : q, privated_product: false, userVerified: false }, fav ? { favorite: true } : {}));
     const o = j && (j.objects || j.data || j.products), L = Array.isArray(o) ? o : (o && Array.isArray(o.data) ? o.data : []);
-    return send(200, { favoritos: fav, items: L.slice(0, fav ? 50 : 12).map((x) => ({ id: x.id, nombre: spLimpia(x.name, 90), precio: num(x.sale_price), sugerido: num(x.suggested_price), stock: x.stock != null ? num(x.stock) : null, foto: ((x.gallery && x.gallery[0] && (x.gallery[0].urlS3 || x.gallery[0].url)) || "").toString().slice(0, 300), prov: spLimpia(nomProv(x, (x.user && typeof x.user === "object" ? x.user : {}))[0], 60), variaciones: Array.isArray(x.variations) ? x.variations.slice(0, 40).map((v) => { const at = v.attributes_values || v.attributes || []; return { id: v.id, nombre: spLimpia(Array.isArray(at) ? at.map((a) => (a && a.name ? a.name + ": " : "") + ((a && (a.value || a.name)) || "")).join(" / ") : "", 80), precio: v.sale_price != null ? num(v.sale_price) : null, sugerido: v.suggested_price != null ? num(v.suggested_price) : null, stock: v.stock != null ? num(v.stock) : null }; }) : [] })) });
+    return send(200, { favoritos: fav, items: L.slice(0, fav ? 50 : 12).map(mapProd) });
   }
   if (op === "crear" && req.method === "POST") {
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
