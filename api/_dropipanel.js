@@ -593,11 +593,11 @@ async function subir(req, send, u) {
     return send(200, { transportadoras: (carr || CARR_CO).map((x) => ({ id: x[0], nombre: x[1] })), deLaApi: !!carr, departamentos: DEPT_CO, pais: esCO() ? "CO" : "OTRO" });
   }
   if (op === "prod") {
-    const q = spLimpia(u.searchParams.get("q"), 60);
-    if (q.length < 2) return send(200, { items: [] });
-    const j = await dropiPost("/integrations/products/index", { pageSize: 12, startData: 0, no_count: true, order_by: "id", order_type: "desc", keywords: q, privated_product: false, userVerified: false });
+    const q = spLimpia(u.searchParams.get("q"), 60), fav = u.searchParams.get("fav") === "1";
+    if (q.length < 2 && !fav) return send(200, { items: [] });
+    const j = await dropiPost("/integrations/products/index", Object.assign({ pageSize: fav ? 50 : 12, startData: 0, no_count: true, order_by: "id", order_type: "desc", keywords: fav ? "" : q, privated_product: false, userVerified: false }, fav ? { favorite: true } : {}));
     const o = j && (j.objects || j.data || j.products), L = Array.isArray(o) ? o : (o && Array.isArray(o.data) ? o.data : []);
-    return send(200, { items: L.slice(0, 12).map((x) => ({ id: x.id, nombre: spLimpia(x.name, 90), precio: num(x.sale_price), sugerido: num(x.suggested_price), stock: x.stock != null ? num(x.stock) : null, foto: ((x.gallery && x.gallery[0] && (x.gallery[0].urlS3 || x.gallery[0].url)) || "").toString().slice(0, 300), variaciones: Array.isArray(x.variations) ? x.variations.slice(0, 30).map((v) => ({ id: v.id, nombre: spLimpia((v.attributes_values || v.attributes || []).map ? (v.attributes_values || v.attributes || []).map((a) => (a && (a.value || a.name)) || "").join(" / ") : "", 60) })) : [] })) });
+    return send(200, { favoritos: fav, items: L.slice(0, fav ? 50 : 12).map((x) => ({ id: x.id, nombre: spLimpia(x.name, 90), precio: num(x.sale_price), sugerido: num(x.suggested_price), stock: x.stock != null ? num(x.stock) : null, foto: ((x.gallery && x.gallery[0] && (x.gallery[0].urlS3 || x.gallery[0].url)) || "").toString().slice(0, 300), variaciones: Array.isArray(x.variations) ? x.variations.slice(0, 30).map((v) => ({ id: v.id, nombre: spLimpia((v.attributes_values || v.attributes || []).map ? (v.attributes_values || v.attributes || []).map((a) => (a && (a.value || a.name)) || "").join(" / ") : "", 60) })) : [] })) });
   }
   if (op === "crear" && req.method === "POST") {
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
