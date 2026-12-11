@@ -845,7 +845,7 @@ function subPinta(){
   $('#tab-sub').innerHTML=
    '<div class="card"><h2 style="margin:0">📤 Subir pedido a Dropi</h2><div class="small">Llena los datos del cliente, elige los productos y la transportadora. Primero toca <b>Revisar</b>: te muestra lo que se enviará. Solo se crea el pedido en Dropi cuando lo confirmas.</div>'+
    '<div class="sec">Cliente</div><div class="subg">'+f('s-nom','Nombre','Ej. Ana','autocomplete="off"')+f('s-ape','Apellido','Ej. Ruiz','autocomplete="off"')+f('s-tel','Teléfono','3001234567','inputmode="tel"')+f('s-mail','Correo (opcional)','','inputmode="email"')+f('s-ced','Cédula (opcional)','','inputmode="numeric"')+'</div>'+
-   '<div class="sec">Entrega</div><div class="subg"><label class="sf"><span>Departamento</span><select id="s-dep"><option value="">Elige…</option>'+dep.map(d=>'<option>'+E(d)+'</option>').join('')+'</select></label>'+f('s-ciu','Ciudad / municipio','Ej. Medellín')+f('s-dir','Dirección completa','Calle, número, referencias')+f('s-bar','Barrio (opcional)')+f('s-cp','Código postal (opcional)','','inputmode="numeric"')+'</div>'+
+   '<div class="sec">Entrega</div><div class="subg"><label class="sf"><span>Departamento</span><select id="s-dep"><option value="">Elige…</option>'+dep.map(d=>'<option>'+E(d)+'</option>').join('')+'</select></label>'+f('s-ciu','Ciudad / municipio','Ej. Medellín')+f('s-dir','Dirección completa','Calle, número, referencias')+f('s-bar','Barrio (opcional)')+'</div>'+
    '<div class="sec">⭐ Tus favoritos de Dropi</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div>'+
    '<div class="sec">Productos</div><div class="row" style="position:relative"><input id="s-bus" placeholder="Busca el producto en Dropi por nombre" style="flex:1;min-width:240px" autocomplete="off"><span class="small" id="s-bmsg"></span></div><div id="s-res"></div><div id="s-lin"></div>'+
    '<div class="sec">Envío y pago</div><div class="subg"><label class="sf"><span>Transportadora</span>'+subCarrSel('s-car')+'</label><label class="sf"><span>Tipo de pago</span><select id="s-pago"><option>CON RECAUDO</option><option>SIN RECAUDO</option></select></label>'+f('s-ptd','ID del pedido en tu tienda (opcional)')+f('s-not','Notas (opcional)')+'</div>'+
@@ -884,7 +884,7 @@ $('#tab-sub').addEventListener('input',e=>{const p=e.target.dataset;if(p.p!==und
 $('#tab-sub').addEventListener('change',e=>{const p=e.target.dataset;if(p.v!==undefined)SUB.items[+p.v].variacion=e.target.value});
 function subDatos(){
   const g=i=>($(i)?$(i).value.trim():'');
-  return {nombre:g('#s-nom'),apellido:g('#s-ape'),telefono:g('#s-tel'),email:g('#s-mail'),cedula:g('#s-ced'),departamento:g('#s-dep'),ciudad:g('#s-ciu'),direccion:g('#s-dir'),barrio:g('#s-bar'),cp:g('#s-cp'),transportadora:g('#s-car'),pago:g('#s-pago'),pedidoTienda:g('#s-ptd'),notas:g('#s-not'),
+  return {nombre:g('#s-nom'),apellido:g('#s-ape'),telefono:g('#s-tel'),email:g('#s-mail'),cedula:g('#s-ced'),departamento:g('#s-dep'),ciudad:g('#s-ciu'),direccion:g('#s-dir'),barrio:g('#s-bar'),transportadora:g('#s-car'),pago:g('#s-pago'),pedidoTienda:g('#s-ptd'),notas:g('#s-not'),
     productos:SUB.items.map(x=>({id:x.id,precio:x.precio,cantidad:x.cant,variacion:x.variacion}))}
 }
 function subEnviar(revisar,confirmo){
@@ -904,9 +904,9 @@ function subEnviar(revisar,confirmo){
   }).catch(e=>{$('#s-msg').textContent='⚠ '+e.message;if(btn)btn.disabled=false})
 }
 /* CSV de varios pedidos */
-const CSVC=['nombre','apellido','telefono','email','cedula','departamento','ciudad','direccion','barrio','cp','producto_id','variacion_id','precio','cantidad','pago','notas'];
+const CSVC=['nombre','apellido','telefono','email','cedula','departamento','ciudad','direccion','barrio','producto_id','variacion_id','precio','cantidad','pago','notas'];
 function subPlantilla(){
-  const txt='﻿'+CSVC.join(',')+'\nAna,Ruiz,3001234567,,,ANTIOQUIA,Medellín,"Calle 10 # 23-45",Laureles,,1234,,89900,1,CON RECAUDO,\n';
+  const txt='﻿'+CSVC.join(',')+'\nAna,Ruiz,3001234567,,,ANTIOQUIA,Medellín,"Calle 10 # 23-45",Laureles,1234,,89900,1,CON RECAUDO,\n';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download='plantilla-pedidos-dropi.csv';document.body.appendChild(a);a.click();a.remove()
 }
 function csvParse(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^﻿/,'');const sep=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?';':',';
@@ -918,7 +918,7 @@ function subCsv(txt){
   const faltan=['nombre','apellido','telefono','departamento','ciudad','direccion','producto_id','precio','cantidad'].filter(k=>ix(k)<0);
   if(faltan.length){$('#c-pv').innerHTML='<div class="small" style="color:var(--red)">Faltan columnas: '+E(faltan.join(', '))+'. Descarga la plantilla.</div>';return}
   const G={};R.slice(1).forEach((r,n)=>{const v=k=>ix(k)<0?'':(r[ix(k)]||'').trim();const key=v('telefono').replace(/\D/g,'')+'|'+v('direccion').toLowerCase();
-    (G[key]=G[key]||{fila:n+2,datos:{nombre:v('nombre'),apellido:v('apellido'),telefono:v('telefono'),email:v('email'),cedula:v('cedula'),departamento:v('departamento'),ciudad:v('ciudad'),direccion:v('direccion'),barrio:v('barrio'),cp:v('cp'),pago:v('pago').toUpperCase()==='SIN RECAUDO'?'SIN RECAUDO':'CON RECAUDO',notas:v('notas')},productos:[]}).productos.push({id:v('producto_id'),precio:parseFloat(v('precio').replace(/[^\d.]/g,''))||0,cantidad:parseInt(v('cantidad'))||0,variacion:v('variacion_id')})});
+    (G[key]=G[key]||{fila:n+2,datos:{nombre:v('nombre'),apellido:v('apellido'),telefono:v('telefono'),email:v('email'),cedula:v('cedula'),departamento:v('departamento'),ciudad:v('ciudad'),direccion:v('direccion'),barrio:v('barrio'),pago:v('pago').toUpperCase()==='SIN RECAUDO'?'SIN RECAUDO':'CON RECAUDO',notas:v('notas')},productos:[]}).productos.push({id:v('producto_id'),precio:parseFloat(v('precio').replace(/[^\d.]/g,''))||0,cantidad:parseInt(v('cantidad'))||0,variacion:v('variacion_id')})});
   SUB.csv=Object.values(G).map(g=>{const d=g.datos,er=[];if(!d.nombre||!d.apellido)er.push('nombre');if(d.telefono.replace(/\D/g,'').length<7)er.push('teléfono');if(!d.direccion)er.push('dirección');if(!d.departamento||!d.ciudad)er.push('lugar');g.productos.forEach(p=>{if(!(+p.id>0)||!(p.cantidad>=1))er.push('producto')});g.er=[...new Set(er)];g.est='';return g});
   subCsvPinta()
 }
