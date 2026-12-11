@@ -601,6 +601,9 @@ async function subir(req, send, u) {
     // Municipios de un departamento (para el desplegable). Si Dropi no responde, el panel deja escribir la ciudad.
     const dep = parseInt(u.searchParams.get("dep")) || 0;
     if (!DEPT_CO.some((d) => d.id === dep)) return send(400, { error: "Departamento no válido." });
+    // Lista fija con los municipios que Dropi tiene (api/_ciudades_co.js): carga al instante y no depende de ninguna ruta de Dropi.
+    const fija = require("./_ciudades_co.js").POR_DEP[String(dep)];
+    if (fija && fija.length) { const dm0 = {}; fija.forEach((c) => { dm0[c.n] = c.d; }); return send(200, { ciudades: fija.map((c) => c.n), dane: dm0 }); }
     st_ciu = st_ciu || new Map();
     if (st_ciu.has(dep) && Date.now() - st_ciu.get(dep).t < 6 * 3600 * 1000) return send(200, { ciudades: st_ciu.get(dep).v, dane: st_ciu.get(dep).d || {} });
     let lista = null, motivo = "";
@@ -633,7 +636,8 @@ async function subir(req, send, u) {
     const prods = (Array.isArray(b.productos) ? b.productos : []).slice(0, 20).map((x) => ({ id: parseInt(x.id), type: x.variacion ? "VARIABLE" : "SIMPLE", quantity: parseInt(x.cantidad) || 1, price: num(x.precio), variation_id: x.variacion ? parseInt(x.variacion) || null : undefined }));
     const sinPrecio = (motivo) => send(200, { ok: false, motivo, carriers: CARR_CO.map((x) => ({ id: x[0], nombre: x[1], costo: null, error: null })) });
     if (!dep || !ciudad || !prods.length) return sinPrecio("Faltan departamento, ciudad o productos.");
-    const ciu = (CIU_OBJ.get(dep.id) || []).find((c) => c.n === ciudad) || (b.dane ? { id: null, n: ciudad, dane: String(b.dane), zip: "" } : null);
+    const fijaC = (require("./_ciudades_co.js").POR_DEP[String(dep.id)] || []).find((c) => c.n === ciudad);
+    const ciu = (CIU_OBJ.get(dep.id) || []).find((c) => c.n === ciudad) || (fijaC ? { id: null, n: ciudad, dane: fijaC.d, zip: "" } : null) || (b.dane ? { id: null, n: ciudad, dane: String(b.dane), zip: "" } : null);
     if (!ciu) return sinPrecio("No tengo el código de esa ciudad para cotizar.");
     const cod = b.pago !== "SIN RECAUDO";
     const danne = (t) => String(parseInt(String(t || "").replace(/\D/g, "")) || "");
