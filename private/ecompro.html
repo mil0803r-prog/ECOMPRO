@@ -1113,6 +1113,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         S.tab="anun";S.q=String(nombre||"");S.est="todos";S.solo=false;render();
         if(window.__ecShow)window.__ecShow("mkt","met");
         setTimeout(function(){render();var ok=null;Array.from(box.querySelectorAll("tbody tr")).forEach(function(tr){if(id&&tr.textContent.indexOf("ID Meta "+id)>=0){tr.style.outline="3px solid var(--azul)";tr.style.outlineOffset="-3px";tr.style.background="color-mix(in srgb,var(--azul) 14%,transparent)";if(!ok)ok=tr}});
+          if(!ok){S.aviso="No encontré el anuncio «"+String(nombre||"")+"» con este rango de fechas o esta cuenta. Amplía el rango (por ejemplo «Todo el periodo») o elige todas las cuentas.";render()}else if(S.aviso&&S.aviso.indexOf("No encontré el anuncio")===0){S.aviso="";}
           var t=ok||box;try{t.scrollIntoView({behavior:"smooth",block:"center"})}catch(x){window.scrollTo({top:0})}},120)
       };
       box.addEventListener("change",function(e){var i=e.target.closest(".mx-did");if(!i)return;var v=i.value.replace(/[^\d]/g,"");if(v)LK[i.dataset.k]=v;else delete LK[i.dataset.k];i.value=v;saveLK()});
