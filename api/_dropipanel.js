@@ -576,6 +576,68 @@ async function guiaArchivo(req, send, res, id) {
   res.setHeader("Cache-Control", "no-store");
   res.end(buf);
 }
+
+// ---------- Subir pedidos a Dropi (pestaña "Subir pedidos" del Panel Golden) ----------
+// Transportadoras y departamentos de Dropi Colombia (lista guardada: se usa si la API no devuelve la suya).
+const CARR_CO = [[6, "VELOCES"], [2, "ENVIA"], [3, "INTERRAPIDISIMO"], [5, "COORDINADORA"], [7, "99MINUTOS"], [10, "TCC"], [13, "JAMV-DRIVE"], [17, "WIILOG"], [14, "DEROCHA-EXPRESS"]];
+const DEPT_CO = ["AMAZONAS", "ANTIOQUIA", "ARAUCA", "ARCHIPIELAGO DE SAN ANDRES", "ATLANTICO", "BOLIVAR", "BOYACA", "CALDAS", "CAQUETA", "CASANARE", "CAUCA", "CESAR", "CHOCO", "CORDOBA", "CUNDINAMARCA", "GUAINIA", "GUAVIARE", "HUILA", "LA GUAJIRA", "MAGDALENA", "META", "NARIÑO", "NORTE DE SANTANDER", "PUTUMAYO", "QUINDIO", "RISARALDA", "SANTANDER", "SUCRE", "TOLIMA", "VALLE", "VAUPES", "VICHADA"];
+const spLimpia = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
+const SP_VISTOS = new Map(); // evita subir dos veces el mismo pedido por un doble toque
+async function subir(req, send, u) {
+  const op = u.searchParams.get("op");
+  if (op === "cat") {
+    let carr = null;
+    for (const path of ["/integrations/distribution_companies", "/integrations/distribution-companies", "/integrations/carriers"]) {
+      try { const j = await dropi(path, 6000, true); const L = j && (j.objects || j.data || j.items || (Array.isArray(j) ? j : null)); if (Array.isArray(L) && L.length && L[0] && (L[0].name || L[0].nombre)) { carr = L.map((x) => [x.id, x.name || x.nombre]).filter((x) => x[0] && x[1]); break; } } catch (e) {}
+    }
+    return send(200, { transportadoras: (carr || CARR_CO).map((x) => ({ id: x[0], nombre: x[1] })), deLaApi: !!carr, departamentos: DEPT_CO, pais: esCO() ? "CO" : "OTRO" });
+  }
+  if (op === "prod") {
+    const q = spLimpia(u.searchParams.get("q"), 60);
+    if (q.length < 2) return send(200, { items: [] });
+    const j = await dropiPost("/integrations/products/index", { pageSize: 12, startData: 0, no_count: true, order_by: "id", order_type: "desc", keywords: q, privated_product: false, userVerified: false });
+    const o = j && (j.objects || j.data || j.products), L = Array.isArray(o) ? o : (o && Array.isArray(o.data) ? o.data : []);
+    return send(200, { items: L.slice(0, 12).map((x) => ({ id: x.id, nombre: spLimpia(x.name, 90), precio: num(x.sale_price), sugerido: num(x.suggested_price), stock: x.stock != null ? num(x.stock) : null, foto: ((x.gallery && x.gallery[0] && (x.gallery[0].urlS3 || x.gallery[0].url)) || "").toString().slice(0, 300), variaciones: Array.isArray(x.variations) ? x.variations.slice(0, 30).map((v) => ({ id: v.id, nombre: spLimpia((v.attributes_values || v.attributes || []).map ? (v.attributes_values || v.attributes || []).map((a) => (a && (a.value || a.name)) || "").join(" / ") : "", 60) })) : [] })) });
+  }
+  if (op === "crear" && req.method === "POST") {
+    const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+    const f = (k, n) => spLimpia(b[k], n);
+    const err = [];
+    const ped = { name: f("nombre", 60), surname: f("apellido", 60), phone: f("telefono", 20).replace(/[^\d+]/g, ""), dir: f("direccion", 200), state: f("departamento", 60).toUpperCase(), city: f("ciudad", 60).toUpperCase(), rate_type: b.pago === "SIN RECAUDO" ? "SIN RECAUDO" : "CON RECAUDO" };
+    if (!ped.name) err.push("falta el nombre"); if (!ped.surname) err.push("falta el apellido"); if (ped.phone.replace(/\D/g, "").length < 7) err.push("teléfono no válido");
+    if (!ped.dir) err.push("falta la dirección"); if (!ped.state) err.push("falta el departamento"); if (!ped.city) err.push("falta la ciudad");
+    const prods = (Array.isArray(b.productos) ? b.productos : []).slice(0, 20).map((x) => ({ id: parseInt(x.id), price: num(x.precio), quantity: parseInt(x.cantidad) || 0, variation_id: x.variacion ? parseInt(x.variacion) || null : null }));
+    if (!prods.length) err.push("agrega al menos un producto");
+    prods.forEach((x, i) => { if (!(x.id > 0)) err.push("producto " + (i + 1) + ": ID no válido"); if (!(x.quantity >= 1)) err.push("producto " + (i + 1) + ": cantidad no válida"); if (!(x.price >= 0)) err.push("producto " + (i + 1) + ": precio no válido"); });
+    if (err.length) return send(400, { error: "Revisa: " + err.join("; ") + "." });
+    const email = f("email", 80), dni = f("cedula", 20), col = f("barrio", 80), cp = f("cp", 10), notas = f("notas", 300), tienda = f("pedidoTienda", 40), numTienda = f("numeroTienda", 40);
+    const carr = parseInt(b.transportadora); 
+    const total = prods.reduce((a, x) => a + x.price * x.quantity, 0);
+    const cuerpo = Object.assign({ type: "FINAL_ORDER", type_service: "normal", total_order: total, payment_method_id: 1, notes: notas, country: esCO() ? "COLOMBIA" : undefined, products: prods }, ped,
+      email ? { client_email: email } : {}, dni ? { dni } : {}, col ? { colonia: col } : {}, cp ? { zip_code: cp } : {}, carr > 0 ? { distribution_company_id: carr } : {}, tienda ? { shop_order_id: tienda } : {}, numTienda ? { shop_order_number: numTienda } : {});
+    if (b.soloRevisar) return send(200, { ok: true, revision: true, total, envio: cuerpo });
+    if (b.confirmo !== true) return send(400, { error: "Falta confirmar el pedido." });
+    const huella = ped.phone + "|" + prods.map((x) => x.id + "x" + x.quantity).join(",") + "|" + total + "|" + S().n;
+    const antes = SP_VISTOS.get(huella);
+    if (antes && Date.now() - antes < 120000 && !b.forzar) return send(409, { error: "Este mismo pedido (mismo teléfono y productos) se subió hace menos de 2 minutos. Si de verdad quieres otro igual, confírmalo de nuevo." });
+    SP_VISTOS.set(huella, Date.now());
+    if (SP_VISTOS.size > 200) SP_VISTOS.delete(SP_VISTOS.keys().next().value);
+    const token = process.env[S().env];
+    if (!token) return send(503, { error: "Falta la variable " + S().env + " en Vercel." });
+    let r, txt = "", j = null;
+    for (const h of [{ "dropi-integration-key": token }, { Authorization: "Bearer " + token }]) {
+      r = await fetch(S().base + "/integrations/orders/myorders", { method: "POST", headers: Object.assign({ Accept: "application/json", "Content-Type": "application/json" }, h), body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(25000) });
+      if (r.status === 401 || r.status === 403) continue;
+      break;
+    }
+    txt = await r.text(); try { j = JSON.parse(txt); } catch (e) {}
+    const ok = r.ok && j && j.isSuccess !== false;
+    if (!ok) { SP_VISTOS.delete(huella); return send(502, { error: "Dropi no creó el pedido (HTTP " + r.status + "): " + spLimpia((j && (j.message || j.error || (j.errors && JSON.stringify(j.errors)))) || txt, 280) }); }
+    const o = (j && (j.objects || j.data)) || {};
+    return send(200, { ok: true, id: (o && (o.id || o.order_id)) || null, mensaje: spLimpia(j && j.message, 160), total });
+  }
+  return send(404, { error: "op" });
+}
 function handle(req, send, res) {
   const u = new URL(req.url, "http://x");
   if (u.searchParams.get("a") === "cuentas") return cuentas(req, send).catch((e) => send(500, { error: String(e.message || e).slice(0, 160) }));
@@ -588,6 +650,7 @@ async function handle0(req, send, res) {
     if (a === "data" && req.method === "GET") {
       return send(200, await build(okDate(u.searchParams.get("from")), okDate(u.searchParams.get("to"))));
     }
+    if (a === "sp") return await subir(req, send, u);
     if (a === "gganancia" && req.method === "POST") {
       const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
       return send(200, await golGanancia(Array.isArray(b.ids) ? b.ids : [], b.fin || {}));
