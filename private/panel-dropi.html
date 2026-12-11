@@ -988,6 +988,7 @@ function subCiudades(){
   if(ya[id]){pinta(ya[id]);return}
   api('a=sp&op=ciu&dep='+id).then(j=>{const L=j.ciudades||[];if(L.length)ya[id]=L;SUB.dane=Object.assign(SUB.dane||{},j.dane||{});pinta(L)}).catch(()=>pinta([]))
 }
+const OFI_BASE={'BOGOTA':['CALLE 18 # 65 A 03 (OFICINA PRINCIPAL)']};
 function ofisLee(){try{return JSON.parse(localStorage.getItem('dp_ofis')||'{}')||{}}catch(e){return {}}}
 function ofisGuarda(o){try{localStorage.setItem('dp_ofis',JSON.stringify(o))}catch(e){}}
 function subOficina(){
@@ -996,15 +997,15 @@ function subOficina(){
   const sel=$('#s-ofis'),previo=sel&&sel.value!=='+'?sel.value:'';
   if(!esI){w.style.display='none';w.innerHTML='';if(dir.readOnly){dir.value=dir.dataset.prev||'';delete dir.dataset.prev}dir.readOnly=false;if(bar)bar.disabled=false;return}
   w.style.display='block';
-  const L=(ofisLee()[ciu])||[];
+  const L=(OFI_BASE[ciu]||[]).concat((ofisLee()[ciu]||[]).filter(x=>!(OFI_BASE[ciu]||[]).includes(x)));
   w.innerHTML='<select id="s-ofis" aria-label="Oficina Interrapidísimo" class="subfull"><option value="">🏢 Oficina Interrapidísimo'+(ciu?' de '+E(ciu):' (elige primero la ciudad)')+'</option>'+
     L.map((o,k)=>'<option value="'+k+'">'+E(o)+'</option>').join('')+(ciu?'<option value="+">➕ Agregar oficina de '+E(ciu)+'…</option>':'')+'<option value="d">📦 Entrega a domicilio (mi dirección)</option></select>'+
-    '<div class="small" style="margin:4px 0 8px">Dropi no entrega las direcciones de las oficinas: las que agregues aquí se guardan en este navegador y salen solas cada vez que eliges esa ciudad.</div>';
+    '<div class="small" style="margin:4px 0 8px">Escribe la dirección con nomenclatura, ej. CALLE 9 # 1-118. Se guarda en este navegador y sale sola cada vez que eliges esa ciudad. <a href="https://www3.interrapidisimo.com/SitioOficinaMasCercana/" target="_blank" rel="noopener">Buscar la oficina en Interrapidísimo ↗</a></div>';
   const o2=$('#s-ofis');
   if(previo&&o2.querySelector('option[value="'+previo+'"]'))o2.value=previo;
   const aplica=()=>{
     const v=o2.value;
-    if(v==='+'){const t=(prompt('Dirección de la oficina Interrapidísimo en '+ciu+':')||'').trim();if(t){const m=ofisLee();(m[ciu]=m[ciu]||[]).push(t.toUpperCase());ofisGuarda(m);subOficina();const n=$('#s-ofis');n.value=String(m[ciu].length-1);n.onchange();return}o2.value='';return}
+    if(v==='+'){const t=(prompt('Dirección de la oficina Interrapidísimo en '+ciu+' (con nomenclatura, ej. CALLE 9 # 1-118):')||'').trim();if(t){const m=ofisLee();(m[ciu]=m[ciu]||[]).push(t.toUpperCase());ofisGuarda(m);subOficina();const n=$('#s-ofis');n.value=String(m[ciu].length-1);n.onchange();return}o2.value='';return}
     if(v!==''&&v!=='d'){if(dir.dataset.prev===undefined)dir.dataset.prev=dir.value;dir.value='INTERRAPIDISIMO OFICINA - '+L[+v]+' - '+ciu;dir.readOnly=true;if(bar){bar.value='';bar.disabled=true}}
     else{if(dir.readOnly){dir.value=dir.dataset.prev||'';delete dir.dataset.prev}dir.readOnly=false;if(bar)bar.disabled=false}
   };
