@@ -27,6 +27,14 @@
     --shadow:0 10px 28px rgba(50,70,130,.10);
     --greenbg:rgba(34,197,94,.14); --yellowbg:rgba(217,119,6,.16); --redbg:rgba(244,63,94,.12); --bluebg:rgba(14,165,233,.12); --wabg:rgba(37,211,102,.14);
   }
+.btn{background:var(--card);border:1px solid var(--line);color:var(--tx);padding:8px 14px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.sm{padding:5px 10px;font-size:12.5px}.btn.gold{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+#tab-sub .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0}#tab-sub .sp{flex:1}#tab-sub .small{font-size:12.5px;color:var(--muted)}#tab-sub .sec{margin:16px 0 4px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#tab-sub input,#tab-sub select,#tab-sub textarea{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit}
+.sf{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:600;min-width:150px}.sf input,.sf select{font-weight:400;color:var(--ink,inherit)}
+.subg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 12px;margin-top:6px}
+.subp{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card)}
+.subt{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.subt th{text-align:left;font-size:12px;color:var(--muted);padding:6px 8px}.subt td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+.subrv{margin-top:10px;padding:12px;border:2px dashed var(--accent);border-radius:12px;background:var(--card)}
   *{box-sizing:border-box}
   body{margin:0;background:radial-gradient(1200px 600px at 80% -5%,rgba(99,102,241,.10),transparent 60%),linear-gradient(170deg,var(--bg),var(--bg2));
     color:var(--tx);font-family:"Inter",system-ui,-apple-system,sans-serif;min-height:100vh;padding:14px clamp(10px,1.4vw,26px) 40px;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
@@ -250,7 +258,7 @@
   <nav class="tabs" id="tabs">
     <button data-t="res" class="on">📊 Resumen</button><button data-t="ofi">🏢 Oficina<span class="nb" id="nbOfi" style="display:none"></span></button>
     <button data-t="prv">🏭 Proveedores</button><button data-t="nov">🔔 Novedades<span class="nb" id="nbNov" style="display:none"></span></button>
-    <button data-t="ren">📈 Rendimiento</button><button data-t="pag">💳 Pagos</button>
+    <button data-t="ren">📈 Rendimiento</button><button data-t="pag">💳 Pagos</button><button data-t="sub">📤 Subir pedidos</button>
   </nav>
   <section class="tp on" id="tab-res">
   <div class="acards" id="acards"></div>
@@ -366,6 +374,7 @@
   <section class="tp" id="tab-ren"><div class="card"><h2>📈 Rendimiento</h2>
     <div class="chips" id="renBy"></div><div class="chips" id="renMode"></div><div id="renList"></div></div></section>
   <section class="tp" id="tab-pag"><div id="pagBody"></div></section>
+  <section class="tp" id="tab-sub"></section>
 
   <div class="foot" id="foot">—</div>
 </div>
@@ -816,10 +825,115 @@ timer=setInterval(()=>{left--;$('#refreshin').textContent='⟳ '+left+'s';if(lef
 (async()=>{await loadProviders();load();})();
 
 /* ===== Pestañas ===== */
+const api=p=>fetch('/api/dropi?'+p,{cache:'no-store'}).then(r=>r.json().then(j=>{if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));return j}));
+const post=(p,body)=>fetch('/api/dropi?'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json().then(j=>{if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));return j}));
+/* ---- Subir pedidos a Dropi ---- */
+const SUB={cat:null,items:[],pid:0,csv:[],msg:'',busy:false,rev:null};
+function subCat(){if(SUB.cat)return Promise.resolve(SUB.cat);return api('a=sp&op=cat').then(j=>SUB.cat=j).catch(()=>SUB.cat={transportadoras:[],departamentos:[],deLaApi:false})}
+function subCarrSel(id,cls){const c=SUB.cat||{transportadoras:[]};return '<select id="'+id+'" class="'+(cls||'')+'"><option value="">Automática (Dropi elige)</option>'+c.transportadoras.map(t=>'<option value="'+E(t.id)+'">'+E(t.nombre)+'</option>').join('')+'</select>'}
+function tSub(){
+  if(!CO){$('#tab-sub').innerHTML='<div class="card"><h2 style="margin:0">📤 Subir pedidos</h2><div class="small" style="margin-top:6px">Esta función es solo para Dropi Colombia. Cambia a esa cuenta para subir pedidos.</div></div>';return}
+  if(!window.__subOk){window.__subOk=1}
+
+  subCat().then(()=>subPinta());
+  $('#tab-sub').innerHTML='<div class="card"><div class="small">Cargando transportadoras…</div></div>';
+}
+function subPinta(){
+  const c=SUB.cat,dep=c.departamentos||[];
+  const f=(id,lab,ph,extra)=>'<label class="sf"><span>'+lab+'</span><input id="'+id+'" placeholder="'+(ph||'')+'" '+(extra||'')+'></label>';
+  $('#tab-sub').innerHTML=
+   '<div class="card"><h2 style="margin:0">📤 Subir pedido a Dropi</h2><div class="small">Llena los datos del cliente, elige los productos y la transportadora. Primero toca <b>Revisar</b>: te muestra lo que se enviará. Solo se crea el pedido en Dropi cuando lo confirmas.</div>'+
+   '<div class="sec">Cliente</div><div class="subg">'+f('s-nom','Nombre','Ej. Ana','autocomplete="off"')+f('s-ape','Apellido','Ej. Ruiz','autocomplete="off"')+f('s-tel','Teléfono','3001234567','inputmode="tel"')+f('s-mail','Correo (opcional)','','inputmode="email"')+f('s-ced','Cédula (opcional)','','inputmode="numeric"')+'</div>'+
+   '<div class="sec">Entrega</div><div class="subg"><label class="sf"><span>Departamento</span><select id="s-dep"><option value="">Elige…</option>'+dep.map(d=>'<option>'+E(d)+'</option>').join('')+'</select></label>'+f('s-ciu','Ciudad / municipio','Ej. Medellín')+f('s-dir','Dirección completa','Calle, número, referencias')+f('s-bar','Barrio (opcional)')+f('s-cp','Código postal (opcional)','','inputmode="numeric"')+'</div>'+
+   '<div class="sec">Productos</div><div class="row" style="position:relative"><input id="s-bus" placeholder="Busca el producto en Dropi por nombre" style="flex:1;min-width:240px" autocomplete="off"><span class="small" id="s-bmsg"></span></div><div id="s-res"></div><div id="s-lin"></div>'+
+   '<div class="sec">Envío y pago</div><div class="subg"><label class="sf"><span>Transportadora</span>'+subCarrSel('s-car')+'</label><label class="sf"><span>Tipo de pago</span><select id="s-pago"><option>CON RECAUDO</option><option>SIN RECAUDO</option></select></label>'+f('s-ptd','ID del pedido en tu tienda (opcional)')+f('s-not','Notas (opcional)')+'</div>'+
+   (c.deLaApi?'':'<div class="small" style="margin-top:6px">La lista de transportadoras es la guardada de Dropi Colombia. Si Dropi no acepta una, te lo dirá al subir.</div>')+
+   '<div class="row" style="margin-top:10px"><b id="s-tot">Total: –</b><span class="sp"></span><button class="btn" id="s-rev" type="button">Revisar</button></div><div id="s-rv"></div><div class="small" id="s-msg" role="status">'+E(SUB.msg)+'</div></div>'+
+   '<div class="card" style="margin-top:10px"><h2 style="margin:0">📑 Varios pedidos a la vez (CSV)</h2><div class="small">Sube un archivo CSV o pega las filas. Una fila por producto: si un cliente lleva dos productos, repite sus datos en dos filas seguidas con el mismo teléfono. La transportadora de abajo se aplica a todos.</div>'+
+   '<div class="row"><button class="btn" id="c-pl" type="button">Descargar plantilla</button><input type="file" id="c-file" accept=".csv,text/csv,text/plain"><label class="sf" style="min-width:200px"><span>Transportadora para todos</span>'+subCarrSel('c-car')+'</label></div>'+
+   '<textarea id="c-txt" rows="4" placeholder="Pega aquí las filas del CSV" style="width:100%;margin-top:6px"></textarea><div class="row"><button class="btn" id="c-ver" type="button">Revisar archivo</button></div><div id="c-pv"></div></div>';
+  subLineas();subTotal();
+  $('#s-bus').oninput=e=>{clearTimeout(subPinta.t);const q=e.target.value.trim();if(q.length<2){$('#s-res').innerHTML='';return}subPinta.t=setTimeout(()=>subBuscar(q),350)};
+  $('#s-rev').onclick=()=>subEnviar(true);
+  $('#c-pl').onclick=subPlantilla;$('#c-ver').onclick=()=>subCsv($('#c-txt').value);
+  $('#c-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#c-txt').value=r.result;subCsv(r.result)};r.readAsText(f)};
+}
+function subBuscar(q){
+  $('#s-bmsg').textContent='Buscando…';
+  api('a=sp&op=prod&q='+encodeURIComponent(q)).then(j=>{$('#s-bmsg').textContent=(j.items||[]).length?'':'Sin resultados';SUB.res=j.items||[];
+    $('#s-res').innerHTML=SUB.res.map((p,i)=>'<div class="subp"><div><b>'+E(p.nombre)+'</b><div class="small">ID '+E(p.id)+' · costo '+money(p.precio)+(p.sugerido?' · sugerido '+money(p.sugerido):'')+(p.stock!=null?' · stock '+E(p.stock):'')+'</div></div><button class="btn sm" data-add="'+i+'" type="button">Agregar</button></div>').join('')}).catch(e=>{$('#s-bmsg').textContent='No se pudo buscar: '+e.message})
+}
+function subLineas(){
+  $('#s-lin').innerHTML=SUB.items.length?'<table class="subt"><thead><tr><th>Producto</th><th>Variación</th><th>Precio de venta</th><th>Cant.</th><th></th></tr></thead><tbody>'+SUB.items.map((x,i)=>'<tr><td><b>'+E(x.nombre)+'</b><div class="small">ID '+E(x.id)+'</div></td><td>'+(x.variaciones&&x.variaciones.length?'<select data-v="'+i+'"><option value="">Elige…</option>'+x.variaciones.map(v=>'<option value="'+E(v.id)+'" '+(String(x.variacion)===String(v.id)?'selected':'')+'>'+E(v.nombre||('Var. '+v.id))+'</option>').join('')+'</select>':'<span class="small">–</span>')+'</td><td><input data-p="'+i+'" type="number" min="0" step="1" value="'+E(x.precio)+'" style="width:110px"></td><td><input data-q="'+i+'" type="number" min="1" step="1" value="'+E(x.cant)+'" style="width:64px"></td><td><button class="btn sm" data-x="'+i+'" type="button">Quitar</button></td></tr>').join('')+'</tbody></table>':'<div class="small" style="margin-top:6px">Aún no agregaste productos.</div>'
+}
+function subTotal(){const t=SUB.items.reduce((a,x)=>a+(+x.precio||0)*(+x.cant||0),0);const e=$('#s-tot');if(e)e.textContent='Total productos: '+money(t);return t}
+$('#tab-sub').addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]');if(a){const p=SUB.res[+a.dataset.add];if(p&&!SUB.items.some(x=>x.id===p.id)){SUB.items.push({id:p.id,nombre:p.nombre,precio:p.sugerido||p.precio||0,cant:1,variaciones:p.variaciones||[],variacion:''});subLineas();subTotal()}$('#s-res').innerHTML='';$('#s-bus').value='';return}
+  const x=e.target.closest('[data-x]');if(x){SUB.items.splice(+x.dataset.x,1);subLineas();subTotal();return}
+});
+$('#tab-sub').addEventListener('input',e=>{const p=e.target.dataset;if(p.p!==undefined){SUB.items[+p.p].precio=+e.target.value||0;subTotal()}if(p.q!==undefined){SUB.items[+p.q].cant=+e.target.value||0;subTotal()}});
+$('#tab-sub').addEventListener('change',e=>{const p=e.target.dataset;if(p.v!==undefined)SUB.items[+p.v].variacion=e.target.value});
+function subDatos(){
+  const g=i=>($(i)?$(i).value.trim():'');
+  return {nombre:g('#s-nom'),apellido:g('#s-ape'),telefono:g('#s-tel'),email:g('#s-mail'),cedula:g('#s-ced'),departamento:g('#s-dep'),ciudad:g('#s-ciu'),direccion:g('#s-dir'),barrio:g('#s-bar'),cp:g('#s-cp'),transportadora:g('#s-car'),pago:g('#s-pago'),pedidoTienda:g('#s-ptd'),notas:g('#s-not'),
+    productos:SUB.items.map(x=>({id:x.id,precio:x.precio,cantidad:x.cant,variacion:x.variacion}))}
+}
+function subEnviar(revisar,confirmo){
+  const d=subDatos();
+  const falta=SUB.items.find(x=>x.variaciones&&x.variaciones.length&&!x.variacion);
+  if(falta){SUB.msg='Elige la variación de «'+falta.nombre+'».';$('#s-msg').textContent=SUB.msg;return}
+  SUB.msg='';$('#s-msg').textContent=revisar?'Revisando…':'Subiendo a Dropi…';
+  const btn=revisar?$('#s-rev'):$('#s-ok');if(btn)btn.disabled=true;
+  post('a=sp&op=crear',Object.assign({},d,revisar?{soloRevisar:true}:{confirmo:true})).then(j=>{
+    if(revisar){SUB.rev=j;const e=j.envio||{};
+      $('#s-rv').innerHTML='<div class="subrv"><b>Esto se enviará a Dropi</b><div class="small">'+E(d.nombre+' '+d.apellido)+' · '+E(d.telefono)+'<br>'+E(d.direccion)+', '+E(d.ciudad)+', '+E(d.departamento)+'<br>'+SUB.items.map(x=>E(x.cant+' × '+x.nombre+' a '+money(x.precio))).join('<br>')+'<br>Pago: <b>'+E(d.pago)+'</b> · Transportadora: <b>'+E(d.transportadora?((SUB.cat.transportadoras.find(t=>String(t.id)===d.transportadora)||{}).nombre||d.transportadora):'Automática')+'</b><br>Total productos: <b>'+money(j.total)+'</b></div><label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="s-cf"> Revisé los datos y confirmo que quiero crear este pedido real en Dropi.</label><button class="btn gold" id="s-ok" type="button" disabled>Subir pedido a Dropi</button></div>';
+      $('#s-cf').onchange=ev=>{$('#s-ok').disabled=!ev.target.checked};
+      $('#s-ok').onclick=()=>subEnviar(false);
+      $('#s-msg').textContent='Falta tu confirmación para subirlo.';
+    }else{
+      SUB.msg='✅ Pedido creado en Dropi'+(j.id?' · número '+j.id:'')+' · total '+money(j.total)+'.';SUB.items=[];SUB.rev=null;subPinta();$('#s-msg').textContent=SUB.msg}
+  }).catch(e=>{$('#s-msg').textContent='⚠ '+e.message;if(btn)btn.disabled=false})
+}
+/* CSV de varios pedidos */
+const CSVC=['nombre','apellido','telefono','email','cedula','departamento','ciudad','direccion','barrio','cp','producto_id','variacion_id','precio','cantidad','pago','notas'];
+function subPlantilla(){
+  const txt='﻿'+CSVC.join(',')+'\nAna,Ruiz,3001234567,,,ANTIOQUIA,Medellín,"Calle 10 # 23-45",Laureles,,1234,,89900,1,CON RECAUDO,\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download='plantilla-pedidos-dropi.csv';document.body.appendChild(a);a.click();a.remove()
+}
+function csvParse(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^﻿/,'');const sep=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?';':',';
+  for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===sep){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.some(x=>x.trim()))rows.push(r);r=[]}else c+=ch}
+  r.push(c);if(r.some(x=>x.trim()))rows.push(r);return rows}
+function subCsv(txt){
+  const R=csvParse(txt||'');if(R.length<2){$('#c-pv').innerHTML='<div class="small">No encontré filas. Usa la plantilla.</div>';return}
+  const H=R[0].map(h=>h.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'_'));const ix=k=>H.indexOf(k);
+  const faltan=['nombre','apellido','telefono','departamento','ciudad','direccion','producto_id','precio','cantidad'].filter(k=>ix(k)<0);
+  if(faltan.length){$('#c-pv').innerHTML='<div class="small" style="color:var(--red)">Faltan columnas: '+E(faltan.join(', '))+'. Descarga la plantilla.</div>';return}
+  const G={};R.slice(1).forEach((r,n)=>{const v=k=>ix(k)<0?'':(r[ix(k)]||'').trim();const key=v('telefono').replace(/\D/g,'')+'|'+v('direccion').toLowerCase();
+    (G[key]=G[key]||{fila:n+2,datos:{nombre:v('nombre'),apellido:v('apellido'),telefono:v('telefono'),email:v('email'),cedula:v('cedula'),departamento:v('departamento'),ciudad:v('ciudad'),direccion:v('direccion'),barrio:v('barrio'),cp:v('cp'),pago:v('pago').toUpperCase()==='SIN RECAUDO'?'SIN RECAUDO':'CON RECAUDO',notas:v('notas')},productos:[]}).productos.push({id:v('producto_id'),precio:parseFloat(v('precio').replace(/[^\d.]/g,''))||0,cantidad:parseInt(v('cantidad'))||0,variacion:v('variacion_id')})});
+  SUB.csv=Object.values(G).map(g=>{const d=g.datos,er=[];if(!d.nombre||!d.apellido)er.push('nombre');if(d.telefono.replace(/\D/g,'').length<7)er.push('teléfono');if(!d.direccion)er.push('dirección');if(!d.departamento||!d.ciudad)er.push('lugar');g.productos.forEach(p=>{if(!(+p.id>0)||!(p.cantidad>=1))er.push('producto')});g.er=[...new Set(er)];g.est='';return g});
+  subCsvPinta()
+}
+function subCsvPinta(){
+  const L=SUB.csv,ok=L.filter(g=>!g.er.length&&g.est!=='ok');
+  $('#c-pv').innerHTML='<div class="small">'+L.length+' pedidos en el archivo · '+L.filter(g=>g.er.length).length+' con errores · '+L.filter(g=>g.est==='ok').length+' ya subidos</div><div class="tbl"><table class="subt"><thead><tr><th>Fila</th><th>Cliente</th><th>Ciudad</th><th>Productos</th><th>Total</th><th>Estado</th></tr></thead><tbody>'+L.map(g=>'<tr><td>'+g.fila+'</td><td>'+E(g.datos.nombre+' '+g.datos.apellido)+'<div class="small">'+E(g.datos.telefono)+'</div></td><td>'+E(g.datos.ciudad+', '+g.datos.departamento)+'</td><td>'+g.productos.map(p=>E(p.cantidad+' × ID '+p.id)).join('<br>')+'</td><td>'+money(g.productos.reduce((a,p)=>a+p.precio*p.cantidad,0))+'</td><td>'+(g.est==='ok'?'<span style="color:var(--green)">✓ '+E(g.res||'subido')+'</span>':g.est?'<span style="color:var(--red)">'+E(g.est)+'</span>':g.er.length?'<span style="color:var(--red)">Corrige: '+E(g.er.join(', '))+'</span>':'Listo')+'</td></tr>').join('')+'</tbody></table></div>'+
+   (ok.length?'<label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="c-cf"> Revisé el archivo y confirmo que quiero crear '+ok.length+' pedidos reales en Dropi.</label><button class="btn gold" id="c-go" type="button" disabled>Subir '+ok.length+' pedidos</button><span class="small" id="c-prog"></span>':'');
+  const cf=$('#c-cf');if(cf)cf.onchange=e=>{$('#c-go').disabled=!e.target.checked};const go=$('#c-go');if(go)go.onclick=subCsvSube
+}
+async function subCsvSube(){
+  const car=$('#c-car').value,L=SUB.csv.filter(g=>!g.er.length&&g.est!=='ok');$('#c-go').disabled=true;let n=0;
+  for(const g of L){
+    $('#c-prog').textContent=' Subiendo '+(++n)+' de '+L.length+'…';
+    try{const j=await post('a=sp&op=crear',Object.assign({},g.datos,{transportadora:car,productos:g.productos,confirmo:true}));g.est='ok';g.res=j.id?'pedido '+j.id:'subido'}
+    catch(e){g.est=e.message.slice(0,140)}
+    await new Promise(r=>setTimeout(r,1300))
+  }
+  subCsvPinta()
+}
+
 let GEST={}, TAB='res', OFI_CH='todos', NOV_CH='', REN_BY='carrier', REN_MODE='pct', REN_ORD='dev';
 const lsg=(k,d)=>{k+=CTA==='1'?'':'_'+CTA;try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
 const lss=(k,v)=>{k+=CTA==='1'?'':'_'+CTA;try{localStorage.setItem(k,v)}catch(e){}};
-function setTab(t){TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+function setTab(t){TAB=t;if(t==='sub'&&window.tSub)tSub();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   document.querySelectorAll('.tp').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));lss('dp_tab',t);
   if(t==='res'&&DATA)setTimeout(()=>{Object.values(charts).forEach(c=>{try{c.resize()}catch(e){}})},30);}
 document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.t)));

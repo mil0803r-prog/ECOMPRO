@@ -610,6 +610,7 @@ const SUB={cat:null,items:[],pid:0,csv:[],msg:'',busy:false,rev:null};
 function subCat(){if(SUB.cat)return Promise.resolve(SUB.cat);return api('a=sp&op=cat').then(j=>SUB.cat=j).catch(()=>SUB.cat={transportadoras:[],departamentos:[],deLaApi:false})}
 function subCarrSel(id,cls){const c=SUB.cat||{transportadoras:[]};return '<select id="'+id+'" class="'+(cls||'')+'"><option value="">Automática (Dropi elige)</option>'+c.transportadoras.map(t=>'<option value="'+E(t.id)+'">'+E(t.nombre)+'</option>').join('')+'</select>'}
 function tSub(){
+  if(!CO){$('#tab').innerHTML='<div class="card"><h2 style="margin:0">📤 Subir pedidos</h2><div class="small" style="margin-top:6px">Esta función es solo para Dropi Colombia. Cambia a esa cuenta para subir pedidos.</div></div>';return}
   subCat().then(()=>subPinta());
   $('#tab').innerHTML='<div class="card"><div class="small">Cargando transportadoras…</div></div>';
 }
