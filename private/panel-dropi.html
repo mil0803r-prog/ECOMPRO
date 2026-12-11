@@ -34,6 +34,8 @@
 .subg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 12px;margin-top:6px}
 .subp{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card)}
 .subt{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.subt th{text-align:left;font-size:12px;color:var(--muted);padding:6px 8px}.subt td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+#s-ciuw{display:block}#s-ciuw select,#s-ciuw input{width:100%}
+.sub2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:6px}@media(max-width:420px){.sub2{grid-template-columns:1fr}}
 .subfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:6px;max-height:260px;overflow:auto}.subf{text-align:left;display:flex;flex-direction:column;gap:3px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--tx);font:inherit;cursor:pointer}.subf:hover{border-color:var(--accent);background:var(--accentsoft)}.subf b{font-size:13.5px}
 .subrv{margin-top:10px;padding:12px;border:2px dashed var(--accent);border-radius:12px;background:var(--card)}
   *{box-sizing:border-box}
@@ -844,11 +846,11 @@ function subPinta(){
   const f=(id,lab,ph,extra)=>'<label class="sf"><span>'+lab+'</span><input id="'+id+'" placeholder="'+(ph||'')+'" '+(extra||'')+'></label>';
   $('#tab-sub').innerHTML=
    '<div class="card"><h2 style="margin:0">📤 Subir pedido a Dropi</h2><div class="small">Llena los datos del cliente, elige los productos y la transportadora. Primero toca <b>Revisar</b>: te muestra lo que se enviará. Solo se crea el pedido en Dropi cuando lo confirmas.</div>'+
-   '<div class="sec">Cliente</div><div class="subg">'+f('s-nom','Nombre','Ej. Ana','autocomplete="off"')+f('s-ape','Apellido','Ej. Ruiz','autocomplete="off"')+f('s-tel','Teléfono','3001234567','inputmode="tel"')+f('s-mail','Correo (opcional)','','inputmode="email"')+f('s-ced','Cédula (opcional)','','inputmode="numeric"')+'</div>'+
-   '<div class="sec">Entrega</div><div class="subg"><label class="sf"><span>Departamento</span><select id="s-dep"><option value="">Elige…</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'">'+E(d.nombre)+'</option>').join('')+'</select></label><label class="sf"><span>Ciudad / municipio</span><span id="s-ciuw"><select id="s-ciu" disabled><option value="">Primero elige el departamento</option></select></span></label>'+f('s-dir','Dirección completa','Calle, número, referencias')+f('s-bar','Barrio (opcional)')+'</div>'+
+   '<div class="sec">Cliente</div><div class="sub2">'+f('s-nom','Nombre','Ej. Ana','autocomplete="off"')+f('s-ape','Apellido','Ej. Ruiz','autocomplete="off"')+'</div><div class="subg">'+f('s-tel','Teléfono','3001234567','inputmode="tel"')+f('s-mail','Correo (opcional)','','inputmode="email"')+f('s-ced','Cédula (opcional)','','inputmode="numeric"')+'</div>'+
+   '<div class="sec">Entrega</div><div class="sub2"><label class="sf"><span>Departamento</span><select id="s-dep"><option value="">Elige…</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'">'+E(d.nombre)+'</option>').join('')+'</select></label><label class="sf"><span>Ciudad / municipio</span><span id="s-ciuw"><select id="s-ciu" disabled><option value="">Primero elige el departamento</option></select></span></label></div><div class="subg"><label class="sf"><span>Transportadora</span>'+subCarrSel('s-car')+'</label><label class="sf" id="s-ofiw" style="display:none;justify-content:flex-end"><span style="display:flex;gap:6px;align-items:center;font-weight:700;color:var(--tx)"><input type="checkbox" id="s-ofi" style="width:auto"> Entregar en oficina Interrapidísimo</span></label></div><div class="subg" style="grid-template-columns:2fr 1fr">'+f('s-dir','Dirección completa','Calle, número, referencias')+f('s-bar','Barrio (opcional)')+'</div>'+
    '<div class="sec">⭐ Tus favoritos de Dropi</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div>'+
    '<div class="sec">Productos</div><div class="row" style="position:relative"><input id="s-bus" placeholder="Busca el producto en Dropi por nombre" style="flex:1;min-width:240px" autocomplete="off"><span class="small" id="s-bmsg"></span></div><div id="s-res"></div><div id="s-lin"></div>'+
-   '<div class="sec">Envío y pago</div><div class="subg"><label class="sf"><span>Transportadora</span>'+subCarrSel('s-car')+'</label><label class="sf"><span>Tipo de pago</span><select id="s-pago"><option>CON RECAUDO</option><option>SIN RECAUDO</option></select></label>'+f('s-ptd','ID del pedido en tu tienda (opcional)')+f('s-not','Notas (opcional)')+'</div>'+
+   '<div class="sec">Envío y pago</div><div class="subg"><label class="sf"><span>Tipo de pago</span><select id="s-pago"><option>CON RECAUDO</option><option>SIN RECAUDO</option></select></label>'+f('s-ptd','ID del pedido en tu tienda (opcional)')+f('s-not','Notas (opcional)')+'</div>'+
    (c.deLaApi?'':'<div class="small" style="margin-top:6px">La lista de transportadoras es la guardada de Dropi Colombia. Si Dropi no acepta una, te lo dirá al subir.</div>')+
    '<div class="row" style="margin-top:10px"><b id="s-tot">Total: –</b><span class="sp"></span><button class="btn" id="s-rev" type="button">Revisar</button></div><div id="s-rv"></div><div class="small" id="s-msg" role="status">'+E(SUB.msg)+'</div></div>'+
    '<div class="card" style="margin-top:10px"><h2 style="margin:0">📑 Varios pedidos a la vez (CSV)</h2><div class="small">Sube un archivo CSV o pega las filas. Una fila por producto: si un cliente lleva dos productos, repite sus datos en dos filas seguidas con el mismo teléfono. La transportadora de abajo se aplica a todos.</div>'+
@@ -857,6 +859,7 @@ function subPinta(){
   subLineas();subTotal();subFavs();
   $('#s-bus').oninput=e=>{clearTimeout(subPinta.t);const q=e.target.value.trim();if(q.length<2){$('#s-res').innerHTML='';return}subPinta.t=setTimeout(()=>subBuscar(q),350)};
   $('#s-dep').onchange=subCiudades;
+  $('#s-car').onchange=subOficina;$('#s-ofi').onchange=subOficina;
   $('#s-rev').onclick=()=>subEnviar(true);
   $('#c-pl').onclick=subPlantilla;$('#c-ver').onclick=()=>subCsv($('#c-txt').value);
   $('#c-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#c-txt').value=r.result;subCsv(r.result)};r.readAsText(f)};
@@ -873,9 +876,17 @@ function subCiudades(){
   w.innerHTML='<select id="s-ciu" disabled><option value="">Cargando municipios…</option></select>';
   const ya=SUB.ciu=SUB.ciu||{};
   const pinta=L=>{if(sel.value!==opt.value)return;
-    w.innerHTML=L.length?'<select id="s-ciu"><option value="">Elige el municipio…</option>'+L.map(c=>'<option>'+E(c)+'</option>').join('')+'</select>':'<input id="s-ciu" placeholder="Escribe el municipio, ej. Medellín" autocomplete="off"><span class="small" style="display:block">No pude cargar la lista de Dropi: escríbelo igual que en Dropi.</span>'};
+    w.innerHTML=L.length?'<select id="s-ciu"><option value="">Elige el municipio…</option>'+L.map(c=>'<option>'+E(c)+'</option>').join('')+'</select>':'<input id="s-ciu" placeholder="Escribe el municipio, ej. Medellín" autocomplete="off"><span class="small" style="display:block">No pude cargar la lista de Dropi: escríbelo igual que en Dropi.</span>';subOficina()};
   if(ya[id]){pinta(ya[id]);return}
   api('a=sp&op=ciu&dep='+id).then(j=>{const L=j.ciudades||[];if(L.length)ya[id]=L;pinta(L)}).catch(()=>pinta([]))
+}
+function subOficina(){
+  const car=$('#s-car'),w=$('#s-ofiw'),ck=$('#s-ofi'),dir=$('#s-dir'),bar=$('#s-bar');if(!car||!w)return;
+  const esI=car.value==='3';w.style.display=esI?'flex':'none';
+  if(!esI&&ck.checked)ck.checked=false;
+  const ciu=($('#s-ciu')&&$('#s-ciu').value||'').trim();
+  if(esI&&ck.checked){if(dir.dataset.prev===undefined)dir.dataset.prev=dir.value;dir.value='ENTREGA EN OFICINA INTERRAPIDISIMO'+(ciu?' - '+ciu.toUpperCase():'');dir.readOnly=true;bar.value='';bar.disabled=true}
+  else{if(dir.readOnly){dir.value=dir.dataset.prev||'';delete dir.dataset.prev}dir.readOnly=false;bar.disabled=false}
 }
 function subBuscar(q){
   $('#s-bmsg').textContent='Buscando…';
@@ -892,7 +903,7 @@ $('#tab-sub').addEventListener('click',e=>{
   const x=e.target.closest('[data-x]');if(x){SUB.items.splice(+x.dataset.x,1);subLineas();subTotal();return}
 });
 $('#tab-sub').addEventListener('input',e=>{const p=e.target.dataset;if(p.p!==undefined){SUB.items[+p.p].precio=+e.target.value||0;subTotal()}if(p.q!==undefined){SUB.items[+p.q].cant=+e.target.value||0;subTotal()}});
-$('#tab-sub').addEventListener('change',e=>{const p=e.target.dataset;if(p.v!==undefined)SUB.items[+p.v].variacion=e.target.value});
+$('#tab-sub').addEventListener('change',e=>{if(e.target.id==='s-ciu'||e.target.id==='s-dep')subOficina();const p=e.target.dataset;if(p.v!==undefined)SUB.items[+p.v].variacion=e.target.value});
 function subDatos(){
   const g=i=>($(i)?$(i).value.trim():'');
   return {nombre:g('#s-nom'),apellido:g('#s-ape'),telefono:g('#s-tel'),email:g('#s-mail'),cedula:g('#s-ced'),departamento:g('#s-dep'),ciudad:g('#s-ciu'),direccion:g('#s-dir'),barrio:g('#s-bar'),transportadora:g('#s-car'),pago:g('#s-pago'),pedidoTienda:g('#s-ptd'),notas:g('#s-not'),
