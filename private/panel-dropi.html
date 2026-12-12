@@ -974,10 +974,7 @@ function subPinta(){
    '<div class="subrad"><label class="subr on" data-pago="CON RECAUDO"><input type="radio" name="spago" checked><span class="rd"></span> Con Recaudo</label><label class="subr" data-pago="SIN RECAUDO"><input type="radio" name="spago"><span class="rd"></span> Sin Recaudo</label></div>'+
    '<div id="s-carl"></div>'+
    '<div class="sft" id="s-resh">Resumen de la orden:</div><div id="s-resumen"></div><div id="s-rv"></div><div class="small" id="s-msg" role="status">'+E(SUB.msg)+'</div></div>'+
-   '<div class="sff"><button class="sfbtn" id="s-cancel" type="button">Cancelar</button><button class="sfbtn or off" id="s-rev" type="button"><span class="cart">🛒</span> Enviar al cliente</button></div></div>'+
-   '<div class="card" style="margin-top:10px"><h2 style="margin:0">📑 Varios pedidos a la vez (CSV)</h2><div class="small">Sube un archivo CSV o pega las filas. Una fila por producto: si un cliente lleva dos productos, repite sus datos en dos filas seguidas con el mismo teléfono. La transportadora de abajo se aplica a todos.</div>'+
-   '<div class="row"><button class="btn" id="c-pl" type="button">Descargar plantilla</button><input type="file" id="c-file" accept=".csv,text/csv,text/plain"><label class="sf" style="min-width:200px"><span>Transportadora para todos</span>'+subCarrSel('c-car')+'</label></div>'+
-   '<textarea id="c-txt" rows="4" placeholder="Pega aquí las filas del CSV" style="width:100%;margin-top:6px"></textarea><div class="row"><button class="btn" id="c-ver" type="button">Revisar archivo</button></div><div id="c-pv"></div></div>';
+   '<div class="sff"><button class="sfbtn" id="s-cancel" type="button">Cancelar</button><button class="sfbtn or off" id="s-rev" type="button"><span class="cart">🛒</span> Enviar al cliente</button></div></div>';
   subLineas();subCarrList();subResumen();subFavs();
   $('#s-dep').onchange=()=>{subCiudades();subCotizaSoon()};
   $('#s-notck').onchange=e=>{$('#s-not').style.display=e.target.checked?'block':'none'};
@@ -995,8 +992,6 @@ function subPinta(){
   $('#s-cancel').onclick=cierra;$('#s-x').onclick=cierra;
   $('#s-rev').onclick=()=>{if($('#s-rev').classList.contains('off')){const f=subFalta();$('#s-msg').textContent=f?'Falta: '+f+'.':'';return}subEnviar(true)};
   $('#tab-sub').addEventListener('input',subHab);$('#tab-sub').addEventListener('change',subHab);subHab();
-  $('#c-pl').onclick=subPlantilla;$('#c-ver').onclick=()=>subCsv($('#c-txt').value);
-  $('#c-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#c-txt').value=r.result;subCsv(r.result)};r.readAsText(f)};
 }
 function subFalta(){
   const d=subDatos(),f=[];
@@ -1143,42 +1138,6 @@ function subEnviar(revisar){
       SUB.msg='✅ Pedido creado en Dropi'+(j.id?' · número '+j.id:'')+' · total '+m0(j.total)+'.';SUB.items=[];SUB.carr='';SUB.cot=null;SUB.rev=null;subPinta();$('#s-msg').textContent=SUB.msg}
   }).catch(e=>{$('#s-msg').textContent='⚠ '+e.message;if(btn)btn.disabled=false})
 }
-/* CSV de varios pedidos */
-const CSVC=['nombre','apellido','telefono','email','cedula','departamento','ciudad','direccion','barrio','producto_id','variacion_id','precio','cantidad','pago','notas'];
-function subPlantilla(){
-  const txt='﻿'+CSVC.join(',')+'\nAna,Ruiz,3001234567,,,ANTIOQUIA,Medellín,"Calle 10 # 23-45",Laureles,1234,,89900,1,CON RECAUDO,\n';
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download='plantilla-pedidos-dropi.csv';document.body.appendChild(a);a.click();a.remove()
-}
-function csvParse(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^﻿/,'');const sep=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?';':',';
-  for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===sep){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.some(x=>x.trim()))rows.push(r);r=[]}else c+=ch}
-  r.push(c);if(r.some(x=>x.trim()))rows.push(r);return rows}
-function subCsv(txt){
-  const R=csvParse(txt||'');if(R.length<2){$('#c-pv').innerHTML='<div class="small">No encontré filas. Usa la plantilla.</div>';return}
-  const H=R[0].map(h=>h.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'_'));const ix=k=>H.indexOf(k);
-  const faltan=['nombre','apellido','telefono','departamento','ciudad','direccion','producto_id','precio','cantidad'].filter(k=>ix(k)<0);
-  if(faltan.length){$('#c-pv').innerHTML='<div class="small" style="color:var(--red)">Faltan columnas: '+E(faltan.join(', '))+'. Descarga la plantilla.</div>';return}
-  const G={};R.slice(1).forEach((r,n)=>{const v=k=>ix(k)<0?'':(r[ix(k)]||'').trim();const key=v('telefono').replace(/\D/g,'')+'|'+v('direccion').toLowerCase();
-    (G[key]=G[key]||{fila:n+2,datos:{nombre:v('nombre'),apellido:v('apellido'),telefono:v('telefono'),email:v('email'),cedula:v('cedula'),departamento:v('departamento'),ciudad:v('ciudad'),direccion:v('direccion'),barrio:v('barrio'),pago:v('pago').toUpperCase()==='SIN RECAUDO'?'SIN RECAUDO':'CON RECAUDO',notas:v('notas')},productos:[]}).productos.push({id:v('producto_id'),precio:parseFloat(v('precio').replace(/[^\d.]/g,''))||0,cantidad:parseInt(v('cantidad'))||0,variacion:v('variacion_id')})});
-  SUB.csv=Object.values(G).map(g=>{const d=g.datos,er=[];if(!d.nombre||!d.apellido)er.push('nombre');if(d.telefono.replace(/\D/g,'').length<7)er.push('teléfono');if(!d.direccion)er.push('dirección');if(!d.departamento||!d.ciudad)er.push('lugar');g.productos.forEach(p=>{if(!(+p.id>0)||!(p.cantidad>=1))er.push('producto')});g.er=[...new Set(er)];g.est='';return g});
-  subCsvPinta()
-}
-function subCsvPinta(){
-  const L=SUB.csv,ok=L.filter(g=>!g.er.length&&g.est!=='ok');
-  $('#c-pv').innerHTML='<div class="small">'+L.length+' pedidos en el archivo · '+L.filter(g=>g.er.length).length+' con errores · '+L.filter(g=>g.est==='ok').length+' ya subidos</div><div class="tbl"><table class="subt"><thead><tr><th>Fila</th><th>Cliente</th><th>Ciudad</th><th>Productos</th><th>Total</th><th>Estado</th></tr></thead><tbody>'+L.map(g=>'<tr><td>'+g.fila+'</td><td>'+E(g.datos.nombre+' '+g.datos.apellido)+'<div class="small">'+E(g.datos.telefono)+'</div></td><td>'+E(g.datos.ciudad+', '+g.datos.departamento)+'</td><td>'+g.productos.map(p=>E(p.cantidad+' × ID '+p.id)).join('<br>')+'</td><td>'+money(g.productos.reduce((a,p)=>a+p.precio*p.cantidad,0))+'</td><td>'+(g.est==='ok'?'<span style="color:var(--green)">✓ '+E(g.res||'subido')+'</span>':g.est?'<span style="color:var(--red)">'+E(g.est)+'</span>':g.er.length?'<span style="color:var(--red)">Corrige: '+E(g.er.join(', '))+'</span>':'Listo')+'</td></tr>').join('')+'</tbody></table></div>'+
-   (ok.length?'<label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="c-cf"> Revisé el archivo y confirmo que quiero crear '+ok.length+' pedidos reales en Dropi.</label><button class="btn gold" id="c-go" type="button" disabled>Subir '+ok.length+' pedidos</button><span class="small" id="c-prog"></span>':'');
-  const cf=$('#c-cf');if(cf)cf.onchange=e=>{$('#c-go').disabled=!e.target.checked};const go=$('#c-go');if(go)go.onclick=subCsvSube
-}
-async function subCsvSube(){
-  const car=$('#c-car').value,L=SUB.csv.filter(g=>!g.er.length&&g.est!=='ok');$('#c-go').disabled=true;let n=0;
-  for(const g of L){
-    $('#c-prog').textContent=' Subiendo '+(++n)+' de '+L.length+'…';
-    try{const j=await post('a=sp&op=crear',Object.assign({},g.datos,{transportadora:car,productos:g.productos,confirmo:true}));g.est='ok';g.res=j.id?'pedido '+j.id:'subido'}
-    catch(e){g.est=e.message.slice(0,140)}
-    await new Promise(r=>setTimeout(r,1300))
-  }
-  subCsvPinta()
-}
-
 let GEST={}, TAB='res', OFI_CH='todos', NOV_CH='', REN_BY='carrier', REN_MODE='pct', REN_ORD='dev';
 const lsg=(k,d)=>{k+=CTA==='1'?'':'_'+CTA;try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
 const lss=(k,v)=>{k+=CTA==='1'?'':'_'+CTA;try{localStorage.setItem(k,v)}catch(e){}};
