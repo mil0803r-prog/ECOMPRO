@@ -842,6 +842,13 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     </div>
     <iframe id="dropi-frame" title="Pedidos Dropi" loading="lazy" src="about:blank" style="width:100%;height:calc(100vh - 150px);min-height:640px;border:0;border-radius:14px;background:transparent"></iframe>
     <script>
+    /* en PC el marco toma el alto del contenido (sin barra interna ni espacio vacío); en celular queda a alto de pantalla */
+    window.addEventListener("message",function(ev){var fr=document.getElementById("dropi-frame"),d=ev.data;
+      if(!fr||ev.source!==fr.contentWindow||!d||d.dropi!=="h"||!(d.h>200))return;
+      if(window.innerWidth>=900){fr.setAttribute("scrolling","no");fr.style.minHeight="0";fr.style.height=Math.min(d.h+2,30000)+"px"}
+      else{fr.setAttribute("scrolling","auto");fr.style.minHeight="640px";fr.style.height="calc(100vh - 150px)"}});
+    </script>
+    <script>
     /* Admin Dropi: dos cuentas de Dropi. Cada una abre el mismo panel con su propio token y sus propios ajustes. */
     (function(){
       var fr=document.getElementById("dropi-frame"),tb=document.getElementById("adm-tabs"),ms=document.getElementById("adm-msg");

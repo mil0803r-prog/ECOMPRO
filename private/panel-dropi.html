@@ -186,6 +186,7 @@
 #tab-sub .sfsend{width:100%;margin-top:12px;flex:none}
 #tab-sub .sfsend.off{cursor:pointer}
 #tab-sub .sfsub{display:none}
+body.emb{min-height:0!important}
 #tab-sub .sfpaste textarea{margin-top:8px}
 #tab-sub .sfpaste .sfbtns .sfbtn{flex:none}
 #tab-sub .sfbtns{flex-wrap:wrap}
@@ -1025,6 +1026,10 @@ $('#huellaOverlay').addEventListener('click',e=>{if(e.target.id==='huellaOverlay
 $('#trackCancel').addEventListener('click',()=>$('#trackOverlay').classList.remove('show'));
 $('#trackOverlay').addEventListener('click',e=>{if(e.target.id==='trackOverlay')$('#trackOverlay').classList.remove('show');});
 
+/* dentro del tablero: el marco toma el alto del contenido (sin barra interna ni espacio vacío abajo) */
+if(window.parent!==window){document.body.classList.add('emb');
+  const alto=()=>{try{parent.postMessage({dropi:'h',h:Math.ceil(document.body.getBoundingClientRect().height)},'*')}catch(e){}};
+  try{new ResizeObserver(alto).observe(document.body)}catch(e){setInterval(alto,800)}window.addEventListener('load',alto);alto()}
 timer=setInterval(()=>{left--;$('#refreshin').textContent='⟳ '+left+'s';if(left<=0)load();},1000);
 (async()=>{await loadProviders();load();})();
 
