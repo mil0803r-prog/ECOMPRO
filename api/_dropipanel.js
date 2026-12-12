@@ -592,8 +592,37 @@ const CIU_OBJ = new Map();
 const DEPT_CO = [{ id: 81, nombre: "AMAZONAS" }, { id: 13, nombre: "ANTIOQUIA" }, { id: 39, nombre: "ARAUCA" }, { id: 91, nombre: "ARCHIPIELAGO DE SAN ANDRES" }, { id: 22, nombre: "ATLANTICO" }, { id: 18, nombre: "BOLIVAR" }, { id: 15, nombre: "BOYACA" }, { id: 5, nombre: "CALDAS" }, { id: 38, nombre: "CAQUETA" }, { id: 7, nombre: "CASANARE" }, { id: 28, nombre: "CAUCA" }, { id: 4, nombre: "CESAR" }, { id: 54, nombre: "CHOCO" }, { id: 20, nombre: "CORDOBA" }, { id: 3, nombre: "CUNDINAMARCA" }, { id: 92, nombre: "GUAINIA" }, { id: 51, nombre: "GUAVIARE" }, { id: 49, nombre: "HUILA" }, { id: 9, nombre: "LA GUAJIRA" }, { id: 16, nombre: "MAGDALENA" }, { id: 1, nombre: "META" }, { id: 40, nombre: "NARIÑO" }, { id: 17, nombre: "NORTE DE SANTANDER" }, { id: 67, nombre: "PUTUMAYO" }, { id: 19, nombre: "QUINDIO" }, { id: 21, nombre: "RISARALDA" }, { id: 8, nombre: "SANTANDER" }, { id: 34, nombre: "SUCRE" }, { id: 11, nombre: "TOLIMA" }, { id: 12, nombre: "VALLE" }, { id: 64, nombre: "VAUPES" }, { id: 70, nombre: "VICHADA" }];
 const spLimpia = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
 const SP_VISTOS = new Map(); // evita subir dos veces el mismo pedido por un doble toque
+// Nombre legible de una variación (COLOR: DORADO, TALLA: M...): Dropi lo manda en distintos campos según la cuenta.
+function varAttrs(v) {
+  const out = [];
+  const pone = (n, val) => { n = spLimpia(n, 30); val = spLimpia(val, 40); if (val) out.push((n ? n + ": " : "") + val); };
+  const lee = (a) => {
+    if (a == null) return;
+    if (typeof a === "string" || typeof a === "number") { pone("", a); return; }
+    if (Array.isArray(a)) { a.forEach(lee); return; }
+    if (typeof a !== "object") return;
+    const at = a.attribute && typeof a.attribute === "object" ? a.attribute : null;
+    const nom = a.name || a.attribute_name || a.key || a.label_name || (at && (at.name || at.label)) || (typeof a.attribute === "string" ? a.attribute : "");
+    const val = a.value != null && typeof a.value !== "object" ? a.value : (a.value_name || a.label || (a.attribute_value && (a.attribute_value.value || a.attribute_value.name)) || (a.value && typeof a.value === "object" ? (a.value.value || a.value.name) : ""));
+    if (val) pone(nom && String(nom) !== String(val) ? nom : "", val); else if (nom && !a.name) pone("", nom);
+  };
+  for (const k of ["attributes_values", "attributes", "attribute_values", "attributesValues", "attributeValues", "values", "options", "properties"]) { if (v && v[k] != null) lee(v[k]); if (out.length) break; }
+  if (!out.length && v) { for (const k of ["color", "size", "talla"]) if (v[k]) pone(k.toUpperCase(), v[k]); }
+  return out.join(" / ");
+}
+function fotoUrl(x) {
+  const g = Array.isArray(x.gallery) && x.gallery[0] ? x.gallery[0] : null;
+  let u = (g && (g.urlS3 || g.url || g.path || g.image || (typeof g === "string" ? g : ""))) || x.image || x.photo || x.main_image || x.img || "";
+  u = String(u || "").trim();
+  if (u && !/^https?:\/\//i.test(u)) u = u.startsWith("//") ? "https:" + u : "https://d39ru7awumhhs2.cloudfront.net/" + u.replace(/^\/+/, "");
+  return u.slice(0, 300);
+}
 function mapProd(x) {
-  return { id: x.id, nombre: spLimpia(x.name, 90), precio: num(x.sale_price), sugerido: num(x.suggested_price), stock: x.stock != null ? num(x.stock) : null, foto: ((x.gallery && x.gallery[0] && (x.gallery[0].urlS3 || x.gallery[0].url)) || "").toString().slice(0, 300), prov: spLimpia(nomProv(x, (x.user && typeof x.user === "object" ? x.user : {}))[0], 60), variaciones: Array.isArray(x.variations) ? x.variations.slice(0, 40).map((v) => { const at = v.attributes_values || v.attributes || []; return { id: v.id, nombre: spLimpia(Array.isArray(at) ? at.map((a) => (a && a.name ? a.name + ": " : "") + ((a && (a.value || a.name)) || "")).join(" / ") : "", 80), precio: v.sale_price != null ? num(v.sale_price) : null, sugerido: v.suggested_price != null ? num(v.suggested_price) : null, stock: v.stock != null ? num(v.stock) : null }; }) : [] };
+  const vs = Array.isArray(x.variations) ? x.variations : [];
+  const sumaStock = vs.reduce((a, v) => a + (v && v.stock != null ? num(v.stock) || 0 : 0), 0);
+  const stock = x.stock != null && num(x.stock) > 0 ? num(x.stock) : (vs.some((v) => v && v.stock != null) ? sumaStock : (x.stock != null ? num(x.stock) : null));
+  return { id: x.id, nombre: spLimpia(x.name, 90), precio: num(x.sale_price), sugerido: num(x.suggested_price), stock, foto: fotoUrl(x), prov: spLimpia(nomProv(x, (x.user && typeof x.user === "object" ? x.user : {}))[0], 60),
+    variaciones: vs.slice(0, 40).map((v) => ({ id: v.id, nombre: spLimpia(varAttrs(v) || v.name || "", 80), sku: spLimpia(v.sku || "", 30), precio: v.sale_price != null ? num(v.sale_price) : null, sugerido: v.suggested_price != null ? num(v.suggested_price) : null, stock: v.stock != null ? num(v.stock) : null })) };
 }
 async function subir(req, send, u) {
   const op = u.searchParams.get("op");
