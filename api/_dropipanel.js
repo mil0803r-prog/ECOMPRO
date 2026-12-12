@@ -597,6 +597,25 @@ async function subir(req, send, u) {
     }
     return send(200, { transportadoras: (carr || CARR_CO).map((x) => ({ id: x[0], nombre: x[1] })), deLaApi: !!carr, departamentos: DEPT_CO, pais: esCO() ? "CO" : "OTRO" });
   }
+  if (op === "huella") {
+    // Huella digital del COMPRADOR (solo 4 datos, sin datos personales). La ruta exacta de Dropi no está documentada: se prueban las más probables.
+    const tel = String(u.searchParams.get("tel") || "").replace(/\D/g, "");
+    if (tel.length < 7 || tel.length > 15) return send(200, { ok: false, motivo: "Escribe el teléfono (7 a 15 dígitos)." });
+    const nac = tel.length > 10 && tel.startsWith("57") ? tel.slice(2) : tel;
+    const rutas = ["/integrations/customers/fingerprint?phone=" + nac, "/integrations/customer/fingerprint?phone=" + nac, "/integrations/fingerprint?phone=" + nac, "/integrations/customers/fingerprint/" + nac, "/integrations/customer-fingerprint?phone=" + nac];
+    const hallar = (o, k, d) => { if (!o || typeof o !== "object" || d > 4) return undefined; if (o[k] !== undefined && o[k] !== null && typeof o[k] !== "object") return o[k]; for (const x of Object.keys(o)) { const r = hallar(o[x], k, d + 1); if (r !== undefined) return r; } return undefined; };
+    let ult = "";
+    for (const r of rutas) {
+      try {
+        const j = await dropi(r, 12000, true);
+        const bt = hallar(j, "buyer_type", 0), rl = hallar(j, "risk_label", 0), dp = hallar(j, "delivery_probability", 0), rp = hallar(j, "return_probability", 0);
+        if (bt === undefined && rl === undefined && dp === undefined && rp === undefined) { ult = "Dropi respondió sin los campos de huella."; continue; }
+        const e = dp == null ? null : num(dp), d = rp == null ? null : num(rp);
+        return send(200, { ok: true, buyer_type: bt == null ? "" : String(bt).slice(0, 80), risk_label: rl == null ? "" : String(rl).slice(0, 80), entrega: e, devolucion: d, sinDatos: (e === 0 && d === 0) });
+      } catch (e) { if (e && e.code === 429) return send(200, { ok: false, motivo: "Dropi limita las consultas. Espera unos segundos." }); ult = e && e.message || "sin respuesta"; }
+    }
+    return send(200, { ok: false, motivo: "No pude leer la huella en Dropi (" + ult + ")." });
+  }
   if (op === "ciu") {
     // Municipios de un departamento (para el desplegable). Si Dropi no responde, el panel deja escribir la ciudad.
     const dep = parseInt(u.searchParams.get("dep")) || 0;
