@@ -103,7 +103,7 @@
 #tab-sub .sfbtns{display:flex;gap:10px;margin-top:10px}
 /* botones */
 #tab-sub .sfbtn{flex:1;height:54px;border-radius:14px;border:1.5px solid var(--do);background:transparent;color:var(--do);font:inherit;font-weight:800;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
-#tab-sub .sff .sfbtn{flex:none;width:100%}#tab-sub .sfbtn.or{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+#tab-sub .sff .sfbtn{flex:none;width:100%}#tab-sub .sff .sfbtn:not(.or){border:1.5px solid var(--accent);color:var(--accent)}#tab-sub .sfbtn.or{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
 #tab-sub .sfbtn.or.off{opacity:.5;cursor:pointer}
 #tab-sub .sfbtn .cart{font-size:20px;filter:grayscale(1) brightness(5)}
 #tab-sub .sfadd{width:100%;height:56px;margin-top:16px;border:1.5px solid var(--do);background:transparent;color:var(--do);border-radius:14px;font:inherit;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
@@ -158,21 +158,29 @@
 #tab-sub .hvt{font-weight:800;margin-right:2px}
 #tab-sub .hvc{border:1px solid var(--dl);border-radius:999px;padding:3px 11px;background:var(--card);font-weight:600}
 #tab-sub .hvc.ok{color:var(--green);border-color:var(--green)}#tab-sub .hvc.mal{color:var(--red);border-color:var(--red)}
-/* PC */
+/* PC: pantalla completa, 2 columnas y 3 en pantallas anchas */
+#tab-sub .fid{display:inline-block;align-self:flex-start;border:1px solid var(--dl);background:var(--card);border-radius:10px;padding:2px 9px;font-weight:700;font-size:13px;color:var(--di)}
+#tab-sub .subf{gap:4px}#tab-sub .subf b{font-size:15px;line-height:1.3}
 @media(min-width:900px){
-  #tab-sub .subform{max-width:1120px;margin-top:6px}
-  #tab-sub .sfh{padding:24px 32px 14px}#tab-sub .sfh h2{font-size:28px}
-  #tab-sub .sfb{display:grid;grid-template-columns:minmax(340px,5fr) 7fr;gap:0 40px;padding:6px 32px 24px;align-items:start}
-  #tab-sub .sfl{position:sticky;top:84px}
+  body{padding-left:clamp(10px,1.4vw,26px);padding-right:clamp(10px,1.4vw,26px)}
+  #tab-sub .subform{max-width:none;width:100%;margin:6px 0 0}
+  #tab-sub .sfh{padding:22px 32px 12px}#tab-sub .sfh h2{font-size:28px}
+  #tab-sub .sfb{display:grid;grid-template-columns:minmax(320px,4fr) 6fr;gap:0 36px;padding:6px 32px 24px;align-items:start}
+  #tab-sub .sfl{grid-column:1;grid-row:1 / span 2;position:sticky;top:84px}
+  #tab-sub .sfr{grid-column:2}#tab-sub .sfc{grid-column:2}
   #tab-sub .sft{font-size:20px}
   #tab-sub .sff{flex-direction:row;justify-content:flex-end;padding:16px 32px 20px}
-  #tab-sub .sff .sfbtn{width:auto;min-width:230px;flex:none;height:52px}
-  #tab-sub .subfg{grid-template-columns:repeat(2,1fr)}
+  #tab-sub .sff .sfbtn{width:auto;min-width:240px;flex:none;height:52px}
+  #tab-sub .subfg{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));max-height:min(60vh,520px)}
   #tab-sub .subc{padding:20px}
-  #tab-sub #s-carl{grid-template-columns:repeat(2,1fr)}
   #tab-sub .subrad{grid-template-columns:repeat(2,1fr)}
-  #tab-sub .subk{min-height:72px}
 }
+@media(min-width:1280px){
+  #tab-sub .sfb{grid-template-columns:minmax(330px,3fr) minmax(400px,4.2fr) minmax(340px,3.2fr);gap:0 32px}
+  #tab-sub .sfl{grid-column:1;grid-row:1}#tab-sub .sfr{grid-column:2;grid-row:1}#tab-sub .sfc{grid-column:3;grid-row:1;position:sticky;top:84px}
+  #tab-sub .subrad{grid-template-columns:1fr}
+}
+
 
   *{box-sizing:border-box}
   body{margin:0;background:radial-gradient(1200px 600px at 80% -5%,rgba(99,102,241,.10),transparent 60%),linear-gradient(170deg,var(--bg),var(--bg2));
@@ -992,10 +1000,10 @@ function subPinta(){
    '</div><div class="sfcol sfr"><div class="sft sfts">Seleccionar Productos<button type="button" id="s-star" class="subst" aria-pressed="false" title="Ver mis favoritos">☆ Favoritos</button></div><div id="s-favw" style="display:none"><div class="small">Toca los favoritos que quieras y pulsa Guardar.</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div><div class="sfbtns"><button class="sfbtn" id="s-favno" type="button">Cancelar</button><button class="sfbtn or" id="s-favok" type="button">Guardar</button></div></div><div id="s-lin"></div>'+
    '<button class="sfadd" id="s-addb" type="button"><i>＋</i> Agregar producto</button>'+
    '<div id="s-add" style="display:none"><div class="row"><input id="s-bus" placeholder="Busca el producto en Dropi por nombre" autocomplete="off"><span class="small" id="s-bmsg"></span></div><div id="s-res"></div></div>'+
-   '<div class="sft">Seleccione una transportadora:</div>'+
+   '</div><div class="sfcol sfc"><div class="sft">Seleccione una transportadora:</div>'+
    '<div class="subrad"><label class="subr on" data-pago="CON RECAUDO"><input type="radio" name="spago" checked><span class="rd"></span> Con Recaudo</label><label class="subr" data-pago="SIN RECAUDO"><input type="radio" name="spago"><span class="rd"></span> Sin Recaudo</label></div>'+
    '<div id="s-carl"></div>'+
-   '<div class="sft" id="s-resh">Resumen de la orden:</div><div id="s-resumen"></div><div id="s-rv"></div><div class="small" id="s-msg" role="status">'+E(SUB.msg)+'</div></div></div>'+
+   '<div class="sft" id="s-resh">Resumen de la orden:</div><div id="s-resumen"></div><div id="s-rv"></div><div class="small" id="s-msg" role="status">'+E(SUB.msg)+'</div></div></div></div>'+
    '<div class="sff"><button class="sfbtn" id="s-cancel" type="button">Cancelar</button><button class="sfbtn or off" id="s-rev" type="button"><span class="cart">🛒</span> Enviar al cliente</button></div></div>';
   subLineas();subCarrList();subResumen();subFavs();
   $('#s-dep').onchange=()=>{subCiudades();subCotizaSoon()};
@@ -1051,7 +1059,7 @@ function subFavLista(){
 }
 function subFavs(){
   const pinta=()=>{const L=SUB.favl=subFavLista();const el=$('#s-fav');if(!el)return;
-    el.innerHTML=L.length?'<div class="subfg">'+L.map((p,i)=>'<button type="button" class="subf'+((SUB.favSel||[]).includes(i)?' on':'')+'" data-fav="'+i+'" title="Marcar favorito"><b>'+E(p.n)+'</b>'+(p.prov?'<span class="small">'+E(p.prov)+'</span>':'')+'</button>').join('')+'</div>':'<div class="small">No encontré favoritos. Márcalos con la estrella en Dropi, o agrégalos en la pestaña ⭐ Productos favoritos, y usa el buscador de abajo.</div>'};
+    el.innerHTML=L.length?'<div class="subfg">'+L.map((p,i)=>'<button type="button" class="subf'+((SUB.favSel||[]).includes(i)?' on':'')+'" data-fav="'+i+'" title="Marcar favorito"><b>'+E(p.n)+'</b>'+(p.id?'<span class="fid">ID: '+E(p.id)+'</span>':'')+(p.prov?'<span class="small">'+E(p.prov)+'</span>':'')+'</button>').join('')+'</div>':'<div class="small">No encontré favoritos. Márcalos con la estrella en Dropi, o agrégalos en la pestaña ⭐ Productos favoritos, y usa el buscador de abajo.</div>'};
   pinta();
   if(SUB.favApi)return;
   api('a=favs').then(j=>{SUB.favApi=(j&&j.favs||[]).map(x=>({n:x.n,id:x.id,prov:x.prov}));pinta()}).catch(()=>{SUB.favApi=[];pinta()})
