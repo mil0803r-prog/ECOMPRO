@@ -1065,7 +1065,7 @@ function subPinta(){
     '<div class="sfcard"><div class="sft">Seleccionar Productos</div>'+
      '<div class="sftabs" role="tablist"><button type="button" class="on" data-tab="cat">Catálogo</button><button type="button" data-tab="fav" id="s-tabfav">Favoritos (0)</button><button type="button" data-tab="id">Por ID</button></div>'+
      '<div id="s-pn-cat"><div class="sfsrch"><input id="s-bus" placeholder="Buscar producto del catálogo de Dropi…" aria-label="Buscar producto" autocomplete="off"><button class="sfbtn or sm" id="s-busb" type="button">Buscar</button></div><div class="small" id="s-bmsg"></div><div id="s-res"></div></div>'+
-     '<div id="s-pn-fav" style="display:none"><div class="small">Toca los favoritos que quieras y pulsa Guardar.</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div><div class="sfbtns"><button class="sfbtn sm" id="s-favno" type="button">Cancelar</button><button class="sfbtn or sm" id="s-favok" type="button">Guardar</button></div></div>'+
+     '<div id="s-pn-fav" style="display:none"><div class="small">Toca un favorito y se agrega al pedido con su precio.</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div></div>'+
      '<div id="s-pn-id" style="display:none"><div class="sfsrch"><input id="s-pid" inputmode="numeric" placeholder="ID del producto en Dropi" aria-label="ID del producto" autocomplete="off"><button class="sfbtn or sm" id="s-pidb" type="button">Agregar</button></div><div class="small" id="s-pidm"></div></div>'+
      '<div id="s-lin"></div><div class="small sfempty" id="s-empty">Agrega productos desde el catálogo, sus favoritos o por ID.</div></div>'+
    '</div>'+
@@ -1082,11 +1082,6 @@ function subPinta(){
   $('#s-notck').onchange=e=>{$('#s-not').style.display=e.target.checked?'block':'none'};
   const tabSet=t=>{document.querySelectorAll('#tab-sub .sftabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));[['cat','s-pn-cat'],['fav','s-pn-fav'],['id','s-pn-id']].forEach(([k,id])=>{$('#'+id).style.display=k===t?'block':'none'});SUB.favSel=[];if(t==='fav')subFavs()};
   document.querySelectorAll('#tab-sub .sftabs button').forEach(b=>b.onclick=()=>tabSet(b.dataset.tab));
-  $('#s-favno').onclick=()=>tabSet('cat');
-  $('#s-favok').onclick=async()=>{const L=(SUB.favSel||[]).slice();if(!L.length){$('#s-msg').textContent='Toca al menos un favorito y pulsa Guardar.';return}
-    const bt=$('#s-favok');bt.disabled=true;bt.textContent='Guardando…';
-    for(const i of L){await subFavAgregar(i,document.createElement('button'))}
-    bt.disabled=false;bt.textContent='Guardar';tabSet('cat')};
   $('#s-bus').oninput=e=>{clearTimeout(subPinta.t);const q=e.target.value.trim();if(q.length<2){$('#s-res').innerHTML='';return}subPinta.t=setTimeout(()=>subBuscar(q),350)};
   $('#s-bus').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#s-busb').click()}});
   $('#s-busb').onclick=()=>{const q=$('#s-bus').value.trim();if(q.length<2){$('#s-bmsg').textContent='Escribe al menos 2 letras.';return}subBuscar(q)};
@@ -1219,9 +1214,9 @@ async function subFavAgregar(i,btn){
     let p=null;
     if(f.id){const j=await api('a=sp&op=prod&id='+encodeURIComponent(f.id));p=(j.items||[])[0]||null}
     if(!p){const j=await api('a=sp&op=prod&q='+encodeURIComponent(f.n.slice(0,60)));const L=j.items||[];p=L.find(x=>String(x.id)===f.id)||L.find(x=>x.nombre.toLowerCase()===f.n.toLowerCase())||L[0]||null}
-    if(!p){$('#s-msg').textContent='No encontré «'+f.n+'» en Dropi para agregarlo.';return}
-    SUB.items.push(subNuevo(p));subLineas();subCarrList();subResumen();subCotizaSoon();$('#s-msg').textContent=''
-  }catch(e){$('#s-msg').textContent='No pude agregar el favorito: '+e.message}
+    if(!p){$('#s-msg').textContent='No encontré «'+f.n+'» en Dropi para agregarlo.';return false}
+    SUB.items.push(subNuevo(p));subLineas();subCarrList();subResumen();subCotizaSoon();$('#s-msg').textContent='';return true
+  }catch(e){$('#s-msg').textContent='No pude agregar el favorito: '+e.message;return false}
   finally{btn.disabled=false;btn.innerHTML=antes}
 }
 function subBuscar(q){
@@ -1307,7 +1302,7 @@ function subOficina(){
 }
 $('#tab-sub').addEventListener('click',e=>{
   const mk=(p)=>{if(p){SUB.items.push(subNuevo(p));subLineas();subCarrList();subResumen();subCotizaSoon();$('#s-bus').value='';$('#s-res').innerHTML=''}};
-  const af=e.target.closest('[data-fav]');if(af){const k=+af.dataset.fav;SUB.favSel=SUB.favSel||[];const q=SUB.favSel.indexOf(k);if(q<0)SUB.favSel.push(k);else SUB.favSel.splice(q,1);af.classList.toggle('on',q<0);return}
+  const af=e.target.closest('[data-fav]');if(af){if(af.disabled)return;subFavAgregar(+af.dataset.fav,af).then(ok=>{if(!ok)return;const t=document.querySelector('#tab-sub .sftabs [data-tab="cat"]');if(t)t.click();const r=$('#s-resh')||$('#s-resumen');if(r)try{r.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}});return}
   const a=e.target.closest('[data-add]');if(a){mk(SUB.res[+a.dataset.add]);return}
   const d=e.target.closest('[data-dup]');if(d){const b=SUB.items[+d.dataset.dup];SUB.items.splice(+d.dataset.dup+1,0,Object.assign({},b,{variacion:''}));subLineas();subResumen();subCotizaSoon();return}
   const x=e.target.closest('[data-x]');if(x){SUB.items.splice(+x.dataset.x,1);subLineas();subResumen();subCotizaSoon();return}
