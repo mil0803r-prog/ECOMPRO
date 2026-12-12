@@ -1107,7 +1107,7 @@ async function subPorId(){
   if(!id){m.textContent='Escribe el ID del producto.';return}
   m.textContent='Buscando…';
   try{const j=await api('a=sp&op=prod&id='+encodeURIComponent(id));const p=(j.items||[])[0];
-    if(!p){m.textContent='No encontré el producto '+id+' en Dropi.';return}
+    if(!p){m.textContent=j.motivo||('No encontré el producto '+id+' en Dropi.');return}
     SUB.items.push(subNuevo(p));subLineas();subCarrList();subResumen();subCotizaSoon();$('#s-pid').value='';m.textContent='Agregado: '+p.nombre}
   catch(e){m.textContent='No pude buscar: '+e.message}
 }

@@ -692,10 +692,25 @@ async function subir(req, send, u) {
   if (op === "prod") {
     const pid = parseInt(u.searchParams.get("id")) || 0;
     if (pid > 0) {
-      const d = await dropi("/integrations/products/" + pid, 9000);
-      const x = (d && (d.objects || d.data || d.product)) || d || {};
-      const o = Array.isArray(x) ? x[0] : x;
-      if (!o || o.id == null) return send(200, { items: [] });
+      // Dropi no deja pedir un producto suelto por ID en todas las cuentas (HTTP 400): se prueban varias vías hasta dar con él.
+      const base = { pageSize: 50, startData: 0, no_count: true, order_by: "id", order_type: "desc", keywords: "", privated_product: false, userVerified: false };
+      const filas = (j) => { const o = j && (j.objects || j.data || j.products || j.product); const L = Array.isArray(o) ? o : (o && Array.isArray(o.data) ? o.data : (o && o.id != null ? [o] : [])); return L; };
+      const es = (L) => (L || []).find((r) => r && String(r.id) === String(pid));
+      let o = null, lim = false;
+      const prueba = async (fn) => { if (o) return; try { o = es(await fn()); } catch (e) { if (e && e.code === 429) lim = true; } };
+      await prueba(async () => filas(await dropi("/integrations/products/" + pid, 9000)));
+      await prueba(async () => filas(await dropiPost("/integrations/products/index", Object.assign({}, base, { keywords: String(pid) }))));
+      await prueba(async () => filas(await dropiPost("/integrations/products/index", Object.assign({}, base, { id: pid }))));
+      if (!o) {
+        // Si es uno de tus favoritos, se busca por su nombre y se toma el que tenga ese ID
+        try {
+          const fv = await favoritos(); const f = (fv.favs || []).find((x) => String(x.id) === String(pid));
+          if (f && f.n) {
+            for (const kw of [f.n.slice(0, 40), f.n.split(" ").slice(0, 3).join(" ")]) { await prueba(async () => filas(await dropiPost("/integrations/products/index", Object.assign({}, base, { keywords: kw })))); if (o) break; }
+          }
+        } catch (e) { if (e && e.code === 429) lim = true; }
+      }
+      if (!o) return send(200, { items: [], motivo: lim ? "Dropi está limitando las consultas. Espera unos segundos y vuelve a intentar." : "No encontré ese ID en Dropi. Revisa el número, o búscalo por nombre en el Catálogo." });
       return send(200, { items: [mapProd(o)] });
     }
     const q = spLimpia(u.searchParams.get("q"), 60), fav = u.searchParams.get("fav") === "1";
