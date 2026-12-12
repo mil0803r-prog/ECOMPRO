@@ -71,9 +71,16 @@ async function dropiPost(path, body, timeoutMs) {
   const heads = [{ "dropi-integration-key": token }, { Authorization: "Bearer " + token }];
   let last = 0;
   for (const h of heads) {
-    const r = await fetch(S().base + path, { method: "POST", headers: Object.assign({ Accept: "application/json", "Content-Type": "application/json" }, h), body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs || 15000) });
+    let r;
+    // Dropi limita las consultas por minuto (HTTP 429): se espera el tiempo que pide y se reintenta hasta 3 veces
+    for (let i = 0; i < 4; i++) {
+      r = await fetch(S().base + path, { method: "POST", headers: Object.assign({ Accept: "application/json", "Content-Type": "application/json" }, h), body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs || 15000) });
+      if (r.status !== 429) break;
+      if (i < 3) await new Promise((ok) => setTimeout(ok, Math.min(6, parseInt(r.headers.get("retry-after")) || (i + 2)) * 1000));
+    }
     last = r.status;
     if (r.status === 401 || r.status === 403) continue;
+    if (r.status === 429) { const e = new Error("Dropi está limitando las consultas (muchas en un minuto). Espera unos segundos y vuelve a buscar."); e.code = 429; e.retry = 8; throw e; }
     if (!r.ok) { const e = new Error("Dropi respondió HTTP " + r.status + " al pedir los productos."); e.code = 502; throw e; }
     return await r.json();
   }
