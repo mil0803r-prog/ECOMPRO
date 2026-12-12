@@ -158,27 +158,85 @@
 #tab-sub .hvt{font-weight:800;margin-right:2px}
 #tab-sub .hvc{border:1px solid var(--dl);border-radius:999px;padding:3px 11px;background:var(--card);font-weight:600}
 #tab-sub .hvc.ok{color:var(--green);border-color:var(--green)}#tab-sub .hvc.mal{color:var(--red);border-color:var(--red)}
-/* PC: pantalla completa. Fila 1: cliente | productos. Fila 2: transportadora | resumen */
+/* ===== Crear Orden: piezas nuevas (pestañas, etiquetas, resumen) ===== */
 #tab-sub .fid{display:inline-block;align-self:flex-start;border:1px solid var(--dl);background:var(--card);border-radius:10px;padding:2px 9px;font-weight:700;font-size:13px;color:var(--di)}
 #tab-sub .subf{gap:4px}#tab-sub .subf b{font-size:15px;line-height:1.3}
-#tab-sub .sfadd{margin-bottom:4px}
+#tab-sub .sftabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+#tab-sub .sftabs button{border:1px solid var(--dl);background:var(--card2);color:var(--di);border-radius:999px;padding:7px 16px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+#tab-sub .sftabs button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+#tab-sub .sfsrch{display:flex;gap:10px}#tab-sub .sfsrch input{flex:1;min-width:0}
+#tab-sub .sfbtn.sm{flex:none;height:46px;font-size:15px;padding:0 18px;border-radius:12px}
+#tab-sub .sfempty{text-align:center;padding:18px 0 4px;color:var(--dm)}
+#tab-sub .fld{display:block;margin-top:12px}
+#tab-sub .fld .flb{display:none;font-size:12.5px;font-weight:700;color:var(--dm);margin:0 0 4px}
+#tab-sub .fld .flb i{color:var(--red);font-style:normal}
+#tab-sub .sub2>.fld{margin-top:0}
+#tab-sub .sfcard{margin:0}
+#tab-sub .sfcard+.sfcard{margin-top:10px}
+#tab-sub .sfpaste{display:none}
+#tab-sub #s-ofiw,#tab-sub #s-not{margin-top:12px}
+#tab-sub .sfcard>.sft:first-child{margin-top:12px}
+#tab-sub .sfwarn,#tab-sub .sfinfo{margin:0 0 12px;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.35}
+#tab-sub .sfwarn{background:var(--redbg);color:var(--red);border:1px solid var(--red)}
+#tab-sub .sfinfo{background:var(--card2);color:var(--dm);border:1px solid var(--dl)}
+#tab-sub .sfmiss{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--redbg);border:1px solid var(--red);color:var(--red);font-size:14px}
+#tab-sub .sfmiss ul{margin:6px 0 0;padding-left:20px}#tab-sub .sfmiss li{margin:2px 0}
+#tab-sub .sfconf{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--di);cursor:pointer}
+#tab-sub .sfconf input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+#tab-sub .sfsend{width:100%;margin-top:12px;flex:none}
+#tab-sub .sfsend.off{cursor:pointer}
+#tab-sub .sfsub{display:none}
+#tab-sub .sfpaste textarea{margin-top:8px}
+#tab-sub .sfpaste .sfbtns .sfbtn{flex:none}
+#tab-sub .sfbtns{flex-wrap:wrap}
+/* ===== PC: 2 columnas desde 900 px y 3 columnas (cliente | transportadora | resumen) desde 1180 px ===== */
 @media(min-width:900px){
   body{padding-left:clamp(10px,1.4vw,26px);padding-right:clamp(10px,1.4vw,26px)}
-  #tab-sub .subform{max-width:none;width:100%;margin:6px 0 0}
-  #tab-sub .sfh{padding:22px 32px 12px}#tab-sub .sfh h2{font-size:28px}
-  #tab-sub .sfb{display:grid;grid-template-columns:minmax(340px,5fr) 7fr;gap:0 40px;padding:6px 32px 24px;align-items:start}
-  #tab-sub .sfl{grid-column:1;grid-row:1}
-  #tab-sub .sfr{grid-column:2;grid-row:1}
-  #tab-sub .sfc{grid-column:1 / -1;grid-row:2;display:grid;grid-template-columns:minmax(340px,5fr) 7fr;gap:0 40px;align-items:start;margin-top:10px;border-top:1px solid var(--line)}
-  #tab-sub .sfc1,#tab-sub .sfc2{min-width:0}
-  #tab-sub .sft{font-size:20px}
-  #tab-sub .sff{flex-direction:row;justify-content:flex-end;padding:16px 32px 20px}
-  #tab-sub .sff .sfbtn{width:auto;min-width:240px;flex:none;height:52px}
-  #tab-sub .subfg{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));max-height:min(60vh,520px)}
-  #tab-sub .subc{padding:20px}
-  #tab-sub .subrad{grid-template-columns:repeat(2,1fr)}
+  #tab-sub .subform{max-width:none;width:100%;margin:4px 0 0;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+  #tab-sub .sfh{position:static;background:transparent;padding:6px 4px 12px;border-radius:0;justify-content:flex-start;gap:12px;align-items:baseline}
+  #tab-sub .sfh h2{font-size:19px}
+  #tab-sub .sfsub{display:inline;font-size:12px;color:var(--muted)}
+  #tab-sub .sfh button{display:none}
+  #tab-sub .sfb{display:grid;grid-template-columns:minmax(360px,4.3fr) minmax(320px,3.6fr);gap:16px;padding:0;align-items:start}
+  #tab-sub .sfl{grid-column:1;grid-row:1 / span 2;display:grid;gap:16px;min-width:0}
+  #tab-sub .sfc1{grid-column:2;grid-row:1}#tab-sub .sfc2{grid-column:2;grid-row:2}
+  #tab-sub .sfcard,#tab-sub .sfcard+.sfcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin:0;min-width:0}
+  #tab-sub .sfpaste{display:block}
+  #tab-sub .sfcard>.sft:first-child{margin-top:0}
+  #tab-sub .sft{font-size:15px;margin:0 0 10px;display:block}
+  #tab-sub .subform .small,#tab-sub .subform .sublab{font-size:13px}
+  #tab-sub .fld .flb{display:block}
+  #tab-sub .subform input:not([type=checkbox]):not([type=radio]),#tab-sub .subform select{height:40px;font-size:14px;border-radius:10px;padding:0 12px}
+  #tab-sub .subform select{padding-right:34px;background-position:right 12px center}
+  #tab-sub .subform textarea{font-size:14px;border-radius:10px;padding:10px 12px}
+  #tab-sub .subpf{height:40px;font-size:14px;border-radius:10px;padding:0 10px}#tab-sub .subpf .flag{font-size:18px}
+  #tab-sub .subhue{width:40px;height:40px;border-radius:10px}#tab-sub .subhue svg{width:22px;height:22px}
+  #tab-sub .subtg2{font-size:14px;margin-top:14px;gap:10px}
+  #tab-sub .subtg2 .sw{width:42px;height:24px}#tab-sub .subtg2 .sw:after{width:18px;height:18px}#tab-sub .subtg2 input:checked+.sw:after{left:21px}
+  #tab-sub .sfbtn{height:46px;font-size:15px;border-radius:12px}
+  #tab-sub .sfbtn.sm{height:38px;font-size:13.5px;padding:0 14px}
+  #tab-sub .sftabs button{font-size:13px;padding:6px 14px}
+  #tab-sub .subr{height:42px;font-size:14px;padding:0 12px;border-radius:12px}
+  #tab-sub .rd{width:20px;height:20px;border-width:2px}#tab-sub .on>.rd:after{inset:3px}
+  #tab-sub .subrad{grid-template-columns:1fr 1fr;gap:10px}
+  #tab-sub #s-carl{margin-top:14px;gap:8px}
+  #tab-sub .subk{min-height:54px;padding:8px 12px;gap:10px;border-radius:12px}
+  #tab-sub .subk .lg{width:34px;height:34px;font-size:12px}
+  #tab-sub .subkb b{font-size:14.5px}#tab-sub .subkp{font-size:14.5px}#tab-sub .subkb .small{font-size:12.5px}
+  #tab-sub .subt,#tab-sub .subtot{font-size:14px}
+  #tab-sub .subc{padding:14px;border-radius:14px}#tab-sub .subci b{font-size:16px}
+  #tab-sub .subch img,#tab-sub .subch .noimg{width:60px;height:60px}
+  #tab-sub .subtg{font-size:13px}#tab-sub .subchip{font-size:13px;padding:2px 10px}
+  #tab-sub .sublab{font-size:13px;margin:10px 0 4px}
+  #tab-sub .sfvar{height:42px;font-size:14px;margin-top:12px}
+  #tab-sub .subfg{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));max-height:min(50vh,420px)}
+  #tab-sub .sff{display:none}
 }
-@media(min-width:1500px){#tab-sub .sfb,#tab-sub .sfc{grid-template-columns:minmax(380px,4fr) 8fr}}
+@media(min-width:1180px){
+  #tab-sub .sfb{grid-template-columns:minmax(380px,4.4fr) minmax(320px,3.6fr) minmax(300px,3.1fr)}
+  #tab-sub .sfl{grid-row:1}
+  #tab-sub .sfc1{grid-column:2;grid-row:1}#tab-sub .sfc2{grid-column:3;grid-row:1}
+}
 
 
   *{box-sizing:border-box}
@@ -985,44 +1043,117 @@ function tSub(){
 }
 function subPinta(){
   const c=SUB.cat,dep=c.departamentos||[];
-  const f=(id,lab,ph,extra)=>'<label class="sf"><span>'+lab+'</span><input id="'+id+'" placeholder="'+(ph||'')+'" '+(extra||'')+'></label>';
-  const fi=(id,ph,extra)=>'<input id="'+id+'" placeholder="'+ph+'" aria-label="'+ph+'" '+(extra||'')+'>';
+  const fld=(id,lab,req,extra,ph)=>'<label class="fld"><span class="flb">'+lab+(req?' <i>*</i>':'')+'</span><input id="'+id+'" placeholder="'+(ph||lab)+'" aria-label="'+lab+'" '+(extra||'')+'></label>';
   $('#tab-sub').innerHTML=
-   '<div class="card subform"><div class="sfh"><h2>Crear Orden</h2><button type="button" id="s-x" aria-label="Cerrar">✕</button></div><div class="sfb"><div class="sfcol sfl">'+
-   '<div class="sft">Información del cliente:</div>'+
-   '<div class="sub2">'+fi('s-nom','Nombres','autocomplete="off"')+fi('s-ape','Apellidos','autocomplete="off"')+'</div>'+
-   '<div class="subph"><span class="subpf"><span class="flag">🇨🇴</span><span>57</span><i class="chev"></i></span><input id="s-tel" placeholder="Número de teléfono" aria-label="Número de teléfono" inputmode="tel" autocomplete="off"><button type="button" id="s-hue" class="subhue" title="Huella digital del comprador" aria-label="Huella digital del comprador"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v3.5c0 2-.5 3.6-1.5 5"/><path d="M8.5 14c0-2 .7-3.5 3.5-3.5s3.5 1.6 3.5 3.5c0 2.4-.4 4.4-1.4 6.2"/><path d="M5.6 17c.5-1 .9-2.5.9-4 0-3.3 2.4-5.5 5.5-5.5s5.5 2.2 5.5 5.5c0 1.5-.1 2.8-.4 4"/><path d="M3.5 9.5C4.9 6.3 8 4.5 12 4.5s7.1 1.8 8.5 5"/></svg></button></div><div id="s-hv"></div>'+
-   '<div class="sub2"><select id="s-dep" aria-label="Departamento"><option value="">Departamento</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'">'+E(d.nombre)+'</option>').join('')+'</select>'+
-   '<span id="s-ciuw"><select id="s-ciu" aria-label="Ciudad" disabled><option value="">Ciudad</option></select></span></div>'+
-   '<div id="s-ofiw" style="display:none"></div>'+fi('s-dir','Dirección y complementos')+fi('s-mail','Correo electrónico','inputmode="email"')+fi('s-ptd','Tienda')+
-   '<label class="subtg2"><input type="checkbox" id="s-notck"><span class="sw"></span><span>¿Desea agregar notas para el proveedor?</span></label><textarea id="s-not" rows="2" placeholder="Notas para el proveedor" style="display:none"></textarea>'+
-   '</div><div class="sfcol sfr"><div class="sft sfts">Seleccionar Productos<button type="button" id="s-star" class="subst" aria-pressed="false" title="Ver mis favoritos">☆ Favoritos</button></div><div id="s-favw" style="display:none"><div class="small">Toca los favoritos que quieras y pulsa Guardar.</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div><div class="sfbtns"><button class="sfbtn" id="s-favno" type="button">Cancelar</button><button class="sfbtn or" id="s-favok" type="button">Guardar</button></div></div><div id="s-lin"></div>'+
-   '<button class="sfadd" id="s-addb" type="button"><i>＋</i> Agregar producto</button>'+
-   '<div id="s-add" style="display:none"><div class="row"><input id="s-bus" placeholder="Busca el producto en Dropi por nombre" autocomplete="off"><span class="small" id="s-bmsg"></span></div><div id="s-res"></div></div>'+
-   '</div><div class="sfcol sfc"><div class="sfc1"><div class="sft">Seleccione una transportadora:</div>'+
-   '<div class="subrad"><label class="subr on" data-pago="CON RECAUDO"><input type="radio" name="spago" checked><span class="rd"></span> Con Recaudo</label><label class="subr" data-pago="SIN RECAUDO"><input type="radio" name="spago"><span class="rd"></span> Sin Recaudo</label></div>'+
-   '<div id="s-carl"></div>'+
-   '</div><div class="sfc2"><div class="sft" id="s-resh">Resumen de la orden:</div><div id="s-resumen"></div><div id="s-rv"></div><div class="small" id="s-msg" role="status">'+E(SUB.msg)+'</div></div></div></div>'+
+   '<div class="card subform"><div class="sfh"><h2>Crear Orden</h2><span class="sfsub">Mismo esquema que Dropi · cliente · transportadora · resumen</span><button type="button" id="s-x" aria-label="Limpiar">✕</button></div><div class="sfb">'+
+   '<div class="sfcol sfl">'+
+    '<div class="sfcard sfpaste"><div class="sft">Pegar datos del cliente</div><div class="small">Pega el mensaje completo del cliente (WhatsApp, formulario, hoja) y se lee y se coloca en cada campo. Se procesa aquí mismo, no se envía a ningún lado. Revisa antes de enviar.</div><textarea id="s-paste" rows="5" placeholder="Ej.&#10;Nombre: Juan Pérez López&#10;Cel: 300 123 4567&#10;Dirección: Calle 10 # 20-30&#10;Medellín, Antioquia"></textarea><div class="sfbtns"><button class="sfbtn or sm" id="s-pleer" type="button">Leer y rellenar</button><button class="sfbtn sm" id="s-ppeg" type="button">Pegar del portapapeles</button><button class="sfbtn sm" id="s-plim" type="button">Limpiar</button></div></div>'+
+    '<div class="sfcard"><div class="sft">Información del cliente:</div>'+
+     '<div class="sub2">'+fld('s-nom','Nombres',1,'autocomplete="off"')+fld('s-ape','Apellidos',1,'autocomplete="off"')+'</div>'+
+     '<div class="fld"><span class="flb">Número de teléfono <i>*</i></span><div class="subph"><span class="subpf"><span class="flag">🇨🇴</span><span>57</span><i class="chev"></i></span><input id="s-tel" placeholder="Número de teléfono" aria-label="Número de teléfono" inputmode="tel" autocomplete="off"><button type="button" id="s-hue" class="subhue" title="Huella digital del comprador" aria-label="Huella digital del comprador"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v3.5c0 2-.5 3.6-1.5 5"/><path d="M8.5 14c0-2 .7-3.5 3.5-3.5s3.5 1.6 3.5 3.5c0 2.4-.4 4.4-1.4 6.2"/><path d="M5.6 17c.5-1 .9-2.5.9-4 0-3.3 2.4-5.5 5.5-5.5s5.5 2.2 5.5 5.5c0 1.5-.1 2.8-.4 4"/><path d="M3.5 9.5C4.9 6.3 8 4.5 12 4.5s7.1 1.8 8.5 5"/></svg></button></div></div><div id="s-hv"></div>'+
+     '<div class="sub2"><label class="fld"><span class="flb">Departamento <i>*</i></span><select id="s-dep" aria-label="Departamento"><option value="">Departamento</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'">'+E(d.nombre)+'</option>').join('')+'</select></label>'+
+     '<label class="fld"><span class="flb">Ciudad <i>*</i></span><span id="s-ciuw"><select id="s-ciu" aria-label="Ciudad" disabled><option value="">Ciudad</option></select></span></label></div>'+
+     '<div id="s-ofiw" style="display:none"></div>'+
+     fld('s-dir','Dirección y complementos',1)+
+     '<div class="sub2">'+fld('s-mail','Correo electrónico (opcional)',0,'inputmode="email"','Correo electrónico')+fld('s-ptd','Referencia de tu tienda (opcional)',0,'','Tienda')+'</div>'+
+     '<label class="subtg2"><input type="checkbox" id="s-notck"><span class="sw"></span><span>¿Desea agregar notas para el proveedor?</span></label><textarea id="s-not" rows="2" placeholder="Notas para el proveedor" style="display:none"></textarea></div>'+
+    '<div class="sfcard"><div class="sft">Seleccionar Productos</div>'+
+     '<div class="sftabs" role="tablist"><button type="button" class="on" data-tab="cat">Catálogo</button><button type="button" data-tab="fav" id="s-tabfav">Favoritos (0)</button><button type="button" data-tab="id">Por ID</button></div>'+
+     '<div id="s-pn-cat"><div class="sfsrch"><input id="s-bus" placeholder="Buscar producto del catálogo de Dropi…" aria-label="Buscar producto" autocomplete="off"><button class="sfbtn or sm" id="s-busb" type="button">Buscar</button></div><div class="small" id="s-bmsg"></div><div id="s-res"></div></div>'+
+     '<div id="s-pn-fav" style="display:none"><div class="small">Toca los favoritos que quieras y pulsa Guardar.</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div><div class="sfbtns"><button class="sfbtn sm" id="s-favno" type="button">Cancelar</button><button class="sfbtn or sm" id="s-favok" type="button">Guardar</button></div></div>'+
+     '<div id="s-pn-id" style="display:none"><div class="sfsrch"><input id="s-pid" inputmode="numeric" placeholder="ID del producto en Dropi" aria-label="ID del producto" autocomplete="off"><button class="sfbtn or sm" id="s-pidb" type="button">Agregar</button></div><div class="small" id="s-pidm"></div></div>'+
+     '<div id="s-lin"></div><div class="small sfempty" id="s-empty">Agrega productos desde el catálogo, sus favoritos o por ID.</div></div>'+
+   '</div>'+
+   '<div class="sfcol sfc1 sfcard"><div class="sft">Seleccione una transportadora:</div><div id="s-cw"></div>'+
+    '<div class="subrad"><label class="subr on" data-pago="CON RECAUDO"><input type="radio" name="spago" checked><span class="rd"></span> Con Recaudo</label><label class="subr" data-pago="SIN RECAUDO"><input type="radio" name="spago"><span class="rd"></span> Sin Recaudo</label></div>'+
+    '<div id="s-carl"></div></div>'+
+   '<div class="sfcol sfc2 sfcard"><div class="sft" id="s-resh">Resumen de la orden:</div><div id="s-resumen"></div><div id="s-miss"></div>'+
+    '<label class="sfconf"><input type="checkbox" id="s-cf2"><span>Revisé los datos. Entiendo que esto crea un pedido real en Dropi que se enviará al cliente.</span></label>'+
+    '<button class="sfbtn or sfsend off" id="s-send" type="button">Enviar a Dropi</button><div id="s-rv"></div><div class="small" id="s-msg" role="status">'+E(SUB.msg)+'</div></div>'+
+   '</div>'+
    '<div class="sff"><button class="sfbtn" id="s-cancel" type="button">Cancelar</button><button class="sfbtn or off" id="s-rev" type="button"><span class="cart">🛒</span> Enviar al cliente</button></div></div>';
   subLineas();subCarrList();subResumen();subFavs();
   $('#s-dep').onchange=()=>{subCiudades();subCotizaSoon()};
   $('#s-notck').onchange=e=>{$('#s-not').style.display=e.target.checked?'block':'none'};
-  const favAbre=v=>{$('#s-favw').style.display=v?'block':'none';const st=$('#s-star');st.setAttribute('aria-pressed',v?'true':'false');st.textContent=(v?'★':'☆')+' Favoritos';st.classList.toggle('on',v);if(!v)SUB.favSel=[];else{SUB.favSel=[];subFavs()}};
-  $('#s-star').onclick=()=>favAbre($('#s-favw').style.display==='none');
-  $('#s-favno').onclick=()=>favAbre(false);
+  const tabSet=t=>{document.querySelectorAll('#tab-sub .sftabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));[['cat','s-pn-cat'],['fav','s-pn-fav'],['id','s-pn-id']].forEach(([k,id])=>{$('#'+id).style.display=k===t?'block':'none'});SUB.favSel=[];if(t==='fav')subFavs()};
+  document.querySelectorAll('#tab-sub .sftabs button').forEach(b=>b.onclick=()=>tabSet(b.dataset.tab));
+  $('#s-favno').onclick=()=>tabSet('cat');
   $('#s-favok').onclick=async()=>{const L=(SUB.favSel||[]).slice();if(!L.length){$('#s-msg').textContent='Toca al menos un favorito y pulsa Guardar.';return}
     const bt=$('#s-favok');bt.disabled=true;bt.textContent='Guardando…';
     for(const i of L){await subFavAgregar(i,document.createElement('button'))}
-    bt.disabled=false;bt.textContent='Guardar';favAbre(false)};
-  $('#s-addb').onclick=()=>{const a=$('#s-add');a.style.display=a.style.display==='none'?'block':'none'};
+    bt.disabled=false;bt.textContent='Guardar';tabSet('cat')};
   $('#s-bus').oninput=e=>{clearTimeout(subPinta.t);const q=e.target.value.trim();if(q.length<2){$('#s-res').innerHTML='';return}subPinta.t=setTimeout(()=>subBuscar(q),350)};
+  $('#s-bus').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#s-busb').click()}});
+  $('#s-busb').onclick=()=>{const q=$('#s-bus').value.trim();if(q.length<2){$('#s-bmsg').textContent='Escribe al menos 2 letras.';return}subBuscar(q)};
+  $('#s-pidb').onclick=subPorId;$('#s-pid').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();subPorId()}});
   document.querySelectorAll('.subr').forEach(l=>l.onclick=()=>{SUB.pago=l.dataset.pago;document.querySelectorAll('.subr').forEach(x=>{x.classList.toggle('on',x===l);x.querySelector('input').checked=x===l});subCotizaSoon();subResumen()});
   const cierra=()=>{SUB.items=[];SUB.carr='';SUB.cot=null;SUB.rev=null;SUB.msg='';subPinta()};
   $('#s-cancel').onclick=cierra;$('#s-x').onclick=cierra;
-  $('#s-rev').onclick=()=>{if($('#s-rev').classList.contains('off')){const f=subFalta();$('#s-msg').textContent=f?'Falta: '+f+'.':'';return}subEnviar(true)};
+  $('#s-rev').onclick=()=>{const L=subFaltaLista();subHab();const t=$('#s-miss')||$('#s-send');if(t)t.scrollIntoView({behavior:'smooth',block:'center'});$('#s-msg').textContent=L.length?'Falta: '+L.join(', ')+'.':'Marca la casilla de confirmación y pulsa Enviar a Dropi.'};
+  $('#s-send').onclick=subSend;
+  $('#s-pleer').onclick=subPegar;$('#s-plim').onclick=()=>{$('#s-paste').value=''};
+  $('#s-ppeg').onclick=()=>{try{navigator.clipboard.readText().then(t=>{$('#s-paste').value=t;subPegar()}).catch(()=>{$('#s-msg').textContent='No pude leer el portapapeles: pega con Ctrl+V en el cuadro y pulsa Leer y rellenar.'})}catch(e){$('#s-msg').textContent='Pega con Ctrl+V en el cuadro y pulsa Leer y rellenar.'}};
   $('#s-hue').onclick=()=>{SUB.hk='';subHuella(false)};
   $('#s-tel').addEventListener('input',()=>{clearTimeout(subPinta.th);subPinta.th=setTimeout(()=>subHuella(true),800)});
   $('#tab-sub').addEventListener('input',subHab);$('#tab-sub').addEventListener('change',subHab);subHab();
+}
+async function subPorId(){
+  const id=($('#s-pid').value||'').replace(/\D/g,''),m=$('#s-pidm');
+  if(!id){m.textContent='Escribe el ID del producto.';return}
+  m.textContent='Buscando…';
+  try{const j=await api('a=sp&op=prod&id='+encodeURIComponent(id));const p=(j.items||[])[0];
+    if(!p){m.textContent='No encontré el producto '+id+' en Dropi.';return}
+    SUB.items.push(subNuevo(p));subLineas();subCarrList();subResumen();subCotizaSoon();$('#s-pid').value='';m.textContent='Agregado: '+p.nombre}
+  catch(e){m.textContent='No pude buscar: '+e.message}
+}
+async function subPegar(){
+  const txt=($('#s-paste').value||'').trim(),msg=$('#s-msg');if(!txt){msg.textContent='Pega primero el mensaje del cliente.';return}
+  const norm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+  const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const lab=re=>{for(const l of lines){const m=l.match(re);if(m)return m[m.length-1].trim()}return ''};
+  let nombre=lab(/^(?:nombres?(?:\s+y\s+apellidos?)?|nombre\s+completo|cliente)\s*[:\-]\s*(.+)$/i);
+  let tel=lab(/^(?:tel[eé]fono|tel|cel(?:ular)?|whats?app|wa|n[uú]mero|contacto)\s*[:\-]\s*(.+)$/i);
+  let dir=lab(/^(?:direcci[oó]n|dir)\s*[:\-]\s*(.+)$/i);
+  const ciu=lab(/^(?:ciudad|municipio|poblaci[oó]n)\s*[:\-]\s*(.+)$/i);
+  const dep=lab(/^(?:departamento|depto|dpto|estado)\s*[:\-]\s*(.+)$/i);
+  const mail=(txt.match(/[\w.+-]+@[\w-]+\.[\w.-]+/)||[''])[0];
+  if(!tel){const m=txt.match(/(?:\+?57[\s-]*)?(3\d{2}[\s-]?\d{3}[\s-]?\d{4})/);if(m)tel=m[1]}
+  if(!nombre){const l=lines.find(x=>!/\d|@|:/.test(x)&&x.split(/\s+/).length>=2&&x.split(/\s+/).length<=5);if(l)nombre=l}
+  if(!dir){const l=lines.find(x=>/\b(calle|cll|cl|carrera|cra|kr|cr|avenida|av|diagonal|dg|transversal|tv|manzana|mz|barrio|conjunto|casa|apto|apartamento)\b/i.test(x)&&!/@/.test(x));if(l)dir=l}
+  const set=(id,v)=>{const e=$(id);if(e&&v!=null&&!e.readOnly)e.value=v};
+  if(nombre){const t=nombre.replace(/\s+/g,' ').trim().split(' ');let n,a='';if(t.length>=4){n=t.slice(0,2).join(' ');a=t.slice(2).join(' ')}else if(t.length===3){n=t[0];a=t.slice(1).join(' ')}else if(t.length===2){n=t[0];a=t[1]}else n=t[0];set('#s-nom',n);set('#s-ape',a)}
+  if(tel){let d=tel.replace(/\D/g,'');if(d.length===12&&d.startsWith('57'))d=d.slice(2);set('#s-tel',d)}
+  if(dir)set('#s-dir',dir.replace(/^(?:direcci[oó]n|dir)\s*[:\-]\s*/i,''));
+  if(mail)set('#s-mail',mail);
+  const T=' '+norm(txt).replace(/[^a-z0-9 ]/g,' ')+' ';
+  const sel=$('#s-dep'),opts=[...sel.options].filter(o=>o.value);
+  let dO=null;
+  if(dep){const n=norm(dep);dO=opts.find(o=>norm(o.value)===n)||opts.find(o=>norm(o.value).includes(n)||n.includes(norm(o.value)))||null}
+  if(!dO)dO=opts.filter(o=>T.includes(' '+norm(o.value).replace(/[^a-z0-9 ]/g,' ').trim()+' ')).sort((x,y)=>y.value.length-x.value.length)[0]||null;
+  let ciuTxt='';
+  if(dO){
+    sel.value=dO.value;sel.dispatchEvent(new Event('change',{bubbles:true}));
+    for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,100));const c=$('#s-ciu');if(c&&!c.disabled&&(c.tagName==='INPUT'||c.options.length>1))break}
+    const c=$('#s-ciu');
+    if(c&&c.tagName==='SELECT'){
+      const base=o=>norm(o.replace(/\(.*?\)/g,'')).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+      const os=[...c.options].filter(o=>o.value);let hit=null;
+      if(ciu){const n=base(ciu);hit=os.find(o=>base(o.value)===n)||os.find(o=>base(o.value).startsWith(n)||n.startsWith(base(o.value)))||null}
+      if(!hit)hit=os.filter(o=>base(o.value).length>2&&T.includes(' '+base(o.value)+' ')).sort((x,y)=>y.value.length-x.value.length)[0]||null;
+      if(hit){c.value=hit.value;c.dispatchEvent(new Event('change',{bubbles:true}));ciuTxt=hit.value}
+    }else if(c&&ciu){c.value=ciu;ciuTxt=ciu}
+  }
+  if(($('#s-tel').value||'').replace(/\D/g,'').length>=7)subHuella(true);
+  subHab();
+  const falta=[];if(!$('#s-nom').value)falta.push('nombre');if(!$('#s-tel').value)falta.push('teléfono');if(!$('#s-dir').value)falta.push('dirección');if(!$('#s-dep').value)falta.push('departamento');if(!ciuTxt&&!$('#s-ciu').value)falta.push('ciudad');
+  msg.textContent=falta.length?'Leí lo que pude. No encontré: '+falta.join(', ')+'. Complétalo a mano.':'Datos leídos. Revisa antes de enviar.'
+}
+async function subSend(){
+  const L=subFaltaLista(),m=$('#s-msg');
+  if(L.length){m.textContent='Falta: '+L.join(', ')+'.';return}
+  if(!$('#s-cf2').checked){m.textContent='Marca la casilla para confirmar que revisaste los datos.';return}
+  const b=$('#s-send');b.disabled=true;
+  try{await subEnviar(false)}finally{const x=$('#s-send');if(x)x.disabled=false}
 }
 function subHuella(auto){
   const el=$('#s-hv');if(!el)return;
@@ -1040,14 +1171,26 @@ function subHuella(auto){
       (j.sinDatos?'<span class="hvc">Sin datos suficientes todavía</span>':'<span class="hvc ok">Entrega '+pc(e)+'</span><span class="hvc mal">Devolución '+pc(d)+'</span>')+'</div>'
   }).catch(err=>{if(SUB.hk===t)el.innerHTML='<div class="hv warn">⚠ '+E(err.message)+'</div>'})
 }
-function subFalta(){
+function subFaltaLista(){
   const d=subDatos(),f=[];
-  if(!d.nombre)f.push('nombres');if(!d.apellido)f.push('apellidos');if(d.telefono.replace(/\D/g,'').length<7)f.push('teléfono');
-  if(!d.departamento)f.push('departamento');if(!d.ciudad)f.push('ciudad');if(!d.direccion)f.push('dirección');
-  if(!SUB.items.length)f.push('al menos un producto');
-  return f.join(', ')
+  let t=d.telefono.replace(/\D/g,'');if(t.length===12&&t.startsWith('57'))t=t.slice(2);
+  if(!d.nombre)f.push('Falta el nombre');if(!d.apellido)f.push('Falta el apellido');
+  if(t.length!==10)f.push('Teléfono inválido (10 dígitos)');
+  if(!d.departamento)f.push('Falta el departamento');if(!d.ciudad)f.push('Falta la ciudad');if(!d.direccion)f.push('Falta la dirección');
+  if(!SUB.items.length)f.push('Agrega al menos un producto');
+  SUB.items.forEach(x=>{const n='«'+String(x.nombre).slice(0,30)+'»';
+    if(x.variaciones&&x.variaciones.length&&!x.variacion)f.push('Elige la variación de '+n);
+    if(!(+x.cant>=1))f.push('Cantidad inválida en '+n);
+    if(!(+x.precio>0))f.push('Falta el precio de venta de '+n)});
+  return f
 }
-function subHab(){const b=$('#s-rev');if(b)b.classList.toggle('off',!!subFalta())}
+function subFalta(){return subFaltaLista().join(', ')}
+function subHab(){
+  const L=subFaltaLista(),cf=$('#s-cf2'),conf=!!(cf&&cf.checked);
+  const mi=$('#s-miss');if(mi)mi.innerHTML=L.length?'<div class="sfmiss"><b>Para enviar falta:</b><ul>'+L.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul></div>':'';
+  const sd=$('#s-send');if(sd)sd.classList.toggle('off',!!L.length||!conf);
+  const b=$('#s-rev');if(b)b.classList.toggle('off',!!L.length);
+}
 function subFavLista(){
   // Favoritos = los que lee Dropi (a=favs) + los de tu lista guardada en Admin Dropi (Productos favoritos).
   const out=[],vistos=new Set(),add=(n,id,prov)=>{n=String(n||'').trim();if(!n)return;const k=n.toLowerCase();if(vistos.has(k))return;vistos.add(k);out.push({n,id:id?String(id):'',prov:prov||''})};
@@ -1058,6 +1201,7 @@ function subFavLista(){
 }
 function subFavs(){
   const pinta=()=>{const L=SUB.favl=subFavLista();const el=$('#s-fav');if(!el)return;
+    const tf=$('#s-tabfav');if(tf)tf.textContent='Favoritos ('+L.length+')';
     el.innerHTML=L.length?'<div class="subfg">'+L.map((p,i)=>'<button type="button" class="subf'+((SUB.favSel||[]).includes(i)?' on':'')+'" data-fav="'+i+'" title="Marcar favorito"><b>'+E(p.n)+'</b>'+(p.id?'<span class="fid">ID: '+E(p.id)+'</span>':'')+(p.prov?'<span class="small">'+E(p.prov)+'</span>':'')+'</button>').join('')+'</div>':'<div class="small">No encontré favoritos. Márcalos con la estrella en Dropi, o agrégalos en la pestaña ⭐ Productos favoritos, y usa el buscador de abajo.</div>'};
   pinta();
   if(SUB.favApi)return;
@@ -1086,7 +1230,8 @@ function subLineas(){
     (x.variaciones.length?'<div class="sublab">Variación:</div><select data-v="'+i+'" class="subfull"><option value="">Elige la variación…</option>'+x.variaciones.map(v=>'<option value="'+E(v.id)+'" '+(String(x.variacion)===String(v.id)?'selected':'')+'>'+E(v.nombre||('Var. '+v.id))+'</option>').join('')+'</select>':'')+
     '<div class="sub2 sfpq"><div><div class="sublab">Precio de venta</div><input data-p="'+i+'" type="number" min="0" step="1" value="'+E(x.precio)+'" aria-label="Precio de venta"></div><div><div class="sublab">Cantidad</div><input data-q="'+i+'" type="number" min="1" step="1" value="'+E(x.cant)+'" aria-label="Cantidad"></div></div>'+
     '<div class="sub2 small sfsg"><span>Precio sugerido: '+m0(x.sugerido)+'</span><span>Existencia: '+(x.stock!=null?E(x.stock):'–')+' <i class="qm">?</i></span></div>'+
-    (x.variaciones.length?'<button class="sfvar" data-dup="'+i+'" type="button"><i>＋</i> Agregar variación</button>':'')+'<button class="sfq" data-x="'+i+'" type="button">Quitar producto</button></div>').join(''):''
+    (x.variaciones.length?'<button class="sfvar" data-dup="'+i+'" type="button"><i>＋</i> Agregar variación</button>':'')+'<button class="sfq" data-x="'+i+'" type="button">Quitar producto</button></div>').join(''):'';
+  const em=$('#s-empty');if(em)em.style.display=SUB.items.length?'none':'block'
 }
 function subTotales(){
   const venta=SUB.items.reduce((a,x)=>a+(+x.precio||0)*(+x.cant||0),0),prov=SUB.items.reduce((a,x)=>a+(+x.costo||0)*(+x.cant||0),0);
@@ -1098,7 +1243,8 @@ function subBarra(){const b=$('#s-sbar');if(b)b.remove()}
 function subResumen(){
   const el=$('#s-resumen');if(!el)return;const t=subTotales();subBarra(t);
   el.innerHTML=(SUB.items.length?'<table class="subt"><thead><tr><th>Producto</th><th style="text-align:right">Precio de venta</th></tr></thead><tbody>'+SUB.items.map(x=>{const v=x.variaciones.find(y=>String(y.id)===String(x.variacion));return '<tr><td><b>'+E(x.nombre)+'</b> ('+E(x.cant)+')'+(v?'<div class="small">🏷 '+E(v.nombre)+'</div>':'')+'</td><td style="text-align:right">'+m0((+x.precio||0)*(+x.cant||0))+'</td></tr>'}).join('')+'</tbody></table>':'<div class="small" style="margin-bottom:4px">Aún no agregaste productos: los valores están en cero.</div>')+
-    '<div class="subtot"><div><b>Total a recaudar:</b><b>'+m0(t.recaudo)+'</b></div><div><span>Precio proveedor:</span><span>'+m0(t.prov)+'</span></div><div><span>Precio de envío:</span><span>'+(t.envio==null?'– <small>(elige transportadora con precio)</small>':m0(t.envio))+'</span></div><div><span>Comisión de la plataforma:</span><span>Dropi la calcula al crear</span></div><div class="subgan"><b>Ganancias (sin comisión):</b><b>'+(t.gan==null?'–':m0(t.gan))+'</b></div></div>'
+    '<div class="subtot"><div><b>Total a recaudar:</b><b>'+m0(t.recaudo)+'</b></div><div><span>Precio proveedor:</span><span>'+m0(t.prov)+'</span></div><div><span>Precio de envío:</span><span>'+(t.envio==null?'– <small>(elige transportadora con precio)</small>':m0(t.envio))+'</span></div><div><span>Comisión de la plataforma:</span><span>Dropi la calcula al crear</span></div><div><span>Transportadora:</span><span>'+E(SUB.carr?((((SUB.cat||{}).transportadoras||[]).find(x=>String(x.id)===String(SUB.carr))||{}).nombre||SUB.carr):'Automática (Dropi elige)')+'</span></div><div><span>Pago:</span><span>'+(SUB.pago==='CON RECAUDO'?'Con recaudo':'Sin recaudo')+'</span></div><div class="subgan"><b>Ganancias (sin comisión):</b><b>'+(t.gan==null?'–':m0(t.gan))+'</b></div></div>';
+  subHab()
 }
 let cotT=null;
 function subCotizaSoon(){clearTimeout(cotT);cotT=setTimeout(subCotiza,600)}
@@ -1114,8 +1260,11 @@ function subCarrList(){
   const cat=(SUB.cat&&SUB.cat.transportadoras)||[];
   const L=SUB.cot&&SUB.cot.carriers&&SUB.cot.carriers.length?SUB.cot.carriers:cat.map(t=>({id:t.id,nombre:t.nombre,costo:null,error:null}));
   const card=(id,nombre,costo,err,extra)=>{const off=err&&costo==null;const ini=String(nombre||'?').replace(/[^A-Za-zÁÉÍÓÚÑ0-9]/g,'').slice(0,2).toUpperCase()||'?';const col=['#0a7ac2','#d6202a','#1d7a4d','#6d4fc2','#c27a0a','#0a8f8f','#c2205b','#3a4a6b','#8a5a2b'][(Number(id)||0)%9];return '<label class="subk'+(String(SUB.carr)===String(id)?' on':'')+(off?' off':'')+'"><input type="radio" name="scar" data-car="'+E(id)+'" '+(String(SUB.carr)===String(id)?'checked ':'')+(off?'disabled':'')+'><span class="rd"></span><span class="lg" style="background:'+(id===''?'#3a4a6b':col)+'">'+E(id===''?'★':ini)+'</span><div class="subkb"><b>'+E(nombre)+'</b>'+(off?'<div class="small">'+E(err)+'</div>':extra||'')+'</div>'+(costo!=null?'<span class="subkp">'+m0(costo)+'</span>':'')+'</label>'};
-  const msg=SUB.cotBusy?'<div class="small">Cotizando el envío con Dropi…</div>':!SUB.cot?'<div class="small">Elige departamento, ciudad y productos para ver el precio de cada transportadora.</div>':SUB.cot.ok===false?'<div class="small" style="color:var(--yellow)">No pude cotizar en vivo con Dropi ('+E(SUB.cot.motivo||'sin respuesta')+'). Puedes elegir la transportadora igual y Dropi cobra el envío al crear.</div>':'';
-  el.innerHTML=msg+card('', 'Automática (Dropi elige)',null,null)+L.map(c=>card(c.id,c.nombre,c.costo,c.error,c.seguro?'<div class="small">Seguro '+m0(c.seguro)+'</div>':'')).join('');
+  const fq=[],dd=subDatos();if(!dd.departamento)fq.push('el departamento');if(!dd.ciudad)fq.push('la ciudad de destino');
+  if(!SUB.items.length)fq.push('al menos un producto');else if(SUB.items.some(x=>x.variaciones&&x.variaciones.length&&!x.variacion))fq.push('la variación del producto');
+  const msg=SUB.cotBusy?'<div class="sfinfo">Cotizando el envío con Dropi…</div>':(!SUB.cot&&fq.length)?'<div class="sfwarn">Para cotizar falta: '+E(fq.join(', '))+'.</div>':!SUB.cot?'<div class="sfinfo">Elige departamento, ciudad y productos para ver el precio de cada transportadora.</div>':SUB.cot.ok===false?'<div class="sfwarn">No pude cotizar en vivo con Dropi ('+E(SUB.cot.motivo||'sin respuesta')+'). Puedes elegir la transportadora igual y Dropi cobra el envío al crear.</div>':'';
+  const cw=$('#s-cw');if(cw)cw.innerHTML=msg;
+  el.innerHTML=card('', 'Automática (Dropi elige)',null,null)+L.map(c=>card(c.id,c.nombre,c.costo,c.error,c.seguro?'<div class="small">Seguro '+m0(c.seguro)+'</div>':'')).join('');
   el.querySelectorAll('[data-car]').forEach(r=>r.onchange=()=>{SUB.carr=r.dataset.car;subCarrList();subOficina();subResumen()})
 }
 function subCiudades(){
@@ -1152,7 +1301,7 @@ function subOficina(){
   o2.onchange=aplica;aplica()
 }
 $('#tab-sub').addEventListener('click',e=>{
-  const mk=(p)=>{if(p){SUB.items.push(subNuevo(p));subLineas();subCarrList();subResumen();subCotizaSoon();$('#s-add').style.display='none';$('#s-bus').value='';$('#s-res').innerHTML=''}};
+  const mk=(p)=>{if(p){SUB.items.push(subNuevo(p));subLineas();subCarrList();subResumen();subCotizaSoon();$('#s-bus').value='';$('#s-res').innerHTML=''}};
   const af=e.target.closest('[data-fav]');if(af){const k=+af.dataset.fav;SUB.favSel=SUB.favSel||[];const q=SUB.favSel.indexOf(k);if(q<0)SUB.favSel.push(k);else SUB.favSel.splice(q,1);af.classList.toggle('on',q<0);return}
   const a=e.target.closest('[data-add]');if(a){mk(SUB.res[+a.dataset.add]);return}
   const d=e.target.closest('[data-dup]');if(d){const b=SUB.items[+d.dataset.dup];SUB.items.splice(+d.dataset.dup+1,0,Object.assign({},b,{variacion:''}));subLineas();subResumen();subCotizaSoon();return}
@@ -1175,7 +1324,7 @@ function subEnviar(revisar){
   if(falta){SUB.msg='Elige la variación de «'+falta.nombre+'».';$('#s-msg').textContent=SUB.msg;return}
   SUB.msg='';$('#s-msg').textContent=revisar?'Revisando…':'Subiendo a Dropi…';
   const btn=revisar?$('#s-rev'):$('#s-ok');if(btn)btn.disabled=true;
-  post('a=sp&op=crear',Object.assign({},d,revisar?{soloRevisar:true}:{confirmo:true})).then(j=>{
+  return post('a=sp&op=crear',Object.assign({},d,revisar?{soloRevisar:true}:{confirmo:true})).then(j=>{
     if(revisar){SUB.rev=j;
       $('#s-rv').innerHTML='<div class="subrv"><b>Esto se enviará a Dropi</b><div class="small">'+E(d.nombre+' '+d.apellido)+' · +57 '+E(d.telefono)+'<br>'+E(d.direccion)+', '+E(d.ciudad)+', '+E(d.departamento)+'<br>'+SUB.items.map(x=>E(x.cant+' × '+x.nombre+' a '+m0(x.precio))).join('<br>')+'<br>Pago: <b>'+E(d.pago)+'</b> · Transportadora: <b>'+E(d.transportadora?((SUB.cat.transportadoras.find(t=>String(t.id)===String(d.transportadora))||{}).nombre||d.transportadora):'Automática')+'</b><br>Total productos: <b>'+m0(j.total)+'</b></div><label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="s-cf"> Revisé los datos y confirmo que quiero crear este pedido real en Dropi.</label><button class="btn gold" id="s-ok" type="button" disabled>Subir pedido a Dropi</button></div>';
       $('#s-cf').onchange=ev=>{$('#s-ok').disabled=!ev.target.checked};
