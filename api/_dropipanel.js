@@ -14,6 +14,18 @@ const WH_TTL = 6 * 3600 * 1000;
 // Dos cuentas de Dropi: cada una con su token (DROPI_TOKEN y DROPI_TOKEN_2), su caché y sus ajustes guardados aparte.
 const { AsyncLocalStorage } = require("async_hooks");
 const ALS = new AsyncLocalStorage();
+const RQ = new AsyncLocalStorage();   // cuántas llamadas a Dropi hace cada petición del panel
+// Cuenta cada llamada real a Dropi (por petición y por minuto) y guarda el límite que Dropi informe en sus cabeceras.
+function tick(r) {
+  try {
+    const q = RQ.getStore(); if (q) q.n++;
+    const st = S(), t = Date.now();
+    st.LOG = (st.LOG || []).filter((x) => t - x < 60000); st.LOG.push(t);
+    const h = r && r.headers && typeof r.headers.get === "function" ? r.headers : null;
+    if (h) { const lim = h.get("x-ratelimit-limit"), rem = h.get("x-ratelimit-remaining"); if (lim != null || rem != null) st.RL = { lim: parseInt(lim) || null, rem: rem != null ? parseInt(rem) : null, t }; }
+    if (r && r.status === 429) st.R429 = t;
+  } catch (e) {}
+}
 const mk = (n) => ({ n, suf: n === 1 ? "" : String(n), env: n === 1 ? "DROPI_TOKEN" : "DROPI_TOKEN_" + n,
   base: (process.env[n === 1 ? "DROPI_API_BASE" : "DROPI_API_BASE_" + n] || (n === 3 ? "https://api.dropi.co" : BASE)).replace(/\/+$/, ""),
   RAW: { t: 0, orders: null }, WH: new Map(), TELC: new Map(), FAVC: null });
@@ -49,11 +61,11 @@ async function dropi(path, timeoutMs, noWait) {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), timeoutMs || 15000);
     try {
-      const r = await fetch(S().base + path, { headers: Object.assign({ Accept: "application/json" }, h), signal: ctl.signal });
+      const r = await fetch(S().base + path, { headers: Object.assign({ Accept: "application/json" }, h), signal: ctl.signal }); tick(r);
       last = r.status;
       if (r.status === 429) {
         const w = Math.min(8, parseInt(r.headers.get("retry-after")) || 4);
-        if (!noWait) { await new Promise((ok) => setTimeout(ok, w * 1000)); const r2 = await fetch(S().base + path, { headers: Object.assign({ Accept: "application/json" }, h), signal: AbortSignal.timeout(timeoutMs || 15000) }); if (r2.ok) return await r2.json(); }
+        if (!noWait) { await new Promise((ok) => setTimeout(ok, w * 1000)); const r2 = await fetch(S().base + path, { headers: Object.assign({ Accept: "application/json" }, h), signal: AbortSignal.timeout(timeoutMs || 15000) }); tick(r2); if (r2.ok) return await r2.json(); }
         const e = new Error("Dropi limita a 50 consultas por minuto. Espera " + w + " s y vuelve a intentar."); e.code = 429; e.retry = w; throw e;
       }
       if (r.status === 401 || r.status === 403) continue;
@@ -74,7 +86,7 @@ async function dropiPost(path, body, timeoutMs, noWait) {
     let r;
     // Dropi limita las consultas por minuto (HTTP 429): se espera el tiempo que pide y se reintenta hasta 3 veces
     for (let i = 0; i < 4; i++) {
-      r = await fetch(S().base + path, { method: "POST", headers: Object.assign({ Accept: "application/json", "Content-Type": "application/json" }, h), body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs || 15000) });
+      r = await fetch(S().base + path, { method: "POST", headers: Object.assign({ Accept: "application/json", "Content-Type": "application/json" }, h), body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs || 15000) }); tick(r);
       if (r.status !== 429) break;
       if (i < 3 && !noWait) await new Promise((ok) => setTimeout(ok, Math.min(4, parseInt(r.headers.get("retry-after")) || (i + 1)) * 1000)); else if (noWait) break;
     }
@@ -781,7 +793,7 @@ async function subir(req, send, u) {
     if (!token) return send(503, { error: "Falta la variable " + S().env + " en Vercel." });
     let r, txt = "", j = null;
     for (const h of [{ "dropi-integration-key": token }, { Authorization: "Bearer " + token }]) {
-      r = await fetch(S().base + "/integrations/orders/myorders", { method: "POST", headers: Object.assign({ Accept: "application/json", "Content-Type": "application/json" }, h), body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(25000) });
+      r = await fetch(S().base + "/integrations/orders/myorders", { method: "POST", headers: Object.assign({ Accept: "application/json", "Content-Type": "application/json" }, h), body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(25000) }); tick(r);
       if (r.status === 401 || r.status === 403) continue;
       break;
     }
@@ -793,10 +805,21 @@ async function subir(req, send, u) {
   }
   return send(404, { error: "op" });
 }
-function handle(req, send, res) {
+function handle(req, send0, res) {
   const u = new URL(req.url, "http://x");
+  const q = { n: 0 };
+  // En Subir pedidos cada respuesta dice cuántas llamadas hizo a Dropi y cuántas lleva en el último minuto
+  const send = ["sp", "favs"].includes(u.searchParams.get("a")) ? (c, b) => {
+    try {
+      if (b && typeof b === "object" && !Array.isArray(b)) {
+        const st = S(), t = Date.now(), n60 = (st.LOG || []).filter((x) => t - x < 60000).length, rl = st.RL && t - st.RL.t < 120000 ? st.RL : null;
+        b._dropi = { op: u.searchParams.get("op") || "", esta: q.n, minuto: n60, limite: (rl && rl.lim) || 50, restan: rl ? rl.rem : null, oficial: !!(rl && rl.lim), hace429: st.R429 && t - st.R429 < 60000 ? Math.round((t - st.R429) / 1000) : null };
+      }
+    } catch (e) {}
+    return send0(c, b);
+  } : send0;
   if (u.searchParams.get("a") === "cuentas") return cuentas(req, send).catch((e) => send(500, { error: String(e.message || e).slice(0, 160) }));
-  return ALS.run(CTAS[{ 2: 2, 3: 3, 4: 4 }[u.searchParams.get("c")] || 1], () => handle0(req, send, res));
+  return RQ.run(q, () => ALS.run(CTAS[{ 2: 2, 3: 3, 4: 4 }[u.searchParams.get("c")] || 1], () => handle0(req, send, res)));
 }
 async function handle0(req, send, res) {
   const u = new URL(req.url, "http://x");

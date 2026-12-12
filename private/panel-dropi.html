@@ -425,6 +425,11 @@ body.emb{min-height:0!important}
 .ser{font-family:'Instrument Serif','Playfair Display',Georgia,serif!important;font-style:italic;font-weight:400!important;letter-spacing:-.01em!important;font-size:1.25em;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
 [hidden]{display:none!important}
 #tab-sub .subk .lg .lgi{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:7px;box-sizing:border-box}
+#tab-sub .sfcuota{margin:0 22px 8px;border:1px solid var(--dl,var(--line));border-radius:12px;background:var(--card2);padding:6px 12px;font-size:13px;color:var(--di,var(--tx))}
+#tab-sub .sfcuota summary{cursor:pointer;font-weight:700;list-style:none}#tab-sub .sfcuota summary::-webkit-details-marker{display:none}
+#tab-sub .sfcuota .cbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}#tab-sub .sfcuota .cbar i{display:block;height:100%;background:var(--green,#22a559)}
+#tab-sub .sfcuota .cbar.w i{background:#e0a100}#tab-sub .sfcuota .cbar.r i{background:var(--red,#d6202a)}
+#tab-sub .sfcuota table{width:100%;border-collapse:collapse;margin-top:6px}#tab-sub .sfcuota td{padding:3px 4px;border-top:1px solid var(--line)}#tab-sub .sfcuota td:last-child{text-align:right;font-weight:700}
 </style>
 </head>
 <body>
@@ -1035,8 +1040,20 @@ timer=setInterval(()=>{left--;$('#refreshin').textContent='⟳ '+left+'s';if(lef
 (async()=>{await loadProviders();load();})();
 
 /* ===== Pestañas ===== */
-const api=p=>fetch('/api/dropi?'+p,{cache:'no-store'}).then(r=>r.json().then(j=>{if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));return j}));
-const post=(p,body)=>fetch('/api/dropi?'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json().then(j=>{if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));return j}));
+const DPLOG=[];
+const DPNOM={prod:'Buscar producto',cotiza:'Cotizar envío',crear:'Crear pedido',ciu:'Cargar ciudades',cat:'Transportadoras',huella:'Huella del comprador',favs:'Cargar favoritos'};
+function dpCuenta(j,p){
+  if(!j||!j._dropi)return;const d=j._dropi,q=new URLSearchParams(p),op=d.op||q.get('a')||'';
+  let nom=DPNOM[op]||op;if(op==='prod'){nom=q.get('id')?'Agregar producto por ID':q.get('fav')==='1'?'Favoritos del catálogo':'Buscar producto'}
+  DPLOG.unshift({nom,n:d.esta});DPLOG.length=Math.min(DPLOG.length,12);
+  const lim=d.limite||50,pc=Math.min(100,Math.round(d.minuto*100/lim)),cl=pc>=90?'r':pc>=60?'w':'';
+  const s=$('#s-cuotas'),l=$('#s-cuotal');if(!s||!l)return;
+  s.textContent='Consultas a Dropi: '+d.minuto+' de '+lim+' en el último minuto · última acción ('+nom+'): '+d.esta+(d.esta===1?' llamada':' llamadas');
+  l.innerHTML='<div class="cbar '+cl+'"><i style="width:'+pc+'%"></i></div>'+
+   '<div>'+(d.oficial?'Límite informado por Dropi: '+lim+' por minuto'+(d.restan!=null?' · te quedan '+d.restan:''):'Límite supuesto: '+lim+' por minuto (Dropi no lo informa en sus respuestas; es el que usa este panel y el que provocó el error 429)')+(d.hace429!=null?' · Dropi respondió 429 hace '+d.hace429+' s':'')+'. El conteo es de las llamadas de esta cuenta que pasaron por este panel; otras pestañas de Admin Dropi también gastan el cupo.</div>'+
+   '<table><tbody>'+DPLOG.map(x=>'<tr><td>'+E(x.nom)+'</td><td>'+x.n+(x.n===1?' llamada':' llamadas')+'</td></tr>').join('')+'</tbody></table>'}
+const api=p=>fetch('/api/dropi?'+p,{cache:'no-store'}).then(r=>r.json().then(j=>{dpCuenta(j,p);if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));return j}));
+const post=(p,body)=>fetch('/api/dropi?'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json().then(j=>{dpCuenta(j,p);if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));return j}));
 /* ---- Subir pedidos a Dropi ---- */
 const SUB={cat:null,items:[],csv:[],msg:'',rev:null,favs:null,res:[],ciu:{},carr:'',pago:'CON RECAUDO',cot:null,cotBusy:false,notas:false};
 const m0=n=>'$ '+Math.round(Number(n||0)).toLocaleString('es-CO');
@@ -1051,7 +1068,7 @@ function subPinta(){
   const c=SUB.cat,dep=c.departamentos||[];
   const fld=(id,lab,req,extra,ph)=>'<label class="fld"><span class="flb">'+lab+(req?' <i>*</i>':'')+'</span><input id="'+id+'" placeholder="'+(ph||lab)+'" aria-label="'+lab+'" '+(extra||'')+'></label>';
   $('#tab-sub').innerHTML=
-   '<div class="card subform"><div class="sfh"><h2>Crear Orden</h2><span class="sfsub">Mismo esquema que Dropi · cliente · transportadora · resumen</span><button type="button" id="s-x" aria-label="Limpiar">✕</button></div><div class="sfb">'+
+   '<div class="card subform"><div class="sfh"><h2>Crear Orden</h2><span class="sfsub">Mismo esquema que Dropi · cliente · transportadora · resumen</span><button type="button" id="s-x" aria-label="Limpiar">✕</button></div><details class="sfcuota" id="s-cuota"><summary id="s-cuotas">Consultas a Dropi: aún ninguna en esta sesión</summary><div id="s-cuotal" class="small"></div></details><div class="sfb">'+
    '<div class="sfcol sfl">'+
     '<div class="sfcard sfpaste"><div class="sft">Pegar datos del cliente</div><div class="small">Pega el mensaje completo del cliente (WhatsApp, formulario, hoja) y se lee y se coloca en cada campo. Se procesa aquí mismo, no se envía a ningún lado. Revisa antes de enviar.</div><textarea id="s-paste" rows="5" placeholder="Ej.&#10;Nombre: Juan Pérez López&#10;Cel: 300 123 4567&#10;Dirección: Calle 10 # 20-30&#10;Medellín, Antioquia"></textarea><div class="sfbtns"><button class="sfbtn or sm" id="s-pleer" type="button">Leer y rellenar</button><button class="sfbtn sm" id="s-ppeg" type="button">Pegar del portapapeles</button><button class="sfbtn sm" id="s-plim" type="button">Limpiar</button></div></div>'+
     '<div class="sfcard"><div class="sft">Información del cliente:</div>'+
