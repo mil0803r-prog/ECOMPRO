@@ -65,7 +65,7 @@ async function dropi(path, timeoutMs, noWait) {
 }
 
 // Igual que dropi() pero con POST y cuerpo JSON (catálogo de productos de la API de integraciones).
-async function dropiPost(path, body, timeoutMs) {
+async function dropiPost(path, body, timeoutMs, noWait) {
   const token = process.env[S().env];
   if (!token) { const e = new Error("Falta la variable " + S().env + " en Vercel."); e.code = 503; throw e; }
   const heads = [{ "dropi-integration-key": token }, { Authorization: "Bearer " + token }];
@@ -76,7 +76,7 @@ async function dropiPost(path, body, timeoutMs) {
     for (let i = 0; i < 4; i++) {
       r = await fetch(S().base + path, { method: "POST", headers: Object.assign({ Accept: "application/json", "Content-Type": "application/json" }, h), body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs || 15000) });
       if (r.status !== 429) break;
-      if (i < 3) await new Promise((ok) => setTimeout(ok, Math.min(6, parseInt(r.headers.get("retry-after")) || (i + 2)) * 1000));
+      if (i < 3 && !noWait) await new Promise((ok) => setTimeout(ok, Math.min(4, parseInt(r.headers.get("retry-after")) || (i + 1)) * 1000)); else if (noWait) break;
     }
     last = r.status;
     if (r.status === 401 || r.status === 403) continue;
@@ -113,9 +113,9 @@ function nomProv(r, u) {
   return out.length ? out : [""];
 }
 
-async function favoritos() {
+async function favoritos(lite) {
   const st = S(), TELC = st.TELC;
-  if (st.FAVC && Date.now() - st.FAVC.t < 5 * 60 * 1000) return st.FAVC.v;
+  if (st.FAVC && Date.now() - st.FAVC.t < 5 * 60 * 1000 && (lite || !st.FAVC.lite)) return st.FAVC.v;
   const base = { pageSize: 50, startData: 0, no_count: true, order_by: "id", order_type: "desc", keywords: "", privated_product: false, userVerified: false };
   const filas = (j) => { const o = j && (j.objects || j.data || j.products); return Array.isArray(o) ? o : (o && Array.isArray(o.data) ? o.data : []); };
   const out = [], vistos = new Set();
@@ -138,7 +138,7 @@ async function favoritos() {
   // Un mismo proveedor comparte número: lo que se encuentra en un producto sirve para los demás del mismo proveedor.
   const porProv = new Map();
   out.forEach((f) => { if (f.tel && f.sid) porProv.set(f.sid, f.tel); });
-  const faltan = out.filter((f) => !f.tel && !(f.sid && porProv.has(f.sid)) && !TELC.has(f.id)).slice(0, 60);
+  const faltan = lite ? [] : out.filter((f) => !f.tel && !(f.sid && porProv.has(f.sid)) && !TELC.has(f.id)).slice(0, 60);
   for (let i = 0; i < faltan.length; i += 6) {
     await Promise.all(faltan.slice(i, i + 6).map(async (f) => {
       if (f.sid && porProv.has(f.sid)) return;
@@ -155,7 +155,7 @@ async function favoritos() {
     const sin = filas(await dropiPost("/integrations/products/index", Object.assign({}, base, { favorite: false }))).map((x) => x && x.id).join(",");
     if (sin && sin === primera) v = { ok: false, favs: [], motivo: "Dropi no filtra los favoritos con este token: devuelve el catálogo completo." };
   }
-  st.FAVC = { t: Date.now(), v };
+  st.FAVC = { t: Date.now(), v, lite: !!lite };
   return v;
 }
 
@@ -697,14 +697,16 @@ async function subir(req, send, u) {
       const filas = (j) => { const o = j && (j.objects || j.data || j.products || j.product); const L = Array.isArray(o) ? o : (o && Array.isArray(o.data) ? o.data : (o && o.id != null ? [o] : [])); return L; };
       const es = (L) => (L || []).find((r) => r && String(r.id) === String(pid));
       let o = null, lim = false;
-      const prueba = async (fn) => { if (o) return; try { o = es(await fn()); } catch (e) { if (e && e.code === 429) lim = true; } };
-      await prueba(async () => filas(await dropi("/integrations/products/" + pid, 9000)));
-      await prueba(async () => filas(await dropiPost("/integrations/products/index", Object.assign({}, base, { keywords: String(pid) }))));
-      await prueba(async () => filas(await dropiPost("/integrations/products/index", Object.assign({}, base, { id: pid }))));
+      const prueba = (fn) => Promise.resolve().then(fn).then((L) => { const r = es(L); if (r && !o) o = r; }).catch((e) => { if (e && e.code === 429) lim = true; });
+      await Promise.all([
+        prueba(async () => filas(await dropi("/integrations/products/" + pid, 9000, true))),
+        prueba(async () => filas(await dropiPost("/integrations/products/index", Object.assign({}, base, { keywords: String(pid) }), 9000, true))),
+        prueba(async () => filas(await dropiPost("/integrations/products/index", Object.assign({}, base, { id: pid }), 9000, true)))
+      ]);
       if (!o) {
         // Si es uno de tus favoritos, se busca por su nombre y se toma el que tenga ese ID
         try {
-          const fv = await favoritos(); const f = (fv.favs || []).find((x) => String(x.id) === String(pid));
+          const fv = await favoritos(true); const f = (fv.favs || []).find((x) => String(x.id) === String(pid));
           if (f && f.n) {
             for (const kw of [f.n.slice(0, 40), f.n.split(" ").slice(0, 3).join(" ")]) { await prueba(async () => filas(await dropiPost("/integrations/products/index", Object.assign({}, base, { keywords: kw })))); if (o) break; }
           }
@@ -892,7 +894,7 @@ async function handle0(req, send, res) {
       return send(200, out);
     }
     if (a === "favs" && req.method === "GET") {
-      try { return send(200, await favoritos()); } catch (e) { return send(200, { ok: false, favs: [], motivo: String(e.message || e).slice(0, 160) }); }
+      try { return send(200, await favoritos(u.searchParams.get("lite") === "1")); } catch (e) { return send(200, { ok: false, favs: [], motivo: String(e.message || e).slice(0, 160) }); }
     }
     if (a === "gest") {
       if (!RURL || !RTOK) return send(req.method === "GET" ? 200 : 503, req.method === "GET" ? {} : { error: "Falta conectar la base (Upstash Redis)." });

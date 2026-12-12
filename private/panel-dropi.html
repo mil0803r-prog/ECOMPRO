@@ -1210,7 +1210,7 @@ function subFavs(){
     el.innerHTML=L.length?'<div class="subfg">'+L.map((p,i)=>'<button type="button" class="subf'+((SUB.favSel||[]).includes(i)?' on':'')+'" data-fav="'+i+'" title="Marcar favorito"><b>'+E(p.n)+'</b>'+(p.id?'<span class="fid">ID: '+E(p.id)+'</span>':'')+(p.prov?'<span class="small">'+E(p.prov)+'</span>':'')+'</button>').join('')+'</div>':'<div class="small">No encontré favoritos. Márcalos con la estrella en Dropi, o agrégalos en la pestaña ⭐ Productos favoritos, y usa el buscador de abajo.</div>'};
   pinta();
   if(SUB.favApi)return;
-  api('a=favs').then(j=>{SUB.favApi=(j&&j.favs||[]).map(x=>({n:x.n,id:x.id,prov:x.prov}));pinta()}).catch(()=>{SUB.favApi=[];pinta()})
+  api('a=favs&lite=1').then(j=>{SUB.favApi=(j&&j.favs||[]).map(x=>({n:x.n,id:x.id,prov:x.prov}));pinta()}).catch(()=>{SUB.favApi=[];pinta()})
 }
 async function subFavAgregar(i,btn){
   const f=(SUB.favl||[])[i];if(!f)return;
