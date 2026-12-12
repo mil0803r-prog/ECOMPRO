@@ -158,16 +158,19 @@
 #tab-sub .hvt{font-weight:800;margin-right:2px}
 #tab-sub .hvc{border:1px solid var(--dl);border-radius:999px;padding:3px 11px;background:var(--card);font-weight:600}
 #tab-sub .hvc.ok{color:var(--green);border-color:var(--green)}#tab-sub .hvc.mal{color:var(--red);border-color:var(--red)}
-/* PC: pantalla completa, 2 columnas y 3 en pantallas anchas */
+/* PC: pantalla completa. Fila 1: cliente | productos. Fila 2: transportadora | resumen */
 #tab-sub .fid{display:inline-block;align-self:flex-start;border:1px solid var(--dl);background:var(--card);border-radius:10px;padding:2px 9px;font-weight:700;font-size:13px;color:var(--di)}
 #tab-sub .subf{gap:4px}#tab-sub .subf b{font-size:15px;line-height:1.3}
+#tab-sub .sfadd{margin-bottom:4px}
 @media(min-width:900px){
   body{padding-left:clamp(10px,1.4vw,26px);padding-right:clamp(10px,1.4vw,26px)}
   #tab-sub .subform{max-width:none;width:100%;margin:6px 0 0}
   #tab-sub .sfh{padding:22px 32px 12px}#tab-sub .sfh h2{font-size:28px}
-  #tab-sub .sfb{display:grid;grid-template-columns:minmax(320px,4fr) 6fr;gap:0 36px;padding:6px 32px 24px;align-items:start}
-  #tab-sub .sfl{grid-column:1;grid-row:1 / span 2;position:sticky;top:84px}
-  #tab-sub .sfr{grid-column:2}#tab-sub .sfc{grid-column:2}
+  #tab-sub .sfb{display:grid;grid-template-columns:minmax(340px,5fr) 7fr;gap:0 40px;padding:6px 32px 24px;align-items:start}
+  #tab-sub .sfl{grid-column:1;grid-row:1}
+  #tab-sub .sfr{grid-column:2;grid-row:1}
+  #tab-sub .sfc{grid-column:1 / -1;grid-row:2;display:grid;grid-template-columns:minmax(340px,5fr) 7fr;gap:0 40px;align-items:start;margin-top:10px;border-top:1px solid var(--line)}
+  #tab-sub .sfc1,#tab-sub .sfc2{min-width:0}
   #tab-sub .sft{font-size:20px}
   #tab-sub .sff{flex-direction:row;justify-content:flex-end;padding:16px 32px 20px}
   #tab-sub .sff .sfbtn{width:auto;min-width:240px;flex:none;height:52px}
@@ -175,11 +178,7 @@
   #tab-sub .subc{padding:20px}
   #tab-sub .subrad{grid-template-columns:repeat(2,1fr)}
 }
-@media(min-width:1280px){
-  #tab-sub .sfb{grid-template-columns:minmax(330px,3fr) minmax(400px,4.2fr) minmax(340px,3.2fr);gap:0 32px}
-  #tab-sub .sfl{grid-column:1;grid-row:1}#tab-sub .sfr{grid-column:2;grid-row:1}#tab-sub .sfc{grid-column:3;grid-row:1;position:sticky;top:84px}
-  #tab-sub .subrad{grid-template-columns:1fr}
-}
+@media(min-width:1500px){#tab-sub .sfb,#tab-sub .sfc{grid-template-columns:minmax(380px,4fr) 8fr}}
 
 
   *{box-sizing:border-box}
@@ -1000,10 +999,10 @@ function subPinta(){
    '</div><div class="sfcol sfr"><div class="sft sfts">Seleccionar Productos<button type="button" id="s-star" class="subst" aria-pressed="false" title="Ver mis favoritos">☆ Favoritos</button></div><div id="s-favw" style="display:none"><div class="small">Toca los favoritos que quieras y pulsa Guardar.</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div><div class="sfbtns"><button class="sfbtn" id="s-favno" type="button">Cancelar</button><button class="sfbtn or" id="s-favok" type="button">Guardar</button></div></div><div id="s-lin"></div>'+
    '<button class="sfadd" id="s-addb" type="button"><i>＋</i> Agregar producto</button>'+
    '<div id="s-add" style="display:none"><div class="row"><input id="s-bus" placeholder="Busca el producto en Dropi por nombre" autocomplete="off"><span class="small" id="s-bmsg"></span></div><div id="s-res"></div></div>'+
-   '</div><div class="sfcol sfc"><div class="sft">Seleccione una transportadora:</div>'+
+   '</div><div class="sfcol sfc"><div class="sfc1"><div class="sft">Seleccione una transportadora:</div>'+
    '<div class="subrad"><label class="subr on" data-pago="CON RECAUDO"><input type="radio" name="spago" checked><span class="rd"></span> Con Recaudo</label><label class="subr" data-pago="SIN RECAUDO"><input type="radio" name="spago"><span class="rd"></span> Sin Recaudo</label></div>'+
    '<div id="s-carl"></div>'+
-   '<div class="sft" id="s-resh">Resumen de la orden:</div><div id="s-resumen"></div><div id="s-rv"></div><div class="small" id="s-msg" role="status">'+E(SUB.msg)+'</div></div></div></div>'+
+   '</div><div class="sfc2"><div class="sft" id="s-resh">Resumen de la orden:</div><div id="s-resumen"></div><div id="s-rv"></div><div class="small" id="s-msg" role="status">'+E(SUB.msg)+'</div></div></div></div>'+
    '<div class="sff"><button class="sfbtn" id="s-cancel" type="button">Cancelar</button><button class="sfbtn or off" id="s-rev" type="button"><span class="cart">🛒</span> Enviar al cliente</button></div></div>';
   subLineas();subCarrList();subResumen();subFavs();
   $('#s-dep').onchange=()=>{subCiudades();subCotizaSoon()};
