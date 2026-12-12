@@ -696,26 +696,30 @@ async function subir(req, send, u) {
     if (!ciu) return sinPrecio("No tengo el código de esa ciudad para cotizar.");
     const cod = b.pago !== "SIN RECAUDO";
     const danne = (t) => String(parseInt(String(t || "").replace(/\D/g, "")) || "");
+    // Primero la cotización con los productos (como la herramienta de Dropi: producto, variación y precio declarado); si no da precios, la de ciudad origen/destino.
     const intentos = [
-      ["/integrations/orders/cotizaEnvioTransportadoraV2", { EnvioConCobro: cod, amount: prods.reduce((a, x) => a + x.price * x.quantity, 0), ciudad_destino: { cod_dane: danne(ciu.dane) }, ciudad_remitente: { cod_dane: String(b.origenDane || "11001000") } }],
       ["/integrations/orders/quote", { cash_on_delivery: cod, destination_city: { id: ciu.id, dane_code: ciu.dane || undefined, zip_code: ciu.zip || null }, products: prods }],
+      ["/integrations/orders/cotizaEnvioTransportadoraV2", { EnvioConCobro: cod, amount: prods.reduce((a, x) => a + x.price * x.quantity, 0), ciudad_destino: { cod_dane: danne(ciu.dane) }, ciudad_remitente: { cod_dane: String(b.origenDane || "11001000") } }],
     ];
     let motivo = "";
+    const unido = new Map();   // transportadora -> mejor resultado (el que trae precio gana)
+    const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     for (const [ruta, cuerpo] of intentos) {
       try {
         const j = await dropiPost(ruta, cuerpo, 15000);
         const o = (j && (j.carriers || j.objects || j.data || j.options)) || (Array.isArray(j) ? j : []);
         const L = Array.isArray(o) ? o : Array.isArray(o && o.carriers) ? o.carriers : [];
-        const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
         const out = L.map((x) => {
           const nom = String((x && (x.carrier || x.transportadora || x.name || x.nombre || (x.distribution_company && x.distribution_company.name))) || "").toUpperCase();
           const ref = CARR_CO.find((c) => norm(c[1]) === norm(nom));
           const costo = x && [x.shipping_cost, x.price, x.precio, x.valor, x.flete, x.value, x.cost, x.total].find((v) => v != null && !isNaN(num(v)));
           return { id: ref ? ref[0] : (x && x.distribution_company_id) || null, nombre: nom, costo: costo == null ? null : num(costo), seguro: x && x.insurance != null ? num(x.insurance) : null, error: x && x.error ? spLimpia(x.error, 200) : null };
         }).filter((x) => x.nombre);
-        if (out.length) return send(200, { ok: true, carriers: out });
+        out.forEach((x) => { const k = norm(x.nombre), v = unido.get(k); if (!v || (v.costo == null && x.costo != null)) unido.set(k, x); });
+        if (out.some((x) => x.costo != null)) break;
       } catch (e) { motivo = String(e.message || e).slice(0, 140); }
     }
+    if (unido.size) return send(200, { ok: true, carriers: Array.from(unido.values()) });
     return sinPrecio(motivo || "Dropi no devolvió la cotización.");
   }
   if (op === "prod") {

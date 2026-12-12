@@ -134,7 +134,7 @@
 #tab-sub .subk{min-height:76px;padding-top:10px;padding-bottom:10px}
 #tab-sub .subk.off{opacity:.6}
 #tab-sub .subk.off .rd{background:var(--card2)}
-#tab-sub .subk .lg{flex:none;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px}
+#tab-sub .subk .lg{position:relative;overflow:hidden;flex:none;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px}
 #tab-sub .subkb{flex:1;min-width:0}#tab-sub .subkb b{font-weight:500;font-size:18px}#tab-sub .subk{gap:12px}#tab-sub .subkp{white-space:nowrap;margin-left:6px;font-size:18px}
 #tab-sub .subkb .small{font-size:15px;margin:2px 0 0;color:var(--dm);line-height:1.3}
 #tab-sub .subkp{font-weight:700;font-size:20px;color:var(--di)}
@@ -424,6 +424,7 @@ body.emb{min-height:0!important}
   }
 .ser{font-family:'Instrument Serif','Playfair Display',Georgia,serif!important;font-style:italic;font-weight:400!important;letter-spacing:-.01em!important;font-size:1.25em;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
 [hidden]{display:none!important}
+#tab-sub .subk .lg .lgi{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:7px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -1256,11 +1257,14 @@ function subCotiza(){
   const key=JSON.stringify([d.departamento,d.ciudad,d.pago,d.productos]);SUB.cotKey=key;SUB.cotBusy=true;subCarrList();
   post('a=sp&op=cotiza',{departamento:d.departamento,ciudad:d.ciudad,dane:(SUB.dane&&SUB.dane[d.ciudad])||'',pago:d.pago,productos:d.productos}).then(j=>{if(SUB.cotKey!==key)return;SUB.cot=j;SUB.cotBusy=false;subCarrList();subResumen()}).catch(e=>{if(SUB.cotKey!==key)return;SUB.cot={ok:false,motivo:e.message,carriers:[]};SUB.cotBusy=false;subCarrList();subResumen()})
 }
+/* Logo de cada transportadora: se pide a su sitio oficial (icono del dominio); si no carga, queda el círculo con iniciales */
+const CARR_DOM={INTERRAPIDISIMO:'interrapidisimo.com',COORDINADORA:'coordinadora.com',ENVIA:'envia.co',TCC:'tcc.com.co','99MINUTOS':'99minutos.com',VELOCES:'veloces.co'};
+function subLogo(n){const k=String(n||'').toUpperCase().replace(/[^A-Z0-9]/g,''),d=CARR_DOM[k];if(!d)return '';return '<img class="lgi" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain='+d+'&sz=128" onerror="this.remove()">'}
 function subCarrList(){
   const el=$('#s-carl');if(!el)return;
   const cat=(SUB.cat&&SUB.cat.transportadoras)||[];
   const L=SUB.cot&&SUB.cot.carriers&&SUB.cot.carriers.length?SUB.cot.carriers:cat.map(t=>({id:t.id,nombre:t.nombre,costo:null,error:null}));
-  const card=(id,nombre,costo,err,extra)=>{const off=err&&costo==null;const ini=String(nombre||'?').replace(/[^A-Za-zÁÉÍÓÚÑ0-9]/g,'').slice(0,2).toUpperCase()||'?';const col=['#0a7ac2','#d6202a','#1d7a4d','#6d4fc2','#c27a0a','#0a8f8f','#c2205b','#3a4a6b','#8a5a2b'][(Number(id)||0)%9];return '<label class="subk'+(String(SUB.carr)===String(id)?' on':'')+(off?' off':'')+'"><input type="radio" name="scar" data-car="'+E(id)+'" '+(String(SUB.carr)===String(id)?'checked ':'')+(off?'disabled':'')+'><span class="rd"></span><span class="lg" style="background:'+(id===''?'#3a4a6b':col)+'">'+E(id===''?'★':ini)+'</span><div class="subkb"><b>'+E(nombre)+'</b>'+(off?'<div class="small">'+E(err)+'</div>':extra||'')+'</div>'+(costo!=null?'<span class="subkp">'+m0(costo)+'</span>':'')+'</label>'};
+  const card=(id,nombre,costo,err,extra)=>{const off=err&&costo==null;const ini=String(nombre||'?').replace(/[^A-Za-zÁÉÍÓÚÑ0-9]/g,'').slice(0,2).toUpperCase()||'?';const col=['#0a7ac2','#d6202a','#1d7a4d','#6d4fc2','#c27a0a','#0a8f8f','#c2205b','#3a4a6b','#8a5a2b'][(Number(id)||0)%9];return '<label class="subk'+(String(SUB.carr)===String(id)?' on':'')+(off?' off':'')+'"><input type="radio" name="scar" data-car="'+E(id)+'" '+(String(SUB.carr)===String(id)?'checked ':'')+(off?'disabled':'')+'><span class="rd"></span><span class="lg" style="background:'+(id===''?'#3a4a6b':col)+'">'+E(id===''?'★':ini)+subLogo(nombre)+'</span><div class="subkb"><b>'+E(nombre)+'</b>'+(off?'<div class="small">'+E(err)+'</div>':extra||'')+'</div>'+(costo!=null?'<span class="subkp">'+m0(costo)+'</span>':'')+'</label>'};
   const fq=[],dd=subDatos();if(!dd.departamento)fq.push('el departamento');if(!dd.ciudad)fq.push('la ciudad de destino');
   if(!SUB.items.length)fq.push('al menos un producto');else if(SUB.items.some(x=>x.variaciones&&x.variaciones.length&&!x.variacion))fq.push('la variación del producto');
   const msg=SUB.cotBusy?'<div class="sfinfo">Cotizando el envío con Dropi…</div>':(!SUB.cot&&fq.length)?'<div class="sfwarn">Para cotizar falta: '+E(fq.join(', '))+'.</div>':!SUB.cot?'<div class="sfinfo">Elige departamento, ciudad y productos para ver el precio de cada transportadora.</div>':SUB.cot.ok===false?'<div class="sfwarn">No pude cotizar en vivo con Dropi ('+E(SUB.cot.motivo||'sin respuesta')+'). Puedes elegir la transportadora igual y Dropi cobra el envío al crear.</div>':'';
