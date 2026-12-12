@@ -1193,10 +1193,10 @@ function subHab(){
 }
 function subFavLista(){
   // Favoritos = los que lee Dropi (a=favs) + los de tu lista guardada en Admin Dropi (Productos favoritos).
-  const out=[],vistos=new Set(),add=(n,id,prov)=>{n=String(n||'').trim();if(!n)return;const k=n.toLowerCase();if(vistos.has(k))return;vistos.add(k);out.push({n,id:id?String(id):'',prov:prov||''})};
+  const out=[],vistos=new Map(),add=(n,id,prov,pr)=>{n=String(n||'').trim();if(!n)return;const k=n.toLowerCase();if(vistos.has(k)){const o=vistos.get(k);if(pr&&!o.pr)o.pr=pr;if(!o.id&&id)o.id=String(id);return}const o={n,id:id?String(id):'',prov:prov||'',pr:pr||null};vistos.set(k,o);out.push(o)};
   try{if(typeof FAVD!=='undefined'&&FAVD&&FAVD.favs)FAVD.favs.forEach(x=>add(x.n,x.id,x.prov))}catch(e){}
   try{(PROV&&PROV.favs||[]).forEach(f=>add(f.n,f.d,f.p))}catch(e){}
-  (SUB.favApi||[]).forEach(x=>add(x.n,x.id,x.prov));
+  (SUB.favApi||[]).forEach(x=>add(x.n,x.id,x.prov,x.pr));
   return out
 }
 function subFavs(){
@@ -1205,14 +1205,14 @@ function subFavs(){
     el.innerHTML=L.length?'<div class="subfg">'+L.map((p,i)=>'<button type="button" class="subf'+((SUB.favSel||[]).includes(i)?' on':'')+'" data-fav="'+i+'" title="Marcar favorito"><b>'+E(p.n)+'</b>'+(p.id?'<span class="fid">ID: '+E(p.id)+'</span>':'')+(p.prov?'<span class="small">'+E(p.prov)+'</span>':'')+'</button>').join('')+'</div>':'<div class="small">No encontré favoritos. Márcalos con la estrella en Dropi, o agrégalos en la pestaña ⭐ Productos favoritos, y usa el buscador de abajo.</div>'};
   pinta();
   if(SUB.favApi)return;
-  api('a=favs&lite=1').then(j=>{SUB.favApi=(j&&j.favs||[]).map(x=>({n:x.n,id:x.id,prov:x.prov}));pinta()}).catch(()=>{SUB.favApi=[];pinta()})
+  api('a=favs&lite=1').then(j=>{SUB.favApi=(j&&j.favs||[]).map(x=>({n:x.n,id:x.id,prov:x.prov,pr:x.pr}));pinta()}).catch(()=>{SUB.favApi=[];pinta()})
 }
 async function subFavAgregar(i,btn){
   const f=(SUB.favl||[])[i];if(!f)return;
   const antes=btn.innerHTML;btn.disabled=true;btn.innerHTML='<b>'+E(f.n)+'</b><span class="small">Cargando…</span>';
   try{
-    let p=null;
-    if(f.id){const j=await api('a=sp&op=prod&id='+encodeURIComponent(f.id));p=(j.items||[])[0]||null}
+    let p=f.pr&&f.pr.id!=null?f.pr:null; /* el favorito ya trae sus datos: no se vuelve a llamar a Dropi */
+    if(!p&&f.id){const j=await api('a=sp&op=prod&id='+encodeURIComponent(f.id));p=(j.items||[])[0]||null}
     if(!p){const j=await api('a=sp&op=prod&q='+encodeURIComponent(f.n.slice(0,60)));const L=j.items||[];p=L.find(x=>String(x.id)===f.id)||L.find(x=>x.nombre.toLowerCase()===f.n.toLowerCase())||L[0]||null}
     if(!p){$('#s-msg').textContent='No encontré «'+f.n+'» en Dropi para agregarlo.';return false}
     SUB.items.push(subNuevo(p));subLineas();subCarrList();subResumen();subCotizaSoon();$('#s-msg').textContent='';return true

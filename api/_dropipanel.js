@@ -130,7 +130,7 @@ async function favoritos(lite) {
       const u = (r.user && typeof r.user === "object" ? r.user : null) || {};
       const cat = Array.isArray(r.categories) && r.categories[0] ? r.categories[0].name || "" : "";
       const st = Array.isArray(r.warehouse_product) ? r.warehouse_product.reduce((a, w) => a + (num(w.stock) || 0), 0) : r.stock;
-      out.push({ id: String(r.id), n: String(r.name).slice(0, 120), prov: nomProv(r, u)[0], alt: nomProv(r, u).slice(1).join(" · ").slice(0, 120), sid: String(u.id != null ? u.id : r.user_id != null ? r.user_id : ""), tel: telProv(r), cat: String(cat).slice(0, 40), costo: num(r.sale_price), sug: num(r.suggested_price), stock: st == null ? null : num(st) });
+      out.push({ id: String(r.id), n: String(r.name).slice(0, 120), prov: nomProv(r, u)[0], alt: nomProv(r, u).slice(1).join(" · ").slice(0, 120), sid: String(u.id != null ? u.id : r.user_id != null ? r.user_id : ""), tel: telProv(r), cat: String(cat).slice(0, 40), costo: num(r.sale_price), sug: num(r.suggested_price), stock: st == null ? null : num(st), pr: mapProd(r) });
     }
     if (L.length < 50 || !nuevos) break;
   }
