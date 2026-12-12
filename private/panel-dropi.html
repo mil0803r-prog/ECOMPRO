@@ -64,7 +64,7 @@
   .subk,.subr{padding:11px 12px}
 }
 .sub2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:6px}
-.subfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:6px;max-height:260px;overflow:auto}.subf{text-align:left;display:flex;flex-direction:column;gap:3px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--tx);font:inherit;cursor:pointer}.subf:hover{border-color:var(--accent);background:var(--accentsoft)}.subf b{font-size:13.5px}
+.subst{border:1px solid var(--accent,#3b82f6);background:transparent;color:inherit;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;cursor:pointer}.subst.on{background:var(--accent,#3b82f6);color:#fff}.subf.on{border-color:var(--accent,#3b82f6);box-shadow:0 0 0 2px var(--accent,#3b82f6) inset;background:rgba(59,130,246,.16)}.subfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:6px;max-height:260px;overflow:auto}.subf{text-align:left;display:flex;flex-direction:column;gap:3px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--tx);font:inherit;cursor:pointer}.subf:hover{border-color:var(--accent);background:var(--accentsoft)}.subf b{font-size:13.5px}
 .subrv{margin-top:10px;padding:12px;border:2px dashed var(--accent);border-radius:12px;background:var(--card)}
   *{box-sizing:border-box}
   body{margin:0;background:radial-gradient(1200px 600px at 80% -5%,rgba(99,102,241,.10),transparent 60%),linear-gradient(170deg,var(--bg),var(--bg2));
@@ -882,7 +882,7 @@ function subPinta(){
    '<div id="s-ofiw" style="display:none"></div>'+fi('s-dir','Dirección y complementos')+fi('s-mail','Correo electrónico','inputmode="email"')+fi('s-ptd','Tienda (ID, opcional)')+
    '<label class="subtg2"><input type="checkbox" id="s-notck"> ¿Desea agregar notas para el proveedor?</label><textarea id="s-not" rows="2" placeholder="Notas para el proveedor" style="display:none;width:100%"></textarea>'+
    '<details class="subdet"><summary>Más datos del cliente (opcional)</summary><div class="sub2">'+f('s-ced','Cédula','','inputmode="numeric"')+f('s-bar','Barrio','')+'</div></details>'+
-   '<div class="sec">Seleccionar productos</div><div class="small" style="margin:0 0 4px">⭐ Tus favoritos (toca uno para agregarlo)</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div><div id="s-lin"></div>'+
+   '<div class="sec" style="display:flex;align-items:center;justify-content:space-between;gap:8px">Seleccionar productos<button type="button" id="s-star" class="subst" aria-pressed="false" title="Ver mis favoritos">☆ Favoritos</button></div><div id="s-favw" style="display:none"><div class="small" style="margin:0 0 4px">Toca los favoritos que quieras y pulsa Guardar.</div><div id="s-fav"><div class="small">Cargando favoritos…</div></div><div class="row" style="margin:6px 0 0"><button class="btn gold" id="s-favok" type="button" style="flex:1">Guardar</button><button class="btn" id="s-favno" type="button">Cancelar</button></div></div><div id="s-lin"></div>'+
    '<div class="row"><button class="btn" id="s-addb" type="button" style="flex:1;border-color:var(--accent)">⊕ Agregar producto</button></div>'+
    '<div id="s-add" style="display:none"><div class="row" style="margin-top:8px"><input id="s-bus" placeholder="O busca el producto en Dropi por nombre" style="flex:1;min-width:220px" autocomplete="off"><span class="small" id="s-bmsg"></span></div><div id="s-res"></div></div>'+
    '<div class="sec">Seleccione una transportadora:</div>'+
@@ -896,6 +896,13 @@ function subPinta(){
   subLineas();subCarrList();subResumen();subFavs();
   $('#s-dep').onchange=()=>{subCiudades();subCotizaSoon()};
   $('#s-notck').onchange=e=>{$('#s-not').style.display=e.target.checked?'block':'none'};
+  const favAbre=v=>{$('#s-favw').style.display=v?'block':'none';const st=$('#s-star');st.setAttribute('aria-pressed',v?'true':'false');st.textContent=(v?'★':'☆')+' Favoritos';st.classList.toggle('on',v);if(!v)SUB.favSel=[];else{SUB.favSel=[];subFavs()}};
+  $('#s-star').onclick=()=>favAbre($('#s-favw').style.display==='none');
+  $('#s-favno').onclick=()=>favAbre(false);
+  $('#s-favok').onclick=async()=>{const L=(SUB.favSel||[]).slice();if(!L.length){$('#s-msg').textContent='Toca al menos un favorito y pulsa Guardar.';return}
+    const bt=$('#s-favok');bt.disabled=true;bt.textContent='Guardando…';
+    for(const i of L){await subFavAgregar(i,document.createElement('button'))}
+    bt.disabled=false;bt.textContent='Guardar';favAbre(false)};
   $('#s-addb').onclick=()=>{const a=$('#s-add');a.style.display=a.style.display==='none'?'block':'none'};
   $('#s-bus').oninput=e=>{clearTimeout(subPinta.t);const q=e.target.value.trim();if(q.length<2){$('#s-res').innerHTML='';return}subPinta.t=setTimeout(()=>subBuscar(q),350)};
   document.querySelectorAll('.subr').forEach(l=>l.onclick=()=>{SUB.pago=l.dataset.pago;document.querySelectorAll('.subr').forEach(x=>{x.classList.toggle('on',x===l);x.querySelector('input').checked=x===l});subCotizaSoon();subResumen()});
@@ -914,7 +921,7 @@ function subFavLista(){
 }
 function subFavs(){
   const pinta=()=>{const L=SUB.favl=subFavLista();const el=$('#s-fav');if(!el)return;
-    el.innerHTML=L.length?'<div class="subfg">'+L.map((p,i)=>'<button type="button" class="subf" data-fav="'+i+'" title="Agregar al pedido"><b>'+E(p.n)+'</b>'+(p.prov?'<span class="small">'+E(p.prov)+'</span>':'')+'</button>').join('')+'</div>':'<div class="small">No encontré favoritos. Márcalos con la estrella en Dropi, o agrégalos en la pestaña ⭐ Productos favoritos, y usa el buscador de abajo.</div>'};
+    el.innerHTML=L.length?'<div class="subfg">'+L.map((p,i)=>'<button type="button" class="subf'+((SUB.favSel||[]).includes(i)?' on':'')+'" data-fav="'+i+'" title="Marcar favorito"><b>'+E(p.n)+'</b>'+(p.prov?'<span class="small">'+E(p.prov)+'</span>':'')+'</button>').join('')+'</div>':'<div class="small">No encontré favoritos. Márcalos con la estrella en Dropi, o agrégalos en la pestaña ⭐ Productos favoritos, y usa el buscador de abajo.</div>'};
   pinta();
   if(SUB.favApi)return;
   api('a=favs').then(j=>{SUB.favApi=(j&&j.favs||[]).map(x=>({n:x.n,id:x.id,prov:x.prov}));pinta()}).catch(()=>{SUB.favApi=[];pinta()})
@@ -1013,7 +1020,7 @@ function subOficina(){
 }
 $('#tab-sub').addEventListener('click',e=>{
   const mk=(p)=>{if(p){SUB.items.push(subNuevo(p));subLineas();subCarrList();subResumen();subCotizaSoon();$('#s-add').style.display='none';$('#s-bus').value='';$('#s-res').innerHTML=''}};
-  const af=e.target.closest('[data-fav]');if(af){subFavAgregar(+af.dataset.fav,af);return}
+  const af=e.target.closest('[data-fav]');if(af){const k=+af.dataset.fav;SUB.favSel=SUB.favSel||[];const q=SUB.favSel.indexOf(k);if(q<0)SUB.favSel.push(k);else SUB.favSel.splice(q,1);af.classList.toggle('on',q<0);return}
   const a=e.target.closest('[data-add]');if(a){mk(SUB.res[+a.dataset.add]);return}
   const d=e.target.closest('[data-dup]');if(d){const b=SUB.items[+d.dataset.dup];SUB.items.splice(+d.dataset.dup+1,0,Object.assign({},b,{variacion:''}));subLineas();subResumen();subCotizaSoon();return}
   const x=e.target.closest('[data-x]');if(x){SUB.items.splice(+x.dataset.x,1);subLineas();subResumen();subCotizaSoon();return}
