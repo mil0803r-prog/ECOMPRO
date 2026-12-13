@@ -59,9 +59,9 @@ async function cuenta(id, desde, hasta) {
   });
   const AS = {}; anuns.forEach((a) => (AS[a.id] = a));
   const visto = new Set();
-  const anun = anunIns.map((x) => { visto.add(x.ad_id); const a = AS[x.ad_id] || {}; return Object.assign({ id: x.ad_id, nombre: x.ad_name || a.name || x.ad_id, estado: a.effective_status || "", conjunto: (J[x.adset_id] || {}).nombre || (S[x.adset_id] || {}).name || "", destino: destDe(x.adset_id) }, fila(x)); });
+  const anun = anunIns.map((x) => { visto.add(x.ad_id); const a = AS[x.ad_id] || {}; return Object.assign({ id: x.ad_id, nombre: x.ad_name || a.name || x.ad_id, estado: a.effective_status || "", conjId: x.adset_id, conjunto: (J[x.adset_id] || {}).nombre || (S[x.adset_id] || {}).name || "", destino: destDe(x.adset_id) }, fila(x)); });
   // Los anuncios sin gasto en estas fechas (pausados, archivados, sin entrega) también salen, con ceros.
-  anuns.forEach((a) => { if (!visto.has(a.id)) anun.push(Object.assign({ id: a.id, nombre: a.name || a.id, estado: a.effective_status || "", conjunto: (S[a.adset_id] || {}).name || "", destino: destDe(a.adset_id) }, fila({}))); });
+  anuns.forEach((a) => { if (!visto.has(a.id)) anun.push(Object.assign({ id: a.id, nombre: a.name || a.id, estado: a.effective_status || "", conjId: a.adset_id, conjunto: (S[a.adset_id] || {}).name || "", destino: destDe(a.adset_id) }, fila({}))); });
   anun.sort((a, b) => b.gasto - a.gasto || String(a.nombre).localeCompare(String(b.nombre)));
   // Lo mismo para conjuntos y campañas sin gasto en el rango.
   sets.forEach((s) => { if (!J[s.id]) J[s.id] = Object.assign({ id: s.id, nombre: s.name || s.id, campId: s.campaign_id, estado: s.effective_status || "", destino: destDe(s.id) }, fila({})); });
