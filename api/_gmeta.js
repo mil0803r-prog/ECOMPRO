@@ -41,7 +41,7 @@ async function cuenta(id, desde, hasta) {
     graph(act + "/campaigns", { fields: "id,name,objective,daily_budget,effective_status", effective_status: TODOS }).catch(() => []),
     graph(act + "/insights", { level: "adset", fields: "adset_id,adset_name,campaign_id,campaign_name," + CAMPOS, time_range: rango }).catch(() => []),
     graph(act + "/insights", { level: "account", fields: CAMPOS, time_increment: "1", time_range: rango }).catch(() => []),
-    graph(act + "/ads", { fields: "id,name,adset_id,effective_status", effective_status: TODOS, limit: "300" }).catch(() => []),
+    graph(act + "/ads", { fields: "id,name,adset_id,effective_status,status", effective_status: TODOS, limit: "300" }).catch(() => []),
     graph(act + "/insights", { level: "ad", fields: "ad_id,ad_name,adset_id," + CAMPOS, time_range: rango, limit: "300" }).catch(() => []),
     graph(act + "/insights", { level: "account", breakdowns: "region", fields: CAMPOS, time_range: rango, limit: "200" }).catch(() => []),
   ]);
@@ -59,9 +59,9 @@ async function cuenta(id, desde, hasta) {
   });
   const AS = {}; anuns.forEach((a) => (AS[a.id] = a));
   const visto = new Set();
-  const anun = anunIns.map((x) => { visto.add(x.ad_id); const a = AS[x.ad_id] || {}; return Object.assign({ id: x.ad_id, nombre: x.ad_name || a.name || x.ad_id, estado: a.effective_status || "", conjId: x.adset_id, conjunto: (J[x.adset_id] || {}).nombre || (S[x.adset_id] || {}).name || "", destino: destDe(x.adset_id) }, fila(x)); });
+  const anun = anunIns.map((x) => { visto.add(x.ad_id); const a = AS[x.ad_id] || {}; return Object.assign({ id: x.ad_id, nombre: x.ad_name || a.name || x.ad_id, estado: a.effective_status || "", propio: a.status || "", cid: id, conjId: x.adset_id, conjunto: (J[x.adset_id] || {}).nombre || (S[x.adset_id] || {}).name || "", destino: destDe(x.adset_id) }, fila(x)); });
   // Los anuncios sin gasto en estas fechas (pausados, archivados, sin entrega) también salen, con ceros.
-  anuns.forEach((a) => { if (!visto.has(a.id)) anun.push(Object.assign({ id: a.id, nombre: a.name || a.id, estado: a.effective_status || "", conjId: a.adset_id, conjunto: (S[a.adset_id] || {}).name || "", destino: destDe(a.adset_id) }, fila({}))); });
+  anuns.forEach((a) => { if (!visto.has(a.id)) anun.push(Object.assign({ id: a.id, nombre: a.name || a.id, estado: a.effective_status || "", propio: a.status || "", cid: id, conjId: a.adset_id, conjunto: (S[a.adset_id] || {}).name || "", destino: destDe(a.adset_id) }, fila({}))); });
   anun.sort((a, b) => b.gasto - a.gasto || String(a.nombre).localeCompare(String(b.nombre)));
   // Lo mismo para conjuntos y campañas sin gasto en el rango.
   sets.forEach((s) => { if (!J[s.id]) J[s.id] = Object.assign({ id: s.id, nombre: s.name || s.id, campId: s.campaign_id, estado: s.effective_status || "", destino: destDe(s.id) }, fila({})); });
@@ -129,4 +129,24 @@ async function salud(chequeos) {
   if (r.waba.id && r.waba.token) { try { const w = await graph(process.env.WABA_ID, { fields: "name" }, process.env.WABA_TOKEN || MTOKEN(), true); r.waba.ok = !!(w && w.name !== undefined ? true : w && w.id); r.waba.nombre = String((w && w.name) || "").slice(0, 40); } catch (e) { r.waba.ok = false; r.waba.motivo = String(e.message || e).slice(0, 120); } }
   return r;
 }
-module.exports = { resumen, waba, salud };
+// Activar o pausar UN anuncio en Meta (el interruptor de las tablas). Solo anuncios de las cuentas configuradas.
+async function cambiarEstado(adId, activar) {
+  const tok = MTOKEN();
+  if (!tok) throw Object.assign(new Error("Falta conectar Meta (META_ACCESS_TOKEN)."), { corto: true });
+  adId = String(adId || "");
+  if (!/^\d{5,25}$/.test(adId)) throw Object.assign(new Error("Anuncio no válido."), { corto: true });
+  const info = await graph(adId, { fields: "account_id,name,status,effective_status" }, tok, true);
+  if (!info || !CUENTAS().includes(String(info.account_id || ""))) throw Object.assign(new Error("Ese anuncio no es de una de tus cuentas de Meta."), { corto: true });
+  const nuevo = activar ? "ACTIVE" : "PAUSED";
+  const r = await fetch("https://graph.facebook.com/" + GV + "/" + adId, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ status: nuevo, access_token: tok }).toString(), signal: AbortSignal.timeout(25000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) {
+    const er = j.error || {}, c = er.code;
+    const m = (c === 200 || c === 10 || c === 3 || c === 294) ? "El token de Meta no tiene permiso para cambiar anuncios (necesita ads_management y la cuenta asignada al usuario del sistema). Meta dice: " + String(er.message || "").slice(0, 120) : String(er.error_user_msg || er.message || "Meta respondió HTTP " + r.status).slice(0, 200);
+    throw Object.assign(new Error(m), { corto: true });
+  }
+  const dsp = await graph(adId, { fields: "status,effective_status" }, tok, true).catch(() => ({}));
+  CACHE.clear();
+  return { ok: true, id: adId, nombre: info.name || "", status: dsp.status || nuevo, estado: dsp.effective_status || nuevo };
+}
+module.exports = { resumen, waba, salud, cambiarEstado };

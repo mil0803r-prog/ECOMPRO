@@ -95,6 +95,10 @@ header{align-items:center;gap:10px 14px}
 .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13.5px;font-weight:700;background:var(--card)}
 .chip.red{border-color:var(--red);color:var(--red);background:var(--redbg)}.chip.yel{border-color:var(--yellow);color:var(--yellow);background:var(--yellowbg)}
 .chip.blu{border-color:var(--blue);color:var(--blue);background:var(--bluebg)}.chip.grn{border-color:var(--green);color:var(--green);background:var(--greenbg)}
+.msw{position:relative;width:42px;height:24px;border-radius:99px;border:1px solid var(--line);background:var(--card2,#cfd6dd);cursor:pointer;padding:0;transition:background .15s}
+.msw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .15s}
+.msw.on{background:var(--green);border-color:var(--green)}.msw.on::after{transform:translateX(18px)}
+.msw:disabled{opacity:.45;cursor:not-allowed}.msw.cargando{opacity:.6;cursor:wait}
 .chip.on{outline:2px solid var(--gold)}
 .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;margin:6px 0}
 .tabs button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
@@ -871,7 +875,8 @@ async function tMetaAlm(){
 async function tMeta(){
   $('#tab').innerHTML='<div class="card"><b>Pauta Meta</b><div class="small">Leyendo Meta…</div></div>';
   const r=rango(),h=hoy(),de=(MT.de&&MT.ha)?MT.de:(r.d>'2000'?r.d:addD(h,-29)),a=(MT.de&&MT.ha)?MT.ha:(r.h<h?r.h:h);
-  let j=null;try{j=DEMO?demoGmeta():await api('a=gmeta&from='+de+'&to='+a+(MT.forzar?'&f=1':''))}catch(e){}
+  let j=null;if(MT.reuse&&MT.j){j=MT.j;MT.reuse=false}else{try{j=DEMO?demoGmeta():await api('a=gmeta&from='+de+'&to='+a+(MT.forzar?'&f=1':''))}catch(e){}}
+  MT.j=j;
   if(!j||j.sinToken||!(j.cuentas||[]).length){MT.vivo=false;return tMetaAlm()}
   MT.vivo=true;MT.forzar=false;
   if(CO&&!MT.trm){try{MT.trm=await api('a=trm')}catch(e){MT.trm={trm:0}}}
@@ -969,6 +974,13 @@ function ctrC(ctr,imp){
   const e=!imp?'':ctr>=1.5?'🟢':ctr>=0.8?'🟡':'🔴';
   return '<span style="color:'+c+';font-weight:700" title="'+(ctr>=1.5?'CTR bueno (1,5 % o más)':ctr>=0.8?'CTR regular (0,8 % a 1,5 %)':'CTR bajo (menos de 0,8 %)')+'">'+(e?e+' ':'')+ctr.toFixed(2)+'%</span>';
 }
+/* Interruptor de activar / pausar un anuncio: encendido si está activo, apagado si no */
+function metaSw(m){
+  const on=m.estado==='ACTIVE',par=/^(ADSET_PAUSED|CAMPAIGN_PAUSED)$/.test(m.estado||''),arch=/^(ARCHIVED|DELETED)$/.test(m.estado||'');
+  const bloq=par||arch||!m.id;
+  const tit=on?'Activo: toca para pausar':par?'Pausado por su '+(m.estado==='ADSET_PAUSED'?'conjunto':'campaña')+': actívalo desde allá':arch?'Archivado en Meta: no se puede activar desde aquí':'Pausado: toca para activar';
+  return '<button type="button" class="msw'+(on?' on':'')+'" data-sw="'+E(m.id||'')+'" data-swn="'+E(m.nombre)+'" data-swon="'+(on?1:0)+'" role="switch" aria-checked="'+on+'" aria-label="'+E(tit)+' · '+E(m.nombre)+'" title="'+E(tit)+'"'+(bloq?' disabled':'')+'></button>';
+}
 function metaFilas(cu){
   const T=MT.tab;let R=[];
   cu.forEach(c=>{const L=T==='camp'?c.camp:T==='conj'?c.conj:T==='anun'?c.anun:T==='reg'?c.reg:c.dia;(L||[]).forEach(x=>R.push(Object.assign({cta:c.nombre,f:c.f},x,{nombre:x.nombre||x.region||x.d||'—'})))});
@@ -988,14 +1000,25 @@ function metaExplorer(cu){
   const filt=T==='camp'||T==='conj'||T==='anun';
   return '<div class="card" style="margin-top:10px"><div class="row" style="margin:0">'+[['camp','Campañas'],['conj','Conjuntos'],['anun','Anuncios'],['reg','Regiones'],['dia','Días']].map(x=>'<button class="chip '+(T===x[0]?'on':'')+'" data-mt="'+x[0]+'" type="button">'+x[1]+'</button>').join('')+'</div>'+
    (T==='anun'&&MT.cj?'<div class="row" style="margin-top:8px"><span class="chip blu">Conjunto: <b>'+E(MT.cj.nombre)+'</b></span><button class="chip" id="mcjx" type="button">✕ Ver todos los anuncios</button></div>':'')+'<div class="row" style="margin-top:8px"><input id="mq" placeholder="Buscar por nombre..." value="'+E(MT.q)+'" style="flex:1 1 220px">'+metaEstado(filt)+'<select id="mo">'+[['gasto','Mayor gasto'],['compras','Más compras'],['res','Más resultados'],['roas','Mejor ROAS'],['cpa','Menor costo por compra']].map(x=>'<option value="'+x[0]+'" '+(MT.ord===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select><label class="small"><input type="checkbox" id="ms" '+(MT.solo?'checked':'')+'> Solo con gasto</label></div>'+
-   '<div class="tbl"><table><thead><tr><th>'+({camp:'Campaña',conj:'Conjunto',anun:'Anuncio',reg:'Región',dia:'Día'})[T]+'</th><th>Cuenta</th><th class="n">Gasto</th><th class="n">Impresiones</th><th class="n">Clics</th><th class="n">CTR</th><th class="n">Resultados</th><th class="n">Costo/res.</th><th class="n">Compras</th><th class="n">Costo/compra</th><th class="n">ROAS</th></tr></thead><tbody>'+
-   (R.length?R.slice(0,2000).map(m=>'<tr><td>'+(T==='conj'&&m.id?'<a href="#" data-cj="'+E(m.id)+'" data-cn="'+E(m.nombre)+'" title="Ver solo los anuncios de este conjunto" style="color:inherit;text-decoration:underline dotted;text-underline-offset:3px">'+E(m.nombre)+'</a>':E(m.nombre))+(m.estado==='ACTIVE'?' <span class="chip grn">activo</span>':'')+(m.destino?' <span class="small">'+E(m.destino)+'</span>':'')+(m.conjunto?'<div class="small">'+E(m.conjunto)+'</div>':'')+'</td><td class="small">'+E(m.cta)+'</td><td class="n">'+money(m.sp)+'</td><td class="n">'+fN(m.imp)+'</td><td class="n">'+fN(m.clics)+'</td><td class="n">'+ctrC(m.ctr,m.imp)+'</td><td class="n">'+fN(m.res)+'</td><td class="n">'+(m.cres==null?'–':money(m.cres))+'</td><td class="n">'+fN(m.compras)+'</td><td class="n">'+(m.cpa==null?'–':money(m.cpa))+'</td><td class="n">'+(m.roas==null?'–':fm(m.roas)+'x')+'</td></tr>').join('')+'<tr><td><b>Total</b></td><td></td><td class="n"><b>'+money(tot.sp)+'</b></td><td class="n"><b>'+fN(tot.imp)+'</b></td><td class="n"><b>'+fN(tot.clics)+'</b></td><td class="n"><b>'+(tot.imp?ctrC(tot.clics/tot.imp*100,tot.imp):'–')+'</b></td><td class="n"><b>'+fN(tot.res)+'</b></td><td class="n"><b>'+(tot.res?money(tot.sp/tot.res):'–')+'</b></td><td class="n"><b>'+fN(tot.c)+'</b></td><td class="n"><b>'+(tot.c?money(tot.sp/tot.c):'–')+'</b></td><td class="n"><b>'+(tot.sp?fm(tot.v/tot.sp)+'x':'–')+'</b></td></tr>':'<tr><td colspan="11" class="small">Sin datos con ese filtro.</td></tr>')+'</tbody></table></div></div>';
+   '<div class="tbl"><table><thead><tr><th>'+({camp:'Campaña',conj:'Conjunto',anun:'Anuncio',reg:'Región',dia:'Día'})[T]+'</th><th>Cuenta</th><th class="n">Gasto</th><th class="n">Impresiones</th><th class="n">Clics</th><th class="n">CTR</th><th class="n">Resultados</th><th class="n">Costo/res.</th><th class="n">Compras</th><th class="n">Costo/compra</th><th class="n">ROAS</th>'+(T==='anun'?'<th>Activo</th>':'')+'</tr></thead><tbody>'+
+   (R.length?R.slice(0,2000).map(m=>'<tr><td>'+(T==='conj'&&m.id?'<a href="#" data-cj="'+E(m.id)+'" data-cn="'+E(m.nombre)+'" title="Ver solo los anuncios de este conjunto" style="color:inherit;text-decoration:underline dotted;text-underline-offset:3px">'+E(m.nombre)+'</a>':E(m.nombre))+(m.estado==='ACTIVE'?' <span class="chip grn">activo</span>':'')+(m.destino?' <span class="small">'+E(m.destino)+'</span>':'')+(m.conjunto?'<div class="small">'+E(m.conjunto)+'</div>':'')+'</td><td class="small">'+E(m.cta)+'</td><td class="n">'+money(m.sp)+'</td><td class="n">'+fN(m.imp)+'</td><td class="n">'+fN(m.clics)+'</td><td class="n">'+ctrC(m.ctr,m.imp)+'</td><td class="n">'+fN(m.res)+'</td><td class="n">'+(m.cres==null?'–':money(m.cres))+'</td><td class="n">'+fN(m.compras)+'</td><td class="n">'+(m.cpa==null?'–':money(m.cpa))+'</td><td class="n">'+(m.roas==null?'–':fm(m.roas)+'x')+'</td>'+(T==='anun'?'<td>'+metaSw(m)+'</td>':'')+'</tr>').join('')+'<tr><td><b>Total</b></td><td></td><td class="n"><b>'+money(tot.sp)+'</b></td><td class="n"><b>'+fN(tot.imp)+'</b></td><td class="n"><b>'+fN(tot.clics)+'</b></td><td class="n"><b>'+(tot.imp?ctrC(tot.clics/tot.imp*100,tot.imp):'–')+'</b></td><td class="n"><b>'+fN(tot.res)+'</b></td><td class="n"><b>'+(tot.res?money(tot.sp/tot.res):'–')+'</b></td><td class="n"><b>'+fN(tot.c)+'</b></td><td class="n"><b>'+(tot.c?money(tot.sp/tot.c):'–')+'</b></td><td class="n"><b>'+(tot.sp?fm(tot.v/tot.sp)+'x':'–')+'</b></td>'+(T==='anun'?'<td></td>':'')+'</tr>':'<tr><td colspan="11" class="small">Sin datos con ese filtro.</td></tr>')+'</tbody></table></div></div>';
 }
 function metaBind(){
   const t=$('#tab');
   t.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{MT.tab=b.dataset.mt;MT.cj=null;tMetaV()});
   t.querySelectorAll('[data-cj]').forEach(a=>a.onclick=ev=>{ev.preventDefault();MT.cj={id:a.dataset.cj,nombre:a.dataset.cn};MT.tab='anun';MT.est='todos';MT.q='';tMetaV()});
   const cx=$('#mcjx');if(cx)cx.onclick=()=>{MT.cj=null;tMetaV()};
+  t.querySelectorAll('[data-sw]').forEach(b=>b.onclick=async()=>{
+    const on=b.dataset.swon==='1',nom=b.dataset.swn||b.dataset.sw;
+    if(!confirm((on?'¿Pausar':'¿Activar')+' el anuncio «'+nom+'» en Meta?'))return;
+    b.disabled=true;b.classList.add('cargando');
+    try{
+      const r=await post('a=gmeta',{id:b.dataset.sw,activar:!on});
+      const nuevo=r.estado||(on?'PAUSED':'ACTIVE');
+      ((MT.j&&MT.j.cuentas)||[]).forEach(c=>(c.anun||[]).forEach(x=>{if(x.id===b.dataset.sw){x.estado=nuevo;x.propio=r.status||nuevo}}));
+      MT.reuse=true;tMetaV();msg((nuevo==='ACTIVE'?'Anuncio activado: ':'Anuncio pausado: ')+nom);
+    }catch(e){b.disabled=false;b.classList.remove('cargando');msg('No se pudo cambiar el anuncio: '+e.message,true)}
+  });
   t.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{MT.gm=b.dataset.gm;tMetaV()});
   const q=$('#mq');if(q)q.onchange=()=>{MT.q=q.value;tMetaV()};
   t.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{MT.est=b.dataset.me;MT.vivo===false?tMetaAlm():tMetaV()});
@@ -1015,6 +1038,7 @@ $('#ok').onclick=async()=>{try{const p=await Notification.requestPermission();ms
 const DEMOKV={};
 let DEMOGAN=0;
 function demoApi(path,opt){
+  if(/a=gmeta/.test(path)&&opt&&opt.method==='POST'){const b=JSON.parse(opt.body||'{}');return Promise.resolve({ok:true,id:b.id,status:b.activar?'ACTIVE':'PAUSED',estado:b.activar?'ACTIVE':'PAUSED'})}
   if(/a=ghist/.test(path)){const old=(opt&&opt.method==='POST')?{ok:true}:{items:[[9000001,'ENTREGADO','entregado','2026-08-01 10:00:00',89900,35000,0,'CON RECAUDO','SHOPIFY','CALI','VALLE','ENVIA','3000000005','Botella Térmica Nova'],[9000002,'PENDIENTE','proceso',new Date().toISOString().slice(0,10)+' 08:00:00',89900,0,0,'CON RECAUDO','','CALI','VALLE','','3000000006','Lámpara Aurora']]};return Promise.resolve(old)}
   if(/a=gganancia/.test(path)){const ids=JSON.parse(opt.body).ids;DEMOGAN++;const vals={};const lim=DEMOGAN===1?Math.floor(ids.length/2):ids.length;ids.slice(0,lim).forEach(id=>{const o=DEMOORD.find(x=>String(x.id)===String(id));if(o)vals[id]=[Math.round(o.total*.38),o.fl||15900,o.group==='entregado'?Math.round(o.total*.38):0]});return Promise.resolve({vals,faltan:ids.length-lim,retry:0})}
   if(/a=trm/.test(path))return Promise.resolve({trm:4100.5,desde:'2026-12-01'});

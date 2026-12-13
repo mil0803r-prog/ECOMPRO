@@ -849,6 +849,14 @@ async function handle0(req, send, res) {
       return send(200, { items: out });
     }
     if (a === "trm" && req.method === "GET") return send(200, await trm());
+    if (a === "gmeta" && req.method === "POST") {
+      const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+      try {
+        const r = await require("./_gmeta").cambiarEstado(b.id, b.activar === true);
+        if (RURL && RTOK) { try { await redis(["DEL", "golden_gmeta"]); } catch (e) {} }
+        return send(200, r);
+      } catch (e) { return send(200, { ok: false, error: String((e && e.message) || e).slice(0, 300) }); }
+    }
     if (a === "gmeta" && req.method === "GET") {
       const f = okDate(u.searchParams.get("from")) || new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), t = okDate(u.searchParams.get("to")) || new Date().toISOString().slice(0, 10);
       // solo=1: lee lo último guardado SIN consultar a Meta (así recargar la página no gasta consultas).
