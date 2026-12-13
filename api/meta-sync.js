@@ -111,15 +111,18 @@ function fila(x, idKey) {
   return [d, x[idKey], num(x.spend), parseInt(x.impressions, 10) || 0, parseInt(x.inline_link_clicks, 10) || 0, cv, pu];
 }
 
+// Todos los estados, incluidos archivados, para que no falte ningún anuncio, conjunto ni campaña en las tablas.
+const TODOS_ESTADOS = JSON.stringify(["ACTIVE", "PAUSED", "CAMPAIGN_PAUSED", "ADSET_PAUSED", "ARCHIVED", "PENDING_REVIEW", "DISAPPROVED", "PREAPPROVED", "PENDING_BILLING_INFO", "IN_PROCESS", "WITH_ISSUES"]);
+
 async function cuenta(id, since, until) {
   const act = "act_" + id;
   const tr = JSON.stringify({ since, until });
   const ins = (level, idKey) =>
     graph(act + "/insights", { level, time_increment: "1", time_range: tr, fields: "date_start,spend,impressions,inline_link_clicks,actions," + idKey }).then((l) => l.map((x) => fila(x, idKey)).filter((r) => r[2] || r[3] || r[5] || r[6]));
   const [camp, conj, anun, fc, fj, fa, ac] = await Promise.all([
-    graph(act + "/campaigns", { fields: "id,name,effective_status" }),
-    graph(act + "/adsets", { fields: "id,name,effective_status,campaign_id" }),
-    graph(act + "/ads", { fields: "id,name,effective_status,adset_id" }),
+    graph(act + "/campaigns", { fields: "id,name,effective_status", effective_status: TODOS_ESTADOS }),
+    graph(act + "/adsets", { fields: "id,name,effective_status,campaign_id", effective_status: TODOS_ESTADOS }),
+    graph(act + "/ads", { fields: "id,name,effective_status,adset_id", effective_status: TODOS_ESTADOS }),
     ins("campaign", "campaign_id"),
     ins("adset", "adset_id"),
     ins("ad", "ad_id"),

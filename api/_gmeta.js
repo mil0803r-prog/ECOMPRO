@@ -12,7 +12,7 @@ async function graph(path, params, tok, sinLimit) {
   const out = [];
   const base = { access_token: tok || MTOKEN() }; if (!sinLimit) base.limit = "500";
   let url = "https://graph.facebook.com/" + GV + "/" + path + "?" + new URLSearchParams(Object.assign(base, params)).toString();
-  for (let i = 0; i < 6 && url; i++) {
+  for (let i = 0; i < 20 && url; i++) {
     const r = await fetch(url, { signal: AbortSignal.timeout(25000) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.error) { const er = j.error || {}; const e = new Error((er.error_user_msg || er.message || "Meta respondió HTTP " + r.status) + (er.error_subcode ? " [sub " + er.error_subcode + "]" : "")); e.code = (j.error && j.error.code) || r.status; throw e; }
@@ -25,6 +25,8 @@ const accion = (L, re) => (Array.isArray(L) ? L : []).filter((a) => re.test(a.ac
 const RE_COMPRA = /^(omni_purchase|purchase|offsite_conversion\.fb_pixel_purchase)$/;
 const RE_CHAT = /messaging_conversation_started_7d/;
 const RE_LPV = /^landing_page_view$/, RE_VC = /^(omni_view_content|view_content|offsite_conversion\.fb_pixel_view_content)$/, RE_ATC = /^(omni_add_to_cart|add_to_cart|offsite_conversion\.fb_pixel_add_to_cart)$/, RE_IC = /^(omni_initiated_checkout|initiate_checkout|offsite_conversion\.fb_pixel_initiate_checkout)$/;
+// Todos los estados (activo, pausado, archivado, con problemas…) para que no falte ningún anuncio, conjunto ni campaña.
+const TODOS = JSON.stringify(["ACTIVE", "PAUSED", "CAMPAIGN_PAUSED", "ADSET_PAUSED", "ARCHIVED", "PENDING_REVIEW", "DISAPPROVED", "PREAPPROVED", "PENDING_BILLING_INFO", "IN_PROCESS", "WITH_ISSUES"]);
 const CAMPOS = "spend,impressions,clicks,inline_link_clicks,actions,action_values";
 // Una fila de insights → las cifras que usan los embudos y las tablas.
 const fila = (x) => ({ gasto: num(x.spend), imp: num(x.impressions), clics: num(x.inline_link_clicks) || num(x.clicks), compras: accion(x.actions, RE_COMPRA), valor: accion(x.action_values, RE_COMPRA), conv: accion(x.actions, RE_CHAT), lpv: accion(x.actions, RE_LPV), vc: accion(x.actions, RE_VC), atc: accion(x.actions, RE_ATC), ic: accion(x.actions, RE_IC) });
@@ -35,11 +37,11 @@ async function cuenta(id, desde, hasta) {
   const info = await graph(act, { fields: "name,currency,account_status,balance,amount_spent,spend_cap" });
   const cur = info.currency || "USD";
   const [sets, camps, ins, dias, anuns, anunIns, regs] = await Promise.all([
-    graph(act + "/adsets", { fields: "id,name,campaign_id,destination_type,daily_budget,effective_status" }).catch(() => []),
-    graph(act + "/campaigns", { fields: "id,name,objective,daily_budget,effective_status" }).catch(() => []),
+    graph(act + "/adsets", { fields: "id,name,campaign_id,destination_type,daily_budget,effective_status", effective_status: TODOS }).catch(() => []),
+    graph(act + "/campaigns", { fields: "id,name,objective,daily_budget,effective_status", effective_status: TODOS }).catch(() => []),
     graph(act + "/insights", { level: "adset", fields: "adset_id,adset_name,campaign_id,campaign_name," + CAMPOS, time_range: rango }).catch(() => []),
     graph(act + "/insights", { level: "account", fields: CAMPOS, time_increment: "1", time_range: rango }).catch(() => []),
-    graph(act + "/ads", { fields: "id,name,adset_id,effective_status", limit: "300" }).catch(() => []),
+    graph(act + "/ads", { fields: "id,name,adset_id,effective_status", effective_status: TODOS, limit: "300" }).catch(() => []),
     graph(act + "/insights", { level: "ad", fields: "ad_id,ad_name,adset_id," + CAMPOS, time_range: rango, limit: "300" }).catch(() => []),
     graph(act + "/insights", { level: "account", breakdowns: "region", fields: CAMPOS, time_range: rango, limit: "200" }).catch(() => []),
   ]);
@@ -56,7 +58,14 @@ async function cuenta(id, desde, hasta) {
     else { T.landing.gasto += f.gasto; T.landing.compras += f.compras; T.landing.valor += f.valor; T.landing.imp += f.imp; T.landing.clics += f.clics; T.landing.lpv += f.lpv; T.landing.vc += f.vc; T.landing.atc += f.atc; T.landing.ic += f.ic; }
   });
   const AS = {}; anuns.forEach((a) => (AS[a.id] = a));
-  const anun = anunIns.map((x) => { const a = AS[x.ad_id] || {}; return Object.assign({ id: x.ad_id, nombre: x.ad_name || a.name || x.ad_id, estado: a.effective_status || "", conjunto: (J[x.adset_id] || {}).nombre || "", destino: destDe(x.adset_id) }, fila(x)); }).sort((a, b) => b.gasto - a.gasto).slice(0, 150);
+  const visto = new Set();
+  const anun = anunIns.map((x) => { visto.add(x.ad_id); const a = AS[x.ad_id] || {}; return Object.assign({ id: x.ad_id, nombre: x.ad_name || a.name || x.ad_id, estado: a.effective_status || "", conjunto: (J[x.adset_id] || {}).nombre || (S[x.adset_id] || {}).name || "", destino: destDe(x.adset_id) }, fila(x)); });
+  // Los anuncios sin gasto en estas fechas (pausados, archivados, sin entrega) también salen, con ceros.
+  anuns.forEach((a) => { if (!visto.has(a.id)) anun.push(Object.assign({ id: a.id, nombre: a.name || a.id, estado: a.effective_status || "", conjunto: (S[a.adset_id] || {}).name || "", destino: destDe(a.adset_id) }, fila({}))); });
+  anun.sort((a, b) => b.gasto - a.gasto || String(a.nombre).localeCompare(String(b.nombre)));
+  // Lo mismo para conjuntos y campañas sin gasto en el rango.
+  sets.forEach((s) => { if (!J[s.id]) J[s.id] = Object.assign({ id: s.id, nombre: s.name || s.id, campId: s.campaign_id, estado: s.effective_status || "", destino: destDe(s.id) }, fila({})); });
+  camps.forEach((c) => { if (!C[c.id]) C[c.id] = Object.assign({ id: c.id, nombre: c.name || c.id, estado: c.effective_status || "" }, fila({})); });
   const dia = dias.map((x) => Object.assign({ d: x.date_start }, fila(x))).sort((a, b) => (a.d < b.d ? -1 : 1));
   const reg = regs.map((x) => Object.assign({ region: x.region || "—" }, fila(x))).sort((a, b) => b.gasto - a.gasto).slice(0, 40);
   // presupuesto diario: el de las campañas activas con presupuesto propio y, si no, el de sus conjuntos activos
@@ -65,7 +74,7 @@ async function cuenta(id, desde, hasta) {
   sets.forEach((s) => { if (s.effective_status === "ACTIVE" && !conPres.has(s.campaign_id) && num(s.daily_budget) > 0) pres += minor(cur, s.daily_budget); });
   const g = Object.values(J).reduce((a, x) => a + x.gasto, 0), pu = Object.values(J).reduce((a, x) => a + x.compras, 0), va = Object.values(J).reduce((a, x) => a + x.valor, 0), cv = Object.values(J).reduce((a, x) => a + x.conv, 0);
   return { id, nombre: info.name || id, moneda: cur, estado: info.account_status, presupuestoDia: pres, saldo: minor(cur, info.balance), gasto: g, compras: pu, valor: va, conv: cv, destinos: T,
-    camp: Object.values(C).sort((a, b) => b.gasto - a.gasto).slice(0, 60), conj: Object.values(J).sort((a, b) => b.gasto - a.gasto).slice(0, 80), anun, dia, reg };
+    camp: Object.values(C).sort((a, b) => b.gasto - a.gasto).slice(0, 1000), conj: Object.values(J).sort((a, b) => b.gasto - a.gasto).slice(0, 1500), anun: anun.slice(0, 3000), dia, reg };
 }
 const CACHE = new Map();
 async function resumen(desde, hasta, forzar) {
