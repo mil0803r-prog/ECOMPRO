@@ -173,7 +173,7 @@ function salida(meta, cuentas) {
 
 // Moneda real de la cuenta (por defecto quetzales) y tasa GTQ→PEN para mostrar el equivalente en soles junto a cada monto.
 async function monedaCta(id) {
-  try { const j = await (await fetch("https://graph.facebook.com/" + GV + "/act_" + id + "?fields=currency&access_token=" + MTOKEN, { signal: AbortSignal.timeout(8000) })).json(); return j.currency || "GTQ"; } catch (e) { return "GTQ"; }
+  try { const j = await (await fetch("https://graph.facebook.com/" + GV + "/act_" + id + "?fields=currency,name&access_token=" + MTOKEN, { signal: AbortSignal.timeout(8000) })).json(); return { cur: j.currency || "GTQ", nombre: j.name || "" }; } catch (e) { return { cur: "GTQ", nombre: "" }; }
 }
 async function tasaPEN() {
   try { const j = await (await fetch("https://open.er-api.com/v6/latest/GTQ", { signal: AbortSignal.timeout(6000) })).json(); if (j && j.rates && j.rates.PEN > 0) return j.rates.PEN; } catch (e) {}
@@ -191,11 +191,12 @@ async function alertar(cuentas) {
   const visto = {};
   const flat = (await redis(["HGETALL", "ec:metaalert"])) || [];
   for (let i = 0; i < flat.length; i += 2) visto[flat[i]] = parseFloat(flat[i + 1]) || 0;
-  const A = [], C = [], R = [], upd = [], AA = [], CA = [], RA = [];
+  const upd = [], B = {};
   const t = await tasaPEN(), MON = {};
   await Promise.all(Object.keys(cuentas).map(async (cid) => { MON[cid] = await monedaCta(cid); }));
   Object.keys(cuentas).forEach((cid) => {
-    const L = cuentas[cid], cur = MON[cid] || "GTQ";
+    const L = cuentas[cid], cur = (MON[cid] && MON[cid].cur) || "GTQ";
+    const b = B[cid] = { A: [], AA: [], C: [], CA: [], R: [], RA: [] };
     const activo = {};
     L.anuncios.forEach((a) => { if (a.estado === "ACTIVE") activo[a.id] = a.nombre; });
     (L.acum || []).forEach((x) => {
@@ -203,26 +204,29 @@ async function alertar(cuentas) {
       if (!nom) return;
       if (x.pu === 0 && x.sp >= LIM_GASTO) {
         const k = "A:" + x.id;
-        if (visto[k] === undefined || x.sp >= visto[k] + 4) { A.push("«" + nom + "»: " + dinero(x.sp, cur, t) + " gastados, 0 compras"); AA.push({ id: x.id, cid }); upd.push(k, x.sp); }
+        if (visto[k] === undefined || x.sp >= visto[k] + 4) { b.A.push("«" + nom + "»: " + dinero(x.sp, cur, t) + " gastados, 0 compras"); b.AA.push({ id: x.id, cid }); upd.push(k, x.sp); }
       }
       if (x.cv >= 1 && x.sp >= 2 && x.sp / x.cv > LIM_CONV) {
         const c = x.sp / x.cv, k = "C:" + x.id;
-        if (visto[k] === undefined || c >= visto[k] + 0.5) { C.push("«" + nom + "»: " + dinero(c, cur, t) + " por conversación (" + x.cv + " conv., gastó " + dinero(x.sp, cur, t) + ")"); CA.push({ id: x.id, cid }); upd.push(k, c.toFixed(2)); }
+        if (visto[k] === undefined || c >= visto[k] + 0.5) { b.C.push("«" + nom + "»: " + dinero(c, cur, t) + " por conversación (" + x.cv + " conv., gastó " + dinero(x.sp, cur, t) + ")"); b.CA.push({ id: x.id, cid }); upd.push(k, c.toFixed(2)); }
       }
       if ((x.im || 0) >= MIN_IMP) {
         const ctr = (x.ck || 0) / x.im * 100, k = "R:" + x.id;
-        if (ctr < LIM_CTR && (visto[k] === undefined || ctr <= visto[k] - 0.2)) { R.push("«" + nom + "»: CTR " + ctr.toFixed(2) + "% (" + x.im + " impr., " + (x.ck || 0) + " clics, gastó " + dinero(x.sp, cur, t) + ")"); RA.push({ id: x.id, cid }); upd.push(k, ctr.toFixed(2)); }
+        if (ctr < LIM_CTR && (visto[k] === undefined || ctr <= visto[k] - 0.2)) { b.R.push("«" + nom + "»: CTR " + ctr.toFixed(2) + "% (" + x.im + " impr., " + (x.ck || 0) + " clics, gastó " + dinero(x.sp, cur, t) + ")"); b.RA.push({ id: x.id, cid }); upd.push(k, ctr.toFixed(2)); }
       }
     });
   });
   const avisos = [];
-  if (A.length) avisos.push({ kind: "gasto", titulo: "Meta: gasto sin ventas (" + A.length + ")", lineas: A, ads: AA });
-  if (C.length) avisos.push({ kind: "conv", titulo: "Meta: costo por conversación alto (" + C.length + ")", lineas: C, ads: CA });
-  if (R.length) avisos.push({ kind: "ctr", titulo: "Meta: CTR bajo, menos de 0,8 % (" + R.length + ")", lineas: R, ads: RA });
+  Object.keys(B).forEach((cid) => {
+    const b = B[cid], cuenta = (MON[cid] && MON[cid].nombre) || ("Cuenta " + cid);
+    if (b.A.length) avisos.push({ kind: "gasto", cuenta, titulo: "Meta: gasto sin ventas (" + b.A.length + ")", lineas: b.A, ads: b.AA });
+    if (b.C.length) avisos.push({ kind: "conv", cuenta, titulo: "Meta: costo por conversación alto (" + b.C.length + ")", lineas: b.C, ads: b.CA });
+    if (b.R.length) avisos.push({ kind: "ctr", cuenta, titulo: "Meta: CTR bajo, menos de 0,8 % (" + b.R.length + ")", lineas: b.R, ads: b.RA });
+  });
   for (const av of avisos) {
     const ts = Date.now();
     const id = "m" + ts.toString(36) + crypto.randomBytes(2).toString("hex");
-    const doc = { ts, tipo: "alerta", kind: av.kind, titulo: av.titulo, texto: av.lineas.slice(0, 3).join(" · ").slice(0, 400), lineas: av.lineas.slice(0, 40), ads: (av.ads || []).slice(0, 40) };
+    const doc = { ts, tipo: "alerta", kind: av.kind, cuenta: av.cuenta, titulo: av.titulo, texto: (av.cuenta + " — " + av.lineas.slice(0, 3).join(" · ")).slice(0, 400), lineas: av.lineas.slice(0, 40), ads: (av.ads || []).slice(0, 40) };
     await redis(["HSET", "ec:alertas", id, JSON.stringify(doc)]);
     try { await Promise.race([push.enviar({ id, ...doc }), new Promise((r) => setTimeout(r, 8000))]); } catch (e) {}
   }
