@@ -825,7 +825,7 @@ async function huellaDropi(id,hk){
    '<div class="small" style="margin-top:8px">La huella no distingue el pago por adelantado: Dropi lo cuenta como contra entrega. Por eso el panel lo cruza con el campo de recaudo del pedido.</div>');
 }
 /* ---- Pauta Meta ---- */
-let MT={tab:'camp',sort:'sp',dir:-1,trm:null,forzar:false,q:'',est:'todos',ord:'gasto',solo:false,gm:'gasto'};
+let MT={tab:'camp',sort:'sp',dir:-1,trm:null,forzar:false,q:'',est:'todos',ord:'gasto',solo:false,gm:'gasto',de:'',ha:''};
 const rateSolQ=()=>{try{const r=parent.ecFx&&parent.ecFx.st&&parent.ecFx.st.rate;return r>0?r:0.4504}catch(e){return 0.4504}};
 function factorDef(mon){ // moneda de la cuenta de Meta → moneda de este panel
   if(CO){if(mon==='COP')return 1;if(mon==='USD')return (MT.trm&&MT.trm.trm)||0;return 0}
@@ -846,7 +846,9 @@ async function tMetaAlm(){
   cta.forEach(c=>{const C=cuentas[c.id],A={},J={},K={};(C.anuncios||[]).forEach(a=>A[a.id]=a);(C.conjuntos||[]).forEach(a=>J[a.id]=a);(C.campanas||[]).forEach(a=>K[a.id]=a);
     (C.acum||[]).forEach(x=>{const a=A[x.id]||{},sp=(+x.sp||0)*c.f;const add=(M,k,nom,est)=>{const m=M[k]=M[k]||{k,nom,cta:c.id,est,sp:0,pu:0,cv:0};m.sp+=sp;m.pu+=+x.pu||0;m.cv+=+x.cv||0};
       add(F.anun,x.id,a.nombre||x.id,a.estado||'');const j=J[a.conjId];if(j){add(F.conj,j.id,j.nombre,j.estado||'');const k=K[j.campId];if(k)add(F.camp,k.id,k.nombre,k.estado||'')}})});
-  const rows=Object.values(F[MT.tab]).map(m=>Object.assign(m,{cpa:m.pu?m.sp/m.pu:null}));
+  const rows0=Object.values(F[MT.tab]).map(m=>Object.assign(m,{cpa:m.pu?m.sp/m.pu:null}));
+  const cntA={todos:rows0.length,ACTIVE:rows0.filter(m=>m.est==='ACTIVE').length,off:rows0.filter(m=>m.est&&m.est!=='ACTIVE').length};
+  const rows=rows0.filter(m=>MT.est==='todos'||(MT.est==='ACTIVE'?m.est==='ACTIVE':m.est&&m.est!=='ACTIVE'));
   rows.sort((a,b)=>((a[MT.sort]==null?-1:a[MT.sort])-(b[MT.sort]==null?-1:b[MT.sort]))*MT.dir);
   const O=inRange().filter(o=>o.group!=='cancelado'&&!isRech(o)),tk=O.length?O.reduce((a,o)=>a+(+o.total||0),0)/O.length:0;
   const th=(k,t,n)=>'<th class="'+(n?'n':'')+'" data-ms="'+k+'" style="cursor:pointer">'+t+(MT.sort===k?(MT.dir<0?' ▼':' ▲'):'')+'</th>';
@@ -854,7 +856,7 @@ async function tMetaAlm(){
    '<div class="cuenta" style="margin-top:8px"><div><div class="k">Gasto Meta</div><div class="v">'+money(T.sp)+'</div><div class="s">suma de las cuentas</div></div><div><div class="k">Compras atribuidas a ads</div><div class="v">'+T.pu+'</div><div class="s">las que Meta acredita al pixel</div></div><div><div class="k">CPA (por compra de ads)</div><div class="v">'+(T.pu?money(T.sp/T.pu):'–')+'</div><div class="s">solo lo atribuido; no se infla con ventas orgánicas</div></div><div><div class="k">ROAS atribuido</div><div class="v">–</div><div class="s">Meta no guardó el valor de las compras</div></div><div><div class="k">Ticket promedio (real)</div><div class="v">'+money(tk)+'</div><div class="s">ventas ÷ órdenes reales del periodo</div></div></div>'+
    (CO?'<div class="small" style="margin-top:6px">TRM del día: '+(MT.trm&&MT.trm.trm?'<b>$'+Math.round(MT.trm.trm*100)/100+'</b> ('+E(MT.trm.desde)+')':'no disponible')+'</div>':'')+
    (cta.length?'<div class="sec">Cuentas publicitarias</div><div class="tbl"><table><thead><tr><th>Cuenta</th><th class="n">Anuncios activos</th><th class="n">Gasto (moneda de la cuenta)</th><th>Moneda</th><th class="n">Factor a '+(CO?'COP':'Q')+'</th><th class="n">Gasto en '+(CO?'COP':'Q')+'</th></tr></thead><tbody>'+cta.map(c=>'<tr><td class="mono">'+E(c.id)+'</td><td class="n">'+c.act+'</td><td class="n">'+fm(c.sp)+'</td><td><select data-mon="'+E(c.id)+'">'+['PEN','GTQ','COP','USD'].map(m=>'<option '+(m===c.mon?'selected':'')+'>'+m+'</option>').join('')+'</select></td><td class="n"><input data-fac="'+E(c.id)+'" type="number" step="0.0001" style="width:90px" value="'+(c.f||'')+'" placeholder="?"></td><td class="n"><b>'+(c.f?money(c.conv):'pon el factor')+'</b></td></tr>').join('')+'</tbody></table></div><div class="row"><button class="btn gold" id="usag" type="button">Usar '+money(T.sp)+' como gasto en anuncios del resumen</button></div>':'<div class="empty">'+(j&&j.sin_token?'Falta META_ACCESS_TOKEN en Vercel: sin él no hay datos de Meta.':'Todavía no hay datos de Meta guardados.')+'</div>')+
-   '<div class="sec">Detalle</div><div class="row">'+[['camp','Campañas'],['conj','Conjuntos'],['anun','Anuncios']].map(x=>'<button class="chip '+(MT.tab===x[0]?'on':'')+'" data-mt="'+x[0]+'">'+x[1]+'</button>').join('')+'<span class="small">Toca una columna para ordenar.</span></div>'+
+   '<div class="sec">Detalle</div><div class="row">'+[['camp','Campañas'],['conj','Conjuntos'],['anun','Anuncios']].map(x=>'<button class="chip '+(MT.tab===x[0]?'on':'')+'" data-mt="'+x[0]+'">'+x[1]+'</button>').join('')+'<span class="small">Toca una columna para ordenar.</span></div>'+'<div class="row" style="margin-top:6px">'+metaEstado(true,cntA)+'<span class="small">Sin conexión en vivo no se puede filtrar por fecha: son los gastos acumulados que guardó el tablero.</span></div>'+
    '<div class="tbl"><table><thead><tr>'+th('nom','Nombre')+'<th>Cuenta</th>'+th('sp','Gasto',1)+th('pu','Compras',1)+th('cv','Conversaciones',1)+th('cpa','CPA',1)+'</tr></thead><tbody>'+
    (rows.length?rows.slice(0,60).map(m=>'<tr><td>'+E(m.nom)+(m.est==='ACTIVE'?' <span class="chip grn">activo</span>':'')+'</td><td class="mono">'+E(m.cta)+'</td><td class="n">'+money(m.sp)+'</td><td class="n">'+m.pu+'</td><td class="n">'+m.cv+'</td><td class="n">'+(m.cpa==null?'–':money(m.cpa))+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">Sin datos.</td></tr>')+'</tbody></table></div>'+
    '<div class="small" style="margin-top:8px">El presupuesto diario y el saldo de cada cuenta, la separación «landing contra WhatsApp» y el ROAS necesitan datos que el tablero no guarda de Meta (valor de las compras) o que vienen de Chatea y del pixel.</div></div>';
@@ -868,7 +870,7 @@ async function tMetaAlm(){
 /* ---- Pauta Meta en vivo (a=gmeta): presupuesto, saldo, compras, valor, ROAS, landing vs WhatsApp ---- */
 async function tMeta(){
   $('#tab').innerHTML='<div class="card"><b>Pauta Meta</b><div class="small">Leyendo Meta…</div></div>';
-  const r=rango(),h=hoy(),de=r.d>'2000'?r.d:addD(h,-29),a=r.h<h?r.h:h;
+  const r=rango(),h=hoy(),de=(MT.de&&MT.ha)?MT.de:(r.d>'2000'?r.d:addD(h,-29)),a=(MT.de&&MT.ha)?MT.ha:(r.h<h?r.h:h);
   let j=null;try{j=DEMO?demoGmeta():await api('a=gmeta&from='+de+'&to='+a+(MT.forzar?'&f=1':''))}catch(e){}
   if(!j||j.sinToken||!(j.cuentas||[]).length){MT.vivo=false;return tMetaAlm()}
   MT.vivo=true;MT.forzar=false;
@@ -884,7 +886,7 @@ async function tMeta(){
   rows.sort((x,y)=>((x[MT.sort]==null?-1:x[MT.sort])-(y[MT.sort]==null?-1:y[MT.sort]))*MT.dir);
   const th=(k,t,n)=>'<th class="'+(n?'n':'')+'" data-ms="'+k+'" style="cursor:pointer">'+t+(MT.sort===k?(MT.dir<0?' ▼':' ▲'):'')+'</th>';
   const roas=T.g?T.va/T.g:null;
-  $('#tab').innerHTML='<div class="card mc2"><b>Pauta Meta</b> <span class="small">'+E(de)+' a '+E(a)+' · leído de Meta ahora'+(j.fallas&&Object.keys(j.fallas).length?' · '+Object.keys(j.fallas).length+' cuenta(s) no respondieron':'')+'</span>'+
+  $('#tab').innerHTML=metaFechas(de,a)+'<div class="card mc2" style="margin-top:10px"><b>Pauta Meta</b> <span class="small">'+E(de)+' a '+E(a)+' · leído de Meta ahora'+(j.fallas&&Object.keys(j.fallas).length?' · '+Object.keys(j.fallas).length+' cuenta(s) no respondieron':'')+'</span>'+
    (T.sinF?'<div class="warn" style="margin-top:6px">Una cuenta está en una moneda sin factor: pon el factor abajo para sumarla.</div>':'')+
    '<div class="row7" style="margin-top:8px">'+K('Gasto',money(T.g),'en anuncios','var(--red)')+K('Compras',fm(T.pu),'las que Meta acredita','var(--green)')+K('Valor de compras',money(T.va),'según el pixel','var(--green)')+K('ROAS atribuido',roas==null?'–':fm(roas)+'x','valor ÷ gasto','var(--blue)')+K('CPA',T.pu?money(T.g/T.pu):'–','gasto ÷ compras','var(--yellow)')+K('Ticket real',tk?money(tk):'–','de tus pedidos del período','var(--accent)')+K('Presupuesto diario',money(T.pr),'campañas activas','var(--blue)')+'</div>'+
    '<div class="row" style="margin-top:8px"><span class="small">Saldo / deuda de las cuentas: <b>'+money(T.sa)+'</b></span>'+(CO?'<span class="small">· TRM '+(MT.trm&&MT.trm.trm?'<b>$'+fm(MT.trm.trm)+'</b>':'no disponible')+'</span>':'')+'</div></div>'+
@@ -944,12 +946,29 @@ function metaGraficos(cu){
   const la=emb('Embudo de landing',[['Impresiones',La.imp],['Clics en el enlace',La.clics],['Vistas de la landing',La.lpv],['Contenido visto',La.vc],['Agregó al carrito',La.atc],['Inició el pago',La.ic],['Compras',La.compras]],'Gasto '+money(La.gasto)+' · por clic '+(La.clics?money(La.gasto/La.clics):'–')+' · por compra '+(La.compras?money(La.gasto/La.compras):'–'),'var(--blue)');
   return grafico+'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">'+wa+la+'</div>';
 }
+/* Filtro de estado (todas / activas / desactivadas, con cuántas hay) y filtro de fechas propios de Pauta Meta */
+function metaEstado(filt,cnt){
+  cnt=cnt||MT.cnt||{todos:0,ACTIVE:0,off:0};
+  if(!filt)return '';
+  return '<div class="row" style="margin:0;flex:0 0 auto;gap:6px">'+[['todos','Todas',cnt.todos,''],['ACTIVE','Activas',cnt.ACTIVE,'grn'],['off','Desactivadas',cnt.off,'red']].map(x=>'<button class="chip '+(MT.est===x[0]?'on':'')+'" data-me="'+x[0]+'" type="button" title="'+x[1]+'">'+(x[3]?'<span style="color:var(--'+(x[3]==='grn'?'green':'red')+');margin-right:4px">'+(x[0]==='ACTIVE'?'●':'○')+'</span>':'')+x[1]+' ('+x[2]+')</button>').join('')+'</div>';
+}
+function metaFechas(de,a){
+  const h=hoy(),P=[['Hoy',h,h],['Ayer',addD(h,-1),addD(h,-1)],['7 días',addD(h,-6),h],['30 días',addD(h,-29),h],['Este mes',h.slice(0,8)+'01',h]];
+  const on=x=>MT.de===x[1]&&MT.ha===x[2];
+  return '<div class="card mc2"><div class="row" style="margin:0;align-items:flex-end;gap:8px">'+
+   '<div class="fld" style="margin:0"><label for="mdd">Desde</label><input id="mdd" type="date" value="'+E(de)+'" max="'+h+'"></div>'+
+   '<div class="fld" style="margin:0"><label for="mdh">Hasta</label><input id="mdh" type="date" value="'+E(a)+'" max="'+h+'"></div>'+
+   '<div class="row" style="margin:0;gap:6px">'+P.map((x,i)=>'<button class="chip '+(on(x)?'on':'')+'" data-mp="'+i+'" type="button">'+x[0]+'</button>').join('')+'<button class="chip '+((MT.de&&MT.ha)?'':'on')+'" data-mp="x" type="button" title="Usar el período de arriba del panel">Período del panel</button></div></div>'+
+   '<div class="small" style="margin-top:6px">Fechas de Meta Ads: '+((MT.de&&MT.ha)?'propias de esta pestaña.':'las del período del panel.')+'</div></div>';
+}
 function metaFilas(cu){
   const T=MT.tab;let R=[];
   cu.forEach(c=>{const L=T==='camp'?c.camp:T==='conj'?c.conj:T==='anun'?c.anun:T==='reg'?c.reg:c.dia;(L||[]).forEach(x=>R.push(Object.assign({cta:c.nombre,f:c.f},x,{nombre:x.nombre||x.region||x.d||'—'})))});
   R.forEach(m=>{m.sp=m.gasto*m.f;m.va2=m.valor*m.f;m.ctr=m.imp?m.clics/m.imp*100:null;m.res=m.destino==='WhatsApp'?m.conv:m.destino==='Landing'?m.compras:(m.conv+m.compras);m.cres=m.res?m.sp/m.res:null;m.cpa=m.compras?m.sp/m.compras:null;m.roas=m.sp?m.va2/m.sp:null});
   const q=MT.q.trim().toLowerCase();
-  R=R.filter(m=>(!q||String(m.nombre).toLowerCase().includes(q))&&(MT.est==='todos'||(MT.est==='ACTIVE'?m.estado==='ACTIVE':m.estado&&m.estado!=='ACTIVE'))&&(!MT.solo||m.sp>0));
+  R=R.filter(m=>(!q||String(m.nombre).toLowerCase().includes(q))&&(!MT.solo||m.sp>0));
+  MT.cnt={todos:R.length,ACTIVE:R.filter(m=>m.estado==='ACTIVE').length,off:R.filter(m=>m.estado&&m.estado!=='ACTIVE').length};
+  R=R.filter(m=>MT.est==='todos'||(MT.est==='ACTIVE'?m.estado==='ACTIVE':m.estado&&m.estado!=='ACTIVE'));
   const K={gasto:m=>m.sp,compras:m=>m.compras,roas:m=>m.roas==null?-1:m.roas,cpa:m=>m.cpa==null?1e15:m.cpa,res:m=>m.res}[MT.ord]||(m=>m.sp);
   R.sort((a,b)=>MT.ord==='cpa'?K(a)-K(b):K(b)-K(a));
   if(T==='dia')R.sort((a,b)=>a.nombre<b.nombre?1:-1);
@@ -959,7 +978,7 @@ function metaExplorer(cu){
   const R=metaFilas(cu),T=MT.tab,tot=R.reduce((a,m)=>{a.sp+=m.sp;a.imp+=m.imp;a.clics+=m.clics;a.res+=m.res;a.c+=m.compras;a.v+=m.va2;return a},{sp:0,imp:0,clics:0,res:0,c:0,v:0});
   const filt=T==='camp'||T==='conj'||T==='anun';
   return '<div class="card" style="margin-top:10px"><div class="row" style="margin:0">'+[['camp','Campañas'],['conj','Conjuntos'],['anun','Anuncios'],['reg','Regiones'],['dia','Días']].map(x=>'<button class="chip '+(T===x[0]?'on':'')+'" data-mt="'+x[0]+'" type="button">'+x[1]+'</button>').join('')+'</div>'+
-   '<div class="row" style="margin-top:8px"><input id="mq" placeholder="Buscar por nombre..." value="'+E(MT.q)+'" style="flex:1 1 220px"><select id="me"'+(filt?'':' disabled')+'><option value="todos">Todos los estados</option><option value="ACTIVE" '+(MT.est==='ACTIVE'?'selected':'')+'>Solo activos</option><option value="off" '+(MT.est==='off'?'selected':'')+'>No activos</option></select><select id="mo">'+[['gasto','Mayor gasto'],['compras','Más compras'],['res','Más resultados'],['roas','Mejor ROAS'],['cpa','Menor costo por compra']].map(x=>'<option value="'+x[0]+'" '+(MT.ord===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select><label class="small"><input type="checkbox" id="ms" '+(MT.solo?'checked':'')+'> Solo con gasto</label></div>'+
+   '<div class="row" style="margin-top:8px"><input id="mq" placeholder="Buscar por nombre..." value="'+E(MT.q)+'" style="flex:1 1 220px">'+metaEstado(filt)+'<select id="mo">'+[['gasto','Mayor gasto'],['compras','Más compras'],['res','Más resultados'],['roas','Mejor ROAS'],['cpa','Menor costo por compra']].map(x=>'<option value="'+x[0]+'" '+(MT.ord===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select><label class="small"><input type="checkbox" id="ms" '+(MT.solo?'checked':'')+'> Solo con gasto</label></div>'+
    '<div class="tbl"><table><thead><tr><th>'+({camp:'Campaña',conj:'Conjunto',anun:'Anuncio',reg:'Región',dia:'Día'})[T]+'</th><th>Cuenta</th><th class="n">Gasto</th><th class="n">Impresiones</th><th class="n">Clics</th><th class="n">CTR</th><th class="n">Resultados</th><th class="n">Costo/res.</th><th class="n">Compras</th><th class="n">Costo/compra</th><th class="n">ROAS</th></tr></thead><tbody>'+
    (R.length?R.slice(0,80).map(m=>'<tr><td>'+E(m.nombre)+(m.estado==='ACTIVE'?' <span class="chip grn">activo</span>':'')+(m.destino?' <span class="small">'+E(m.destino)+'</span>':'')+(m.conjunto?'<div class="small">'+E(m.conjunto)+'</div>':'')+'</td><td class="small">'+E(m.cta)+'</td><td class="n">'+money(m.sp)+'</td><td class="n">'+fN(m.imp)+'</td><td class="n">'+fN(m.clics)+'</td><td class="n">'+(m.ctr==null?'–':m.ctr.toFixed(2)+'%')+'</td><td class="n">'+fN(m.res)+'</td><td class="n">'+(m.cres==null?'–':money(m.cres))+'</td><td class="n">'+fN(m.compras)+'</td><td class="n">'+(m.cpa==null?'–':money(m.cpa))+'</td><td class="n">'+(m.roas==null?'–':fm(m.roas)+'x')+'</td></tr>').join('')+'<tr><td><b>Total</b></td><td></td><td class="n"><b>'+money(tot.sp)+'</b></td><td class="n"><b>'+fN(tot.imp)+'</b></td><td class="n"><b>'+fN(tot.clics)+'</b></td><td class="n"><b>'+(tot.imp?(tot.clics/tot.imp*100).toFixed(2)+'%':'–')+'</b></td><td class="n"><b>'+fN(tot.res)+'</b></td><td class="n"><b>'+(tot.res?money(tot.sp/tot.res):'–')+'</b></td><td class="n"><b>'+fN(tot.c)+'</b></td><td class="n"><b>'+(tot.c?money(tot.sp/tot.c):'–')+'</b></td><td class="n"><b>'+(tot.sp?fm(tot.v/tot.sp)+'x':'–')+'</b></td></tr>':'<tr><td colspan="11" class="small">Sin datos con ese filtro.</td></tr>')+'</tbody></table></div></div>';
 }
@@ -968,7 +987,12 @@ function metaBind(){
   t.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{MT.tab=b.dataset.mt;tMetaV()});
   t.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{MT.gm=b.dataset.gm;tMetaV()});
   const q=$('#mq');if(q)q.onchange=()=>{MT.q=q.value;tMetaV()};
-  const e=$('#me');if(e)e.onchange=()=>{MT.est=e.value;tMetaV()};
+  t.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{MT.est=b.dataset.me;MT.vivo===false?tMetaAlm():tMetaV()});
+  const dd=$('#mdd'),dh=$('#mdh');
+  const aplica=()=>{if(dd&&dh&&dd.value&&dh.value){MT.de=dd.value<=dh.value?dd.value:dh.value;MT.ha=dd.value<=dh.value?dh.value:dd.value;MT.forzar=true;tMetaV()}};
+  if(dd)dd.onchange=aplica;if(dh)dh.onchange=aplica;
+  const h0=hoy(),PP=[[h0,h0],[addD(h0,-1),addD(h0,-1)],[addD(h0,-6),h0],[addD(h0,-29),h0],[h0.slice(0,8)+'01',h0]];
+  t.querySelectorAll('[data-mp]').forEach(b=>b.onclick=()=>{if(b.dataset.mp==='x'){MT.de='';MT.ha=''}else{const x=PP[+b.dataset.mp];MT.de=x[0];MT.ha=x[1]}MT.forzar=true;tMetaV()});
   const o=$('#mo');if(o)o.onchange=()=>{MT.ord=o.value;tMetaV()};
   const m=$('#ms');if(m)m.onchange=()=>{MT.solo=m.checked;tMetaV()};
 }
