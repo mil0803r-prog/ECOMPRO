@@ -636,6 +636,23 @@ function mapProd(x) {
   return { id: x.id, nombre: spLimpia(x.name, 90), precio: num(x.sale_price), sugerido: num(x.suggested_price), stock, foto: fotoUrl(x), prov: spLimpia(nomProv(x, (x.user && typeof x.user === "object" ? x.user : {}))[0], 60),
     variaciones: vs.slice(0, 40).map((v) => ({ id: v.id, nombre: spLimpia(varAttrs(v) || v.name || "", 80), sku: spLimpia(v.sku || "", 30), precio: v.sale_price != null ? num(v.sale_price) : null, sugerido: v.suggested_price != null ? num(v.suggested_price) : null, stock: v.stock != null ? num(v.stock) : null })) };
 }
+// Valida los datos de un pedido y arma el cuerpo que se manda a Dropi (lo usan crear y editar).
+function cuerpoPedido(b) {
+    const f = (k, n) => spLimpia(b[k], n);
+    const err = [];
+    const ped = { name: f("nombre", 60), surname: f("apellido", 60), phone: f("telefono", 20).replace(/[^\d+]/g, ""), dir: f("direccion", 200), state: f("departamento", 60).toUpperCase(), city: f("ciudad", 60).toUpperCase(), rate_type: b.pago === "SIN RECAUDO" ? "SIN RECAUDO" : "CON RECAUDO" };
+    if (!ped.name) err.push("falta el nombre"); if (!ped.surname) err.push("falta el apellido"); if (ped.phone.replace(/\D/g, "").length < 7) err.push("teléfono no válido");
+    if (!ped.dir) err.push("falta la dirección"); if (!ped.state) err.push("falta el departamento"); if (!ped.city) err.push("falta la ciudad");
+    const prods = (Array.isArray(b.productos) ? b.productos : []).slice(0, 20).map((x) => ({ id: parseInt(x.id), price: num(x.precio), quantity: parseInt(x.cantidad) || 0, variation_id: x.variacion ? parseInt(x.variacion) || null : null }));
+    if (!prods.length) err.push("agrega al menos un producto");
+    prods.forEach((x, i) => { if (!(x.id > 0)) err.push("producto " + (i + 1) + ": ID no válido"); if (!(x.quantity >= 1)) err.push("producto " + (i + 1) + ": cantidad no válida"); if (!(x.price >= 0)) err.push("producto " + (i + 1) + ": precio no válido"); });
+    const email = f("email", 80), dni = f("cedula", 20), col = f("barrio", 80), cp = f("cp", 10), notas = f("notas", 300), tienda = f("pedidoTienda", 40), numTienda = f("numeroTienda", 40);
+    const carr = parseInt(b.transportadora); 
+    const total = prods.reduce((a, x) => a + x.price * x.quantity, 0);
+    const cuerpo = Object.assign({ type: "FINAL_ORDER", type_service: "normal", total_order: total, payment_method_id: 1, notes: notas, country: esCO() ? "COLOMBIA" : undefined, products: prods }, ped,
+      email ? { client_email: email } : {}, dni ? { dni } : {}, col ? { colonia: col } : {}, cp ? { zip_code: cp } : {}, carr > 0 ? { distribution_company_id: carr } : {}, tienda ? { shop_order_id: tienda } : {}, numTienda ? { shop_order_number: numTienda } : {});
+  return { err, ped, prods, total, cuerpo };
+}
 async function subir(req, send, u) {
   const op = u.searchParams.get("op");
   if (op === "cat") {
@@ -768,20 +785,9 @@ async function subir(req, send, u) {
   }
   if (op === "crear" && req.method === "POST") {
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-    const f = (k, n) => spLimpia(b[k], n);
-    const err = [];
-    const ped = { name: f("nombre", 60), surname: f("apellido", 60), phone: f("telefono", 20).replace(/[^\d+]/g, ""), dir: f("direccion", 200), state: f("departamento", 60).toUpperCase(), city: f("ciudad", 60).toUpperCase(), rate_type: b.pago === "SIN RECAUDO" ? "SIN RECAUDO" : "CON RECAUDO" };
-    if (!ped.name) err.push("falta el nombre"); if (!ped.surname) err.push("falta el apellido"); if (ped.phone.replace(/\D/g, "").length < 7) err.push("teléfono no válido");
-    if (!ped.dir) err.push("falta la dirección"); if (!ped.state) err.push("falta el departamento"); if (!ped.city) err.push("falta la ciudad");
-    const prods = (Array.isArray(b.productos) ? b.productos : []).slice(0, 20).map((x) => ({ id: parseInt(x.id), price: num(x.precio), quantity: parseInt(x.cantidad) || 0, variation_id: x.variacion ? parseInt(x.variacion) || null : null }));
-    if (!prods.length) err.push("agrega al menos un producto");
-    prods.forEach((x, i) => { if (!(x.id > 0)) err.push("producto " + (i + 1) + ": ID no válido"); if (!(x.quantity >= 1)) err.push("producto " + (i + 1) + ": cantidad no válida"); if (!(x.price >= 0)) err.push("producto " + (i + 1) + ": precio no válido"); });
-    if (err.length) return send(400, { error: "Revisa: " + err.join("; ") + "." });
-    const email = f("email", 80), dni = f("cedula", 20), col = f("barrio", 80), cp = f("cp", 10), notas = f("notas", 300), tienda = f("pedidoTienda", 40), numTienda = f("numeroTienda", 40);
-    const carr = parseInt(b.transportadora); 
-    const total = prods.reduce((a, x) => a + x.price * x.quantity, 0);
-    const cuerpo = Object.assign({ type: "FINAL_ORDER", type_service: "normal", total_order: total, payment_method_id: 1, notes: notas, country: esCO() ? "COLOMBIA" : undefined, products: prods }, ped,
-      email ? { client_email: email } : {}, dni ? { dni } : {}, col ? { colonia: col } : {}, cp ? { zip_code: cp } : {}, carr > 0 ? { distribution_company_id: carr } : {}, tienda ? { shop_order_id: tienda } : {}, numTienda ? { shop_order_number: numTienda } : {});
+    const CP = cuerpoPedido(b);
+    if (CP.err.length) return send(400, { error: "Revisa: " + CP.err.join("; ") + "." });
+    const { ped, prods, total, cuerpo } = CP;
     if (b.soloRevisar) return send(200, { ok: true, revision: true, total, envio: cuerpo });
     if (b.confirmo !== true) return send(400, { error: "Falta confirmar el pedido." });
     const huella = ped.phone + "|" + prods.map((x) => x.id + "x" + x.quantity).join(",") + "|" + total + "|" + S().n;
@@ -801,7 +807,64 @@ async function subir(req, send, u) {
     const ok = r.ok && j && j.isSuccess !== false;
     if (!ok) { SP_VISTOS.delete(huella); return send(502, { error: "Dropi no creó el pedido (HTTP " + r.status + "): " + spLimpia((j && (j.message || j.error || (j.errors && JSON.stringify(j.errors)))) || txt, 280) }); }
     const o = (j && (j.objects || j.data)) || {};
-    return send(200, { ok: true, id: (o && (o.id || o.order_id)) || null, mensaje: spLimpia(j && j.message, 160), total });
+    const nuevoId = (o && (o.id || o.order_id)) || null;
+    if (nuevoId && RURL && RTOK) { try { await redis(["HSET", "sp_plat" + S().suf, String(nuevoId), String(Date.now())]); await redis(["EXPIRE", "sp_plat" + S().suf, "7776000"]); } catch (e) {} }
+    return send(200, { ok: true, id: nuevoId, mensaje: spLimpia(j && j.message, 160), total });
+  }
+  // ---- Pedidos en vivo de Dropi: lista, editar, confirmar y cancelar ----
+  if (op === "pedidos") {
+    const n = Math.min(60, Math.max(5, parseInt(u.searchParams.get("n")) || 30));
+    const j = await dropi("/integrations/orders/myorders?result_number=" + n + "&start=0", 12000);
+    const L = (j && (j.objects || j.data || (Array.isArray(j) ? j : null))) || [];
+    let plat = {};
+    if (RURL && RTOK) { try { const h = await redis(["HGETALL", "sp_plat" + S().suf]); for (let i = 0; i + 1 < (h || []).length; i += 2) plat[h[i]] = Number(h[i + 1]) || 1; } catch (e) {} }
+    const items = (Array.isArray(L) ? L : []).slice(0, n).map((o) => {
+      const dc = o.distribution_company && typeof o.distribution_company === "object" ? o.distribution_company : null;
+      return {
+        id: o.id, estado: spLimpia(o.status, 40), fecha: String(o.created_at || "").slice(0, 19),
+        nombre: spLimpia(o.name, 60), apellido: spLimpia(o.surname, 60), tel: spLimpia(o.phone, 20), email: spLimpia(o.client_email || o.email, 80), cedula: spLimpia(o.dni, 20),
+        depto: spLimpia(o.state, 60), ciudad: spLimpia(o.city, 60), dir: spLimpia(o.dir || o.address, 200), barrio: spLimpia(o.colonia, 80), notas: spLimpia(o.notes, 300),
+        pago: o.rate_type === "SIN RECAUDO" ? "SIN RECAUDO" : "CON RECAUDO", total: num(o.total_order), envio: num(o.shipping_amount),
+        transp: spLimpia((dc && dc.name) || o.shipping_company || "", 40), transpId: parseInt(o.distribution_company_id || (dc && dc.id)) || null,
+        guia: spLimpia(o.shipping_guide, 40), tienda: spLimpia(o.shop_order_number || o.shop_order_id, 40), plataforma: !!plat[String(o.id)],
+        prods: (Array.isArray(o.orderdetails) ? o.orderdetails : []).slice(0, 20).map((d) => {
+          const pr = d.product && typeof d.product === "object" ? d.product : {};
+          const vr = d.variation && typeof d.variation === "object" ? d.variation : (d.product_variation && typeof d.product_variation === "object" ? d.product_variation : {});
+          return { id: parseInt(pr.id || d.product_id) || null, nombre: spLimpia(pr.name || d.product_name || d.name, 90), cant: parseInt(d.quantity) || 1, precio: num(d.price), varId: parseInt(d.variation_id || vr.id) || null, var: spLimpia(varAttrs(vr) || vr.name || "", 80) };
+        }),
+      };
+    });
+    return send(200, { items, plataformaMarcados: Object.keys(plat).length });
+  }
+  if ((op === "estado" || op === "editar") && req.method === "POST") {
+    const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+    const id = String(b.id || "");
+    if (!/^\d{1,12}$/.test(id)) return send(400, { error: "Número de pedido no válido." });
+    if (b.confirmo !== true) return send(400, { error: "Falta confirmar la acción." });
+    let cuerpo, acc;
+    if (op === "estado") {
+      acc = b.accion === "cancelar" ? "cancelar" : b.accion === "confirmar" ? "confirmar" : "";
+      if (!acc) return send(400, { error: "Acción no válida." });
+      cuerpo = { status: acc === "confirmar" ? "PENDIENTE" : "CANCELADO" };
+    } else {
+      const CP = cuerpoPedido(b);
+      if (CP.err.length) return send(400, { error: "Revisa: " + CP.err.join("; ") + "." });
+      cuerpo = CP.cuerpo; acc = "editar";
+    }
+    const token = process.env[S().env];
+    if (!token) return send(503, { error: "Falta la variable " + S().env + " en Vercel." });
+    let r, txt = "", j = null;
+    for (const h of [{ "dropi-integration-key": token }, { Authorization: "Bearer " + token }]) {
+      r = await fetch(S().base + "/integrations/orders/myorders/" + id, { method: "PUT", headers: Object.assign({ Accept: "application/json", "Content-Type": "application/json" }, h), body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(20000) });
+      tick(r);
+      if (r.status === 401 || r.status === 403) continue;
+      break;
+    }
+    txt = await r.text(); try { j = JSON.parse(txt); } catch (e) {}
+    const ok = r.ok && !(j && j.isSuccess === false);
+    const que = { confirmar: "confirmar", cancelar: "cancelar", editar: "editar" }[acc];
+    if (!ok) return send(502, { error: "Dropi no dejó " + que + " el pedido " + id + " (HTTP " + r.status + "): " + spLimpia((j && (j.message || j.error || (j.errors && JSON.stringify(j.errors)))) || txt, 280) });
+    return send(200, { ok: true, id, accion: acc, mensaje: spLimpia(j && j.message, 160) });
   }
   return send(404, { error: "op" });
 }

@@ -1095,7 +1095,7 @@ function subPinta(){
     '<button class="sfbtn or sfsend off" id="s-send" type="button">Enviar a Dropi</button><div id="s-rv"></div><div class="small" id="s-msg" role="status">'+E(SUB.msg)+'</div></div>'+
    '</div>'+
    '<div class="sff"><button class="sfbtn" id="s-cancel" type="button">Cancelar</button><button class="sfbtn or off" id="s-rev" type="button"><span class="cart">🛒</span> Enviar al cliente</button></div></div>';
-  subLineas();subCarrList();subResumen();subFavs();
+  subLineas();subCarrList();subResumen();subFavs();subPedInit();
   $('#s-dep').onchange=()=>{subCiudades();subCotizaSoon()};
   $('#s-notck').onchange=e=>{$('#s-not').style.display=e.target.checked?'block':'none'};
   const tabSet=t=>{document.querySelectorAll('#tab-sub .sftabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));[['cat','s-pn-cat'],['fav','s-pn-fav'],['id','s-pn-id']].forEach(([k,id])=>{$('#'+id).style.display=k===t?'block':'none'});SUB.favSel=[];if(t==='fav')subFavs()};
@@ -1353,8 +1353,120 @@ function subEnviar(revisar){
       $('#s-ok').onclick=()=>subEnviar(false);
       $('#s-msg').textContent='Falta tu confirmación para subirlo.';if(btn)btn.disabled=false;
     }else{
-      SUB.msg='✅ Pedido creado en Dropi'+(j.id?' · número '+j.id:'')+' · total '+m0(j.total)+'.';SUB.items=[];SUB.carr='';SUB.cot=null;SUB.rev=null;subPinta();$('#s-msg').textContent=SUB.msg}
+      SUB.msg='✅ Pedido creado en Dropi'+(j.id?' · número '+j.id:'')+' · total '+m0(j.total)+'.';SUB.items=[];SUB.carr='';SUB.cot=null;SUB.rev=null;PED.t=0;subPinta();$('#s-msg').textContent=SUB.msg}
   }).catch(e=>{$('#s-msg').textContent='⚠ '+e.message;if(btn)btn.disabled=false})
+}
+/* ===== Pedidos en vivo de Dropi (lista, editar, confirmar, cancelar) ===== */
+const PED={items:null,fil:'todos',t:0,err:'',busy:false,timer:null,msg:'',ok:true};
+const pedRx={conf:/CONFIRMACI/i,edit:/CONFIRMACI|^\s*PENDIENTE\s*$/i,cierre:/CANCEL|RECHAZ|ENTREGAD|DEVOLU|ANULAD/i};
+function pedCss(){if(document.getElementById('ped-css'))return;const s=document.createElement('style');s.id='ped-css';s.textContent=
+'#sp-ped{margin:18px auto 0;max-width:1440px}#sp-ped .pdh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:10px}#sp-ped .pdh h2{margin:0;font-size:20px}'+
+'#sp-ped .pdlive{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}#sp-ped .pdlive i{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pdp 1.8s infinite}#sp-ped .pdlive.off i{background:#9aa3b2;animation:none}'+
+'@keyframes pdp{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}'+
+'#sp-ped .pdchips{display:flex;flex-wrap:wrap;gap:6px}#sp-ped .pdchips button,#sp-ped .pdbtn{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}#sp-ped .pdchips button.on{background:var(--accent);border-color:var(--accent);color:#fff}'+
+'#sp-ped .pdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}#sp-ped .pdc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}'+
+'#sp-ped .pdt{display:flex;align-items:center;justify-content:space-between;gap:8px}#sp-ped .pdt b{font-size:15px}#sp-ped .pill{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--card2);color:var(--muted);border:1px solid var(--line);white-space:nowrap}'+
+'#sp-ped .pill.am{background:rgba(245,158,11,.16);color:#d98a06;border-color:rgba(245,158,11,.4)}#sp-ped .pill.ro{background:rgba(239,68,68,.14);color:#dc3a3a;border-color:rgba(239,68,68,.4)}#sp-ped .pill.ve{background:rgba(34,197,94,.14);color:#16a34a;border-color:rgba(34,197,94,.4)}#sp-ped .pill.az{background:rgba(59,130,246,.14);color:#2f6fe0;border-color:rgba(59,130,246,.4)}'+
+'#sp-ped .pdm{font-size:12.5px;color:var(--muted)}#sp-ped .pdp{font-size:13.5px;line-height:1.45}#sp-ped .pdp span{color:var(--muted);font-size:12.5px}#sp-ped .pdf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}'+
+'#sp-ped .pdbs{display:flex;flex-wrap:wrap;gap:6px}#sp-ped .pdb{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:9px;padding:6px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}#sp-ped .pdb.ok{background:rgba(34,197,94,.14);color:#16a34a;border-color:rgba(34,197,94,.45)}#sp-ped .pdb.no{background:rgba(239,68,68,.12);color:#dc3a3a;border-color:rgba(239,68,68,.4)}#sp-ped .pdb:disabled{opacity:.4;cursor:not-allowed}'+
+'#sp-ped .pdmsg{margin:6px 0;font-size:13px}#sp-ped .pdmsg.er{color:#dc3a3a}#sp-ped .pdmsg.ok{color:#16a34a}'+
+'#pd-edm{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}#pd-edm .pdw{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:18px;width:100%;max-width:760px;padding:18px 20px}'+
+'#pd-edm h3{margin:0 0 4px;font-size:20px}#pd-edm .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#pd-edm label{display:block;font-size:12.5px;color:var(--muted);margin-top:8px}#pd-edm input,#pd-edm select,#pd-edm textarea{width:100%;box-sizing:border-box;margin-top:3px;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit}'+
+'#pd-edm .pl{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}#pd-edm .pl b{font-size:14px}#pd-edm .ft{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}#pd-edm .ft button{border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--tx)}#pd-edm .ft .pr{background:var(--accent);border-color:var(--accent);color:#fff}#pd-edm .ft button:disabled{opacity:.5}'+
+'@media(max-width:560px){#pd-edm .g2{grid-template-columns:1fr}#sp-ped .pdgrid{grid-template-columns:1fr}}';document.head.appendChild(s)}
+function pedHora(t){if(!t)return'';const s=Math.round((Date.now()-t)/1000);return s<8?'ahora mismo':s<60?'hace '+s+' s':'hace '+Math.round(s/60)+' min'}
+function pedPill(e){const c=pedRx.cierre.test(e)?(/ENTREGAD/i.test(e)?'ve':'ro'):pedRx.conf.test(e)?'am':/GUIA|ENVIAD|TRANSIT|RUTA|DESPACH/i.test(e)?'az':'';return '<span class="pill '+c+'">'+E(e||'SIN ESTADO')+'</span>'}
+function pedFiltra(L){const f=PED.fil;return L.filter(o=>f==='todos'?true:f==='conf'?pedRx.conf.test(o.estado):f==='plat'?o.plataforma:f==='guia'?!!o.guia||/GUIA_GENERADA|GUIA GENERADA/i.test(o.estado):f==='canc'?/CANCEL|RECHAZ/i.test(o.estado):true)}
+function pedPinta(){
+  const h=$('#sp-ped');if(!h)return;const L=PED.items||[],F=pedFiltra(L);
+  const n=k=>L.filter(o=>k==='conf'?pedRx.conf.test(o.estado):k==='plat'?o.plataforma:k==='guia'?(!!o.guia||/GUIA_GENERADA|GUIA GENERADA/i.test(o.estado)):k==='canc'?/CANCEL|RECHAZ/i.test(o.estado):true).length;
+  const chip=(k,t)=>'<button type="button" data-pf="'+k+'" class="'+(PED.fil===k?'on':'')+'">'+t+' ('+n(k)+')</button>';
+  h.innerHTML='<div class="card"><div class="pdh"><h2>📦 Pedidos en Dropi</h2><span class="pdlive'+(PED.err?' off':'')+'"><i></i>'+(PED.err?'Sin conexión':'En vivo')+' · '+E(pedHora(PED.t))+'</span><button class="pdbtn" id="pd-rf" type="button">⟳ Actualizar</button></div>'+
+    '<div class="pdchips">'+chip('todos','Todos')+chip('conf','Por confirmar')+chip('plat','Subidos desde aquí')+chip('guia','Con guía')+chip('canc','Cancelados')+'</div>'+
+    (PED.msg?'<div class="pdmsg '+(PED.ok?'ok':'er')+'">'+E(PED.msg)+'</div>':'')+(PED.err?'<div class="pdmsg er">⚠ '+E(PED.err)+(PED.items?' (se muestran los últimos datos)':'')+'</div>':'')+
+    '<div class="pdgrid" style="margin-top:10px">'+(PED.items==null?'<div class="small">Cargando pedidos…</div>':!F.length?'<div class="small">No hay pedidos en este filtro.</div>':F.map(o=>{
+      const ed=pedRx.edit.test(o.estado),cf=pedRx.conf.test(o.estado),cn=!pedRx.cierre.test(o.estado);
+      return '<div class="pdc"><div class="pdt"><b>#'+E(o.id)+'</b>'+pedPill(o.estado)+'</div>'+
+      '<div class="pdm">'+E((o.fecha||'').replace('T',' ').slice(0,16))+' · '+(o.plataforma?'📤 Subido desde ECOMPRO':'Dropi')+'</div>'+
+      '<div class="pdp"><b>'+E(o.nombre+' '+o.apellido)+'</b> <span>· '+E(o.tel)+'</span><br><span>'+E(o.ciudad)+(o.depto?', '+E(o.depto):'')+' · '+E(o.dir)+'</span></div>'+
+      '<div class="pdp">'+(o.prods.length?o.prods.map(p=>E(p.cant)+' × '+E(p.nombre||('Producto '+p.id))+(p.var?' <span>· '+E(p.var)+'</span>':'')).join('<br>'):'<span>Sin productos</span>')+'</div>'+
+      '<div class="pdf"><div class="pdm">'+(o.transp?'🚚 '+E(o.transp)+(o.guia?' · guía '+E(o.guia):''):'🚚 Sin transportadora')+'<br><b style="color:var(--tx);font-size:14px">'+m0(o.total)+'</b> · '+E(o.pago)+'</div>'+
+      '<div class="pdbs"><button class="pdb" type="button" data-pa="ed" data-id="'+E(o.id)+'"'+(ed?'':' disabled title="Dropi solo deja editar un pedido que aún no tiene guía"')+'>✏️ Editar</button>'+
+      '<button class="pdb ok" type="button" data-pa="cf" data-id="'+E(o.id)+'"'+(cf?'':' disabled title="Solo se confirma un pedido que está pendiente de confirmación"')+'>✓ Confirmar</button>'+
+      '<button class="pdb no" type="button" data-pa="cn" data-id="'+E(o.id)+'"'+(cn?'':' disabled title="Este pedido ya está cerrado"')+'>✕ Cancelar</button></div></div></div>'}).join(''))+'</div>'+
+    '<div class="small" style="margin-top:8px">Se actualiza solo cada 25 segundos mientras estés en esta pestaña. Cada actualización gasta 1 consulta de las 50 por minuto que permite Dropi.</div></div>';
+  h.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{PED.fil=b.dataset.pf;pedPinta()});
+  const rf=$('#pd-rf');if(rf)rf.onclick=()=>pedCarga(true);
+  h.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>pedAccion(b.dataset.pa,b.dataset.id))
+}
+function pedCarga(manual){
+  if(PED.busy)return Promise.resolve();PED.busy=true;
+  return api('a=sp&op=pedidos&n=40').then(j=>{PED.items=j.items||[];PED.err='';PED.t=Date.now()}).catch(e=>{PED.err=e.message||'No pude leer los pedidos.'}).then(()=>{PED.busy=false;pedPinta()})
+}
+function pedTick(){if(TAB!=='sub'||document.visibilityState!=='visible'||!$('#sp-ped')||document.getElementById('pd-edm'))return;pedCarga(false)}
+function subPedInit(){
+  pedCss();const tab=$('#tab-sub');if(!tab)return;
+  let h=$('#sp-ped');if(!h){h=document.createElement('div');h.id='sp-ped';tab.appendChild(h)}
+  pedPinta();if(Date.now()-PED.t>10000)pedCarga(false);
+  if(PED.timer)clearInterval(PED.timer);PED.timer=setInterval(pedTick,25000)
+}
+function pedAccion(a,id){
+  const o=(PED.items||[]).find(x=>String(x.id)===String(id));if(!o)return;
+  if(a==='ed'){pedEditar(o);return}
+  const conf=a==='cf';
+  if(!confirm(conf?'¿Confirmar el pedido #'+id+' de '+o.nombre+' '+o.apellido+' en Dropi?':'¿Cancelar el pedido #'+id+' de '+o.nombre+' '+o.apellido+' en Dropi?\n\nEsto lo cancela en Dropi y no se puede deshacer desde aquí.'))return;
+  PED.msg=(conf?'Confirmando':'Cancelando')+' el pedido #'+id+'…';PED.ok=true;pedPinta();
+  post('a=sp&op=estado',{id:String(id),accion:conf?'confirmar':'cancelar',confirmo:true}).then(()=>{PED.msg='✅ Pedido #'+id+(conf?' confirmado':' cancelado')+' en Dropi.';PED.ok=true;return pedCarga(true)}).catch(e=>{PED.msg='⚠ '+e.message;PED.ok=false;pedPinta()})
+}
+const PE={o:null,lin:[]};
+function pedEditar(o){
+  PE.o=o;PE.lin=o.prods.map(p=>({id:p.id,nombre:p.nombre,cant:p.cant,precio:p.precio,varId:p.varId,variaciones:null,costo:null}));
+  const dep=(SUB.cat&&SUB.cat.departamentos)||[],carr=(SUB.cat&&SUB.cat.transportadoras)||[];
+  const dsel=String(o.depto||'').toUpperCase(),cid=o.transpId||((carr.find(t=>String(t.nombre).toUpperCase()===String(o.transp||'').toUpperCase())||{}).id)||'';
+  const w=document.createElement('div');w.id='pd-edm';
+  w.innerHTML='<div class="pdw"><h3>Editar pedido #'+E(o.id)+'</h3><div class="small">'+pedPill(o.estado)+' Lo que cambies se envía a Dropi al guardar.</div>'+
+  '<div class="g2"><label>Nombres<input id="pe-nom" value="'+E(o.nombre)+'"></label><label>Apellidos<input id="pe-ape" value="'+E(o.apellido)+'"></label></div>'+
+  '<div class="g2"><label>Teléfono<input id="pe-tel" inputmode="numeric" value="'+E(o.tel)+'"></label><label>Correo<input id="pe-mail" value="'+E(o.email)+'"></label></div>'+
+  '<div class="g2"><label>Cédula<input id="pe-ced" value="'+E(o.cedula)+'"></label><label>Barrio<input id="pe-bar" value="'+E(o.barrio)+'"></label></div>'+
+  '<div class="g2"><label>Departamento<select id="pe-dep"><option value="">Departamento</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'"'+(d.nombre===dsel?' selected':'')+'>'+E(d.nombre)+'</option>').join('')+'</select></label><label>Ciudad<span id="pe-ciuw"><input id="pe-ciu" value="'+E(o.ciudad)+'"></span></label></div>'+
+  '<label>Dirección<input id="pe-dir" value="'+E(o.dir)+'"></label><label>Notas<textarea id="pe-not" rows="2">'+E(o.notas)+'</textarea></label>'+
+  '<div class="g2"><label>Tipo de pago<select id="pe-pago"><option'+(o.pago==='CON RECAUDO'?' selected':'')+'>CON RECAUDO</option><option'+(o.pago==='SIN RECAUDO'?' selected':'')+'>SIN RECAUDO</option></select></label>'+
+  '<label>Transportadora<select id="pe-car"><option value="">Automática (Dropi elige)</option>'+carr.map(t=>'<option value="'+E(t.id)+'"'+(String(t.id)===String(cid)?' selected':'')+'>'+E(t.nombre)+'</option>').join('')+'</select></label></div>'+
+  '<div style="margin-top:12px;font-weight:700">Productos y colores</div><div id="pe-lin"></div><div id="pe-tot" class="small" style="margin-top:8px"></div><div id="pe-msg" class="pdmsg er"></div>'+
+  '<div class="ft"><button type="button" id="pe-no">Cerrar</button><button type="button" class="pr" id="pe-ok">Guardar cambios</button></div></div>';
+  document.body.appendChild(w);
+  w.addEventListener('click',ev=>{if(ev.target===w)w.remove()});$('#pe-no').onclick=()=>w.remove();
+  $('#pe-dep').onchange=()=>peCiu('');peCiu(o.ciudad);peLin();
+  [...new Set(PE.lin.map(l=>l.id).filter(Boolean))].forEach(pid=>api('a=sp&op=prod&id='+encodeURIComponent(pid)).then(j=>{const p=(j.items||[])[0];if(!p)return;PE.lin.forEach(l=>{if(l.id===pid){l.variaciones=p.variaciones||[];l.costo=p.precio;if(!l.nombre)l.nombre=p.nombre}});peLin()}).catch(()=>{PE.lin.forEach(l=>{if(l.id===pid&&l.variaciones==null)l.variaciones=[]});peLin()}));
+  $('#pe-ok').onclick=peGuardar
+}
+function peCiu(sel){
+  const s=$('#pe-dep'),op=s&&s.options[s.selectedIndex],id=op&&op.dataset.id,w=$('#pe-ciuw');if(!w)return;
+  if(!id){w.innerHTML='<input id="pe-ciu" value="'+E(sel||'')+'">';return}
+  const pinta=L=>{if($('#pe-dep').value!==op.value)return;const cur=String(sel||'').toUpperCase();const lista=L.slice();if(cur&&!lista.some(c=>String(c).toUpperCase()===cur))lista.unshift(sel);
+    w.innerHTML=lista.length?'<select id="pe-ciu"><option value="">Ciudad</option>'+lista.map(c=>'<option'+(String(c).toUpperCase()===cur?' selected':'')+'>'+E(c)+'</option>').join('')+'</select>':'<input id="pe-ciu" value="'+E(sel||'')+'">'};
+  if(SUB.ciu[id]){pinta(SUB.ciu[id]);return}
+  api('a=sp&op=ciu&dep='+id).then(j=>{const L=j.ciudades||[];if(L.length)SUB.ciu[id]=L;pinta(L)}).catch(()=>pinta([]))
+}
+function peLin(){
+  const el=$('#pe-lin');if(!el)return;
+  el.innerHTML=PE.lin.length?PE.lin.map((l,i)=>'<div class="pl"><b>'+E(l.nombre||('Producto '+l.id))+'</b> <span class="small">ID '+E(l.id)+'</span>'+
+    (l.variaciones==null?'<div class="small">Cargando colores y variaciones…</div>':l.variaciones.length?'<label>Variación / color<select data-pv="'+i+'"><option value="">Elige la variación…</option>'+l.variaciones.map(v=>'<option value="'+E(v.id)+'"'+(String(l.varId)===String(v.id)?' selected':'')+'>'+E((v.nombre||('Var. '+v.id))+(v.sku?' · '+v.sku:'')+(v.stock!=null?' · stock '+v.stock:''))+'</option>').join('')+'</select></label>':'<div class="small">Este producto no tiene variaciones.</div>')+
+    '<div class="g2"><label>Precio de venta<input data-pp="'+i+'" type="number" min="0" step="1" value="'+E(l.precio)+'"></label><label>Cantidad<input data-pq="'+i+'" type="number" min="1" step="1" value="'+E(l.cant)+'"></label></div></div>').join(''):'<div class="small">El pedido no trae productos.</div>';
+  el.querySelectorAll('[data-pv]').forEach(s=>s.onchange=()=>{PE.lin[+s.dataset.pv].varId=s.value?+s.value:null});
+  el.querySelectorAll('[data-pp]').forEach(s=>s.oninput=()=>{PE.lin[+s.dataset.pp].precio=+s.value;peTot()});
+  el.querySelectorAll('[data-pq]').forEach(s=>s.oninput=()=>{PE.lin[+s.dataset.pq].cant=+s.value;peTot()});peTot()
+}
+function peTot(){const t=PE.lin.reduce((a,l)=>a+(+l.precio||0)*(+l.cant||0),0),e=$('#pe-tot');if(e)e.textContent='Total del pedido: '+m0(t)}
+function peGuardar(){
+  const g=i=>($(i)?$(i).value.trim():''),msg=$('#pe-msg'),o=PE.o;
+  const falta=PE.lin.find(l=>l.variaciones&&l.variaciones.length&&!l.varId);
+  if(falta){msg.textContent='Elige la variación de «'+(falta.nombre||falta.id)+'».';return}
+  if(!confirm('¿Guardar los cambios del pedido #'+o.id+' en Dropi?'))return;
+  const body={id:String(o.id),confirmo:true,nombre:g('#pe-nom'),apellido:g('#pe-ape'),telefono:g('#pe-tel'),email:g('#pe-mail'),cedula:g('#pe-ced'),barrio:g('#pe-bar'),departamento:g('#pe-dep'),ciudad:g('#pe-ciu'),direccion:g('#pe-dir'),notas:g('#pe-not'),pago:g('#pe-pago'),transportadora:g('#pe-car'),pedidoTienda:o.tienda||'',
+    productos:PE.lin.map(l=>({id:l.id,precio:l.precio,cantidad:l.cant,variacion:l.varId}))};
+  msg.className='pdmsg';msg.textContent='Guardando en Dropi…';const b=$('#pe-ok');b.disabled=true;
+  post('a=sp&op=editar',body).then(()=>{const w=document.getElementById('pd-edm');if(w)w.remove();PED.msg='✅ Pedido #'+o.id+' actualizado en Dropi.';PED.ok=true;return pedCarga(true)}).catch(e=>{msg.className='pdmsg er';msg.textContent='⚠ '+e.message;b.disabled=false})
 }
 let GEST={}, TAB='res', OFI_CH='todos', NOV_CH='', REN_BY='carrier', REN_MODE='pct', REN_ORD='dev';
 const lsg=(k,d)=>{k+=CTA==='1'?'':'_'+CTA;try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
