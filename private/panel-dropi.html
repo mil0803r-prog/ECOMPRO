@@ -1036,7 +1036,7 @@ $('#trackOverlay').addEventListener('click',e=>{if(e.target.id==='trackOverlay')
 if(window.parent!==window){document.body.classList.add('emb');
   const alto=()=>{try{parent.postMessage({dropi:'h',h:Math.ceil(document.body.getBoundingClientRect().height)},'*')}catch(e){}};
   try{new ResizeObserver(alto).observe(document.body)}catch(e){setInterval(alto,800)}window.addEventListener('load',alto);alto()}
-timer=setInterval(()=>{left--;$('#refreshin').textContent='⟳ '+left+'s';if(left<=0)load();},1000);
+timer=setInterval(()=>{left--;$('#refreshin').textContent='⟳ '+left+'s';if(left<=0){if(window.TAB==='sub'||(typeof TAB!=='undefined'&&TAB==='sub'))left=REFRESH;else load()}},1000);
 (async()=>{await loadProviders();load();})();
 
 /* ===== Pestañas ===== */
@@ -1394,21 +1394,21 @@ function pedPinta(){
       '<div class="pdbs"><button class="pdb" type="button" data-pa="ed" data-id="'+E(o.id)+'"'+(ed?'':' disabled title="Dropi solo deja editar un pedido que aún no tiene guía"')+'>✏️ Editar</button>'+
       '<button class="pdb ok" type="button" data-pa="cf" data-id="'+E(o.id)+'"'+(cf?'':' disabled title="Solo se confirma un pedido que está pendiente de confirmación"')+'>✓ Confirmar</button>'+
       '<button class="pdb no" type="button" data-pa="cn" data-id="'+E(o.id)+'"'+(cn?'':' disabled title="Este pedido ya está cerrado"')+'>✕ Cancelar</button></div></div></div>'}).join(''))+'</div>'+
-    '<div class="small" style="margin-top:8px">Se actualiza solo cada 25 segundos mientras estés en esta pestaña. Cada actualización gasta 1 consulta de las 50 por minuto que permite Dropi.</div></div>';
+    '<div class="small" style="margin-top:8px">Se actualiza solo cada minuto mientras estés en esta pestaña, y reutiliza lo que ya se leyó para gastar lo menos posible de las 50 consultas por minuto que permite Dropi.</div></div>';
   h.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{PED.fil=b.dataset.pf;pedPinta()});
   const rf=$('#pd-rf');if(rf)rf.onclick=()=>pedCarga(true);
   h.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>pedAccion(b.dataset.pa,b.dataset.id))
 }
 function pedCarga(manual){
   if(PED.busy)return Promise.resolve();PED.busy=true;
-  return api('a=sp&op=pedidos&n=40').then(j=>{PED.items=j.items||[];PED.err='';PED.t=Date.now()}).catch(e=>{PED.err=e.message||'No pude leer los pedidos.'}).then(()=>{PED.busy=false;pedPinta()})
+  return api('a=sp&op=pedidos&n=40').then(j=>{PED.items=j.items||[];PED.err=j.viejo?'Dropi está limitando las consultas; se muestran los datos de hace '+j.edad+' s. Se reintenta solo.':'';PED.t=Date.now()-(j.edad||0)*1000}).catch(e=>{PED.err=e.message||'No pude leer los pedidos.'}).then(()=>{PED.busy=false;pedPinta()})
 }
 function pedTick(){if(TAB!=='sub'||document.visibilityState!=='visible'||!$('#sp-ped')||document.getElementById('pd-edm'))return;pedCarga(false)}
 function subPedInit(){
   pedCss();const tab=$('#tab-sub');if(!tab)return;
   let h=$('#sp-ped');if(!h){h=document.createElement('div');h.id='sp-ped';tab.appendChild(h)}
   pedPinta();if(Date.now()-PED.t>10000)pedCarga(false);
-  if(PED.timer)clearInterval(PED.timer);PED.timer=setInterval(pedTick,25000)
+  if(PED.timer)clearInterval(PED.timer);PED.timer=setInterval(pedTick,60000)
 }
 function pedAccion(a,id){
   const o=(PED.items||[]).find(x=>String(x.id)===String(id));if(!o)return;

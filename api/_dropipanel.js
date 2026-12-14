@@ -57,6 +57,8 @@ async function dropi(path, timeoutMs, noWait) {
   if (!token) { const e = new Error("Falta la variable " + S().env + " en Vercel."); e.code = 503; throw e; }
   const heads = [{ Authorization: "Bearer " + token }, { "dropi-integration-key": token }];
   let last = 0;
+  { const st0 = S(), falta = st0.R429 ? 8000 - (Date.now() - st0.R429) : 0; // Dropi acaba de limitar: no gastar más consultas hasta que pase un rato
+    if (falta > 0) { const e = new Error("Dropi limita a 50 consultas por minuto. Espera " + Math.ceil(falta / 1000) + " s y vuelve a intentar."); e.code = 429; e.retry = Math.ceil(falta / 1000); throw e; } }
   for (const h of heads) {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), timeoutMs || 15000);
@@ -808,17 +810,32 @@ async function subir(req, send, u) {
     if (!ok) { SP_VISTOS.delete(huella); return send(502, { error: "Dropi no creó el pedido (HTTP " + r.status + "): " + spLimpia((j && (j.message || j.error || (j.errors && JSON.stringify(j.errors)))) || txt, 280) }); }
     const o = (j && (j.objects || j.data)) || {};
     const nuevoId = (o && (o.id || o.order_id)) || null;
+    { const st1 = S(); st1.PEDX = Date.now(); st1.PEDC = null; }
     if (nuevoId && RURL && RTOK) { try { await redis(["HSET", "sp_plat" + S().suf, String(nuevoId), String(Date.now())]); await redis(["EXPIRE", "sp_plat" + S().suf, "7776000"]); } catch (e) {} }
     return send(200, { ok: true, id: nuevoId, mensaje: spLimpia(j && j.message, 160), total });
   }
   // ---- Pedidos en vivo de Dropi: lista, editar, confirmar y cancelar ----
   if (op === "pedidos") {
     const n = Math.min(60, Math.max(5, parseInt(u.searchParams.get("n")) || 30));
-    const j = await dropi("/integrations/orders/myorders?result_number=" + n + "&start=0", 12000);
-    const L = (j && (j.objects || j.data || (Array.isArray(j) ? j : null))) || [];
+    const st = S(), now = Date.now();
+    let objs = null, edad = 0, viejo = false, espera = 0;
+    // 1) Sin gastar consultas: la lista completa que ya trajo el panel (si es posterior al último cambio) o la última lista de esta pantalla (25 s)
+    if (st.RAW && st.RAW.orders && now - st.RAW.t < 60000 && st.RAW.t > (st.PEDX || 0)) { objs = st.RAW.orders.slice(0, n); edad = now - st.RAW.t; }
+    else if (st.PEDC && now - st.PEDC.t < 25000 && st.PEDC.t > (st.PEDX || 0)) { objs = st.PEDC.objs; edad = now - st.PEDC.t; }
+    else {
+      // 2) Una sola consulta a Dropi; si Dropi está limitando se devuelve lo último que se tenía en vez de un error
+      try {
+        const j = await dropi("/integrations/orders/myorders?result_number=" + n + "&start=0", 12000, true);
+        const L = (j && (j.objects || j.data || (Array.isArray(j) ? j : null))) || [];
+        objs = (Array.isArray(L) ? L : []).slice(0, n); st.PEDC = { t: Date.now(), objs };
+      } catch (e) {
+        if (e && e.code === 429 && st.PEDC) { objs = st.PEDC.objs; edad = now - st.PEDC.t; viejo = true; espera = e.retry || 8; }
+        else throw e;
+      }
+    }
     let plat = {};
     if (RURL && RTOK) { try { const h = await redis(["HGETALL", "sp_plat" + S().suf]); for (let i = 0; i + 1 < (h || []).length; i += 2) plat[h[i]] = Number(h[i + 1]) || 1; } catch (e) {} }
-    const items = (Array.isArray(L) ? L : []).slice(0, n).map((o) => {
+    const items = objs.map((o) => {
       const dc = o.distribution_company && typeof o.distribution_company === "object" ? o.distribution_company : null;
       return {
         id: o.id, estado: spLimpia(o.status, 40), fecha: String(o.created_at || "").slice(0, 19),
@@ -834,7 +851,7 @@ async function subir(req, send, u) {
         }),
       };
     });
-    return send(200, { items, plataformaMarcados: Object.keys(plat).length });
+    return send(200, { items, plataformaMarcados: Object.keys(plat).length, edad: Math.round(edad / 1000), viejo, espera });
   }
   if ((op === "estado" || op === "editar") && req.method === "POST") {
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
@@ -861,9 +878,11 @@ async function subir(req, send, u) {
       break;
     }
     txt = await r.text(); try { j = JSON.parse(txt); } catch (e) {}
+    const st0 = S();
     const ok = r.ok && !(j && j.isSuccess === false);
     const que = { confirmar: "confirmar", cancelar: "cancelar", editar: "editar" }[acc];
     if (!ok) return send(502, { error: "Dropi no dejó " + que + " el pedido " + id + " (HTTP " + r.status + "): " + spLimpia((j && (j.message || j.error || (j.errors && JSON.stringify(j.errors)))) || txt, 280) });
+    st0.PEDX = Date.now(); st0.PEDC = null;
     return send(200, { ok: true, id, accion: acc, mensaje: spLimpia(j && j.message, 160) });
   }
   return send(404, { error: "op" });
