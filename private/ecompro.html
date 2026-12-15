@@ -1109,7 +1109,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     (function(){
       var box=document.getElementById("mx"),msel=document.getElementById("cta"),md=document.getElementById("m-desde"),mh=document.getElementById("m-hasta");
       if(!box||!msel||!md||!mh)return;
-      var S={tab:"camp",gm:"gasto",q:"",est:"todos",ord:"gasto",solo:false,d:null,aviso:"",ts:0,cj:null};
+      var S={tab:"camp",gm:"gasto",q:"",est:"todos",ord:"gasto",solo:false,d:null,aviso:"",ts:0,cj:null,fc:""};
       var LK={};try{LK=JSON.parse(localStorage.getItem("ec_camplink")||"{}")||{}}catch(e){LK={}}
       var VM={};try{VM=JSON.parse(localStorage.getItem("ec_campventas")||"{}")||{}}catch(e){VM={}}
       function vK(k){return k+"|"+md.value+"|"+mh.value}
@@ -1167,6 +1167,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       function graficos(CU){
         var D={},Wh={imp:0,clics:0,conv:0,compras:0,gasto:0},La={imp:0,clics:0,lpv:0,vc:0,atc:0,ic:0,compras:0,gasto:0};
         CU.L.forEach(function(x){var c=x.c;(c.dia||[]).forEach(function(r){var m=D[r.d]=D[r.d]||{d:r.d,gasto:0,res:0,clics:0,compras:0};m.gasto+=r.gasto*x.f;m.res+=r.compras+r.conv;m.clics+=r.clics;m.compras+=r.compras});
+          if(S.fc){(c.conj||[]).forEach(function(j){if(String(j.campId)!==S.fc)return;var wa=j.destino==="WhatsApp";if(wa){["imp","clics","conv","compras"].forEach(function(k){Wh[k]+=j[k]||0});Wh.gasto+=(j.gasto||0)*x.f}else{["imp","clics","lpv","vc","atc","ic","compras"].forEach(function(k){La[k]+=j[k]||0});La.gasto+=(j.gasto||0)*x.f}});return}
           var t=c.destinos||{},w=t.whatsapp||{},l=t.landing||{};["imp","clics","conv","compras"].forEach(function(k){Wh[k]+=w[k]||0});Wh.gasto+=(w.gasto||0)*x.f;["imp","clics","lpv","vc","atc","ic","compras"].forEach(function(k){La[k]+=l[k]||0});La.gasto+=(l.gasto||0)*x.f});
         var dias=Object.keys(D).sort().map(function(k){return D[k]}),gm=S.gm,mx=Math.max(1,Math.max.apply(null,dias.map(function(x){return x[gm]}).concat([0]))),col={gasto:"var(--rojo)",res:"var(--azul)",clics:"var(--amar)",compras:"var(--verde)"}[gm],nom={gasto:"Gasto",res:"Resultados",clics:"Clics",compras:"Compras"};
         var h='<div class="card" style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Por día</h2><span style="flex:1"></span><div class="chips" style="margin:0">'+[["gasto","Gasto"],["res","Resultados"],["clics","Clics"],["compras","Compras"]].map(function(x){return '<button type="button" class="chip" data-gm="'+x[0]+'" aria-pressed="'+(gm===x[0])+'">'+x[1]+'</button>'}).join("")+'</div></div>';
@@ -1176,7 +1177,10 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         S.wa={Wh:Wh,mo:CU.mo};
         var wa=emb("Embudo de WhatsApp",[["Impresiones",Wh.imp],["Clics en el anuncio",Wh.clics],["Conversaciones iniciadas",Wh.conv],["Compras",Wh.compras]],"Gasto "+money(Wh.gasto,CU.mo)+" · por conversación "+(Wh.conv?money(Wh.gasto/Wh.conv,CU.mo):"–")+" · por compra "+(Wh.compras?money(Wh.gasto/Wh.compras,CU.mo):"–"),"var(--verde)","mtw");
         var la=emb("Embudo de landing",[["Impresiones",La.imp],["Clics en el enlace",La.clics],["Vistas de la landing",La.lpv],["Contenido visto",La.vc],["Agregó al carrito",La.atc],["Inició el pago",La.ic],["Compras",La.compras]],"Gasto "+money(La.gasto,CU.mo)+" · por clic "+(La.clics?money(La.gasto/La.clics,CU.mo):"–")+" · por compra "+(La.compras?money(La.gasto/La.compras,CU.mo):"–"),"var(--azul)","mtl");
-        return h+'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+wa+la+'</div>';
+        var CP=[],mu=CU.L.length>1;CU.L.forEach(function(x){(x.c.camp||[]).forEach(function(k){CP.push({id:String(k.id),n:(k.estado==="ACTIVE"?"● ":"○ ")+(k.nombre||k.id)+(mu?" · "+x.c.nombre:""),g:k.gasto*x.f})})});
+        CP.sort(function(a,b){return b.g-a.g});if(S.fc&&!CP.some(function(k){return k.id===S.fc}))S.fc="";
+        var fcBar='<div class="card" style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>Embudos de</b><select id="mx-fc" style="flex:1 1 260px;min-width:0"><option value="">Todas las campañas</option>'+CP.map(function(k){return '<option value="'+esc(k.id)+'"'+(S.fc===k.id?" selected":"")+'>'+esc(k.n)+'</option>'}).join("")+'</select>'+(S.fc?'<button type="button" class="chip" id="mx-fcx">✕ Ver todas</button>':'')+'<span class="sub" style="flex:1 1 100%;margin:0">'+(S.fc?"Los dos embudos muestran solo esa campaña (suma de sus conjuntos). El gráfico «Por día» de arriba sigue siendo de toda la cuenta.":"Elige una campaña para ver sus embudos de WhatsApp y de landing.")+'</span></div>';
+        return h+fcBar+'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+wa+la+'</div>';
       }
       function filas(CU){
         var T=S.tab,R=[];
@@ -1249,6 +1253,8 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         }).catch(function(){S.aviso="No se pudo cambiar el anuncio «"+nom+"»: sin conexión.";render()})});
       box.addEventListener("click",function(e){var a=e.target.closest(".mx-cj");if(a){e.preventDefault();S.cj={id:a.dataset.id,nombre:a.dataset.n};S.tab="anun";S.est="todos";S.q="";render();return}if(e.target.closest("#mx-cjx")){S.cj=null;render()}});
       box.addEventListener("click",function(e){var b=e.target.closest("#mx-est .chip");if(!b)return;S.est=b.dataset.est;render()});
+      box.addEventListener("change",function(e){if(e.target.id!=="mx-fc")return;S.fc=e.target.value;render()});
+      box.addEventListener("click",function(e){if(!e.target.closest("#mx-fcx"))return;S.fc="";render()});
       box.addEventListener("change",function(e){var t=e.target;if(t.id==="mx-q")S.q=t.value;else if(t.id==="mx-e")S.est=t.value;else if(t.id==="mx-o")S.ord=t.value;else if(t.id==="mx-s")S.solo=t.checked;else return;render()});
       msel.addEventListener("change",render);
       [md,mh].forEach(function(i){i.addEventListener("change",function(){load("leer")})});
