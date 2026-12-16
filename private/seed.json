@@ -22635,6 +22635,1118 @@
    ],
    "titulo": "Caza diaria 12 de diciembre",
    "veredicto": "Salieron 5 productos con filtros normales, sin Plan B ni Plan C. El mejor margen es Turboflush, y los dos de bienestar (detox hepático y crema antifungal) tienen más demanda pero no cierran con el precio sugerido."
+  },
+  "2026-12-16": {
+   "date": "2026-12-16",
+   "source": "ia",
+   "titulo": "Caza diaria 16 de diciembre",
+   "sub": "GT · Dropi · hasta 90 días · ventas 50 a 800",
+   "veredicto": "Salieron 5 productos con filtros normales, pero ninguno de bienestar: los 14 de salud que revisamos están saturados (7 o más anunciantes en GT) o ya dejaron de vender. Los cinco elegidos son de hogar, auto, moda y deporte, con 0 a 3 anuncios activos en GT.",
+   "nota": "Límites de esta corrida: los anuncios se contaron por palabra clave en DropKiller (anuncios, no anunciantes distintos) y no se verificó en la biblioteca de Meta. No se pudo separar WhatsApp de landing. Solo 2 de los 5 se revisaron día por día en el historial (Foldbag y el ejercitador); los otros tres tienen confianza alta de DropKiller. Amazon y AliExpress quedan como enlaces, sin verificar. Reservas: Taurine Kittysupps (suplemento para gatos) y Soporte con ruedas para electrodoméstico.",
+   "resumen": "Se leyeron 75 productos de la cosecha; 59 cumplen ventas entre 50 y 800 en 7 días, 30 días y totales, stock de 80 o más, creados en 2026 y máximo 90 días. Lo que más recortó fue la saturación de anunciantes en GT, sobre todo en suplementos de salud. Hay 5 productos normales, sin Plan B ni Plan C.",
+   "revisar": "Productos de bienestar que volverían si baja la competencia: gomas kids detox (dejó de vender el 11 de dic), Hismile enjuague (42 anuncios) y Medicube. Alas de mariposa es un arranque de 3 días: mirar su historial antes de testearlo.",
+   "planb": false,
+   "planc": false,
+   "fichas": [
+    {
+     "n": 1,
+     "nombre": "Hydrojet Pro (boquilla de alta presión)",
+     "foto": "https://cdndropkiller.com/products/d803aae4-19a4-4b02-9171-1dd8f6d000e1/3ab5a77852e4.webp",
+     "tags": [
+      {
+       "t": "Margen: viable",
+       "c": "ok"
+      },
+      {
+       "t": "0 anuncios en GT",
+       "c": "ok"
+      }
+     ],
+     "v": "75 unidades en 7 días, 124 en 30 y 216 en total, con venta en 13 de 30 días y confianza alta. Sin competencia visible en GT. Con pack x2 a Q299 deja unos Q39 por pedido.",
+     "kv": [
+      [
+       "Ventas 7d",
+       75
+      ],
+      [
+       "Ventas 30d",
+       124
+      ],
+      [
+       "Total",
+       216
+      ],
+      [
+       "Stock",
+       2370
+      ],
+      [
+       "Costo Q",
+       59
+      ],
+      [
+       "PVP sug. Q",
+       150
+      ],
+      [
+       "Creado",
+       "2026-10-13"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "73 de 100 (11 de 15 en los 5 criterios). 13 de 30 días con venta, confianza high."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q150)",
+         "Utilidad por pedido Q-17.1"
+        ],
+        [
+         "Oferta 2x a Q299",
+         "Utilidad por pedido Q38.7"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "shop b",
+         "ID 27952",
+         "stock 2370"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "Sin anuncios activos en GT por palabra clave (hydrojet). Zona de cuidado: nadie lo anuncia, o ya lo probaron."
+      },
+      {
+       "h": "Ángulo ya en uso",
+       "p": "No se miraron los textos de los anuncios en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Bajo: accesorio de limpieza sin marca ni registro."
+      }
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=27952&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/d803aae4-19a4-4b02-9171-1dd8f6d000e1"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=Hydrojet+Pro"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=Hydrojet+Pro"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "nombre": "Foldbag, bolso plegable portátil",
+     "foto": "https://cdndropkiller.com/products/5cdb0cfa-696f-440c-b3ce-80dba0767b58/dddb6e6a0061.webp",
+     "tags": [
+      {
+       "t": "Margen: viable",
+       "c": "ok"
+      },
+      {
+       "t": "3 anuncios en GT",
+       "c": "ok"
+      }
+     ],
+     "v": "64 unidades en 7 días y 106 en 30, con venta casi todos los días desde su lanzamiento el 2 de dic (el historial muestra de 2 a 23 por día). Stock de 1.388. En pack x2 a Q349 deja unos Q50 por pedido.",
+     "kv": [
+      [
+       "Ventas 7d",
+       64
+      ],
+      [
+       "Ventas 30d",
+       106
+      ],
+      [
+       "Total",
+       112
+      ],
+      [
+       "Stock",
+       1388
+      ],
+      [
+       "Costo Q",
+       75
+      ],
+      [
+       "PVP sug. Q",
+       195
+      ],
+      [
+       "Creado",
+       "2026-12-02"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "73 de 100 (11 de 15 en los 5 criterios). 13 de 30 días con venta, confianza high."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q195)",
+         "Utilidad por pedido Q0.8"
+        ],
+        [
+         "Oferta 2x a Q349",
+         "Utilidad por pedido Q49.8"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "shop b",
+         "ID 29074",
+         "stock 1388"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "3 anuncios activos en GT por palabra clave (foldbag). Pocos competidores, buena señal."
+      },
+      {
+       "h": "Ángulo ya en uso",
+       "p": "No se miraron los textos de los anuncios en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Bajo: producto de moda sin registro sanitario."
+      }
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=29074&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/5cdb0cfa-696f-440c-b3ce-80dba0767b58"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=Foldbag"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=Foldbag"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "nombre": "Barra telescópica de tensión",
+     "foto": "https://cdndropkiller.com/products/cb30e435-6a4b-4ccf-97ca-95784f191769/c30e5c37291c.webp",
+     "tags": [
+      {
+       "t": "Margen: viable",
+       "c": "ok"
+      },
+      {
+       "t": "0 anuncios en GT",
+       "c": "ok"
+      }
+     ],
+     "v": "123 unidades en 7 días, 188 en 30 y 342 en total, pero solo 8 de 30 días con venta y 2 reabastecimientos, así que las ventas vienen en rachas. Tiene justo 90 días de creado (17 sep). En pack x2 a Q299 deja unos Q34 por pedido.",
+     "kv": [
+      [
+       "Ventas 7d",
+       123
+      ],
+      [
+       "Ventas 30d",
+       188
+      ],
+      [
+       "Total",
+       342
+      ],
+      [
+       "Stock",
+       191
+      ],
+      [
+       "Costo Q",
+       63
+      ],
+      [
+       "PVP sug. Q",
+       87
+      ],
+      [
+       "Creado",
+       "2026-09-17"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "67 de 100 (10 de 15 en los 5 criterios). 8 de 30 días con venta, confianza high."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q87)",
+         "Utilidad por pedido Q-58.7"
+        ],
+        [
+         "Oferta 2x a Q299",
+         "Utilidad por pedido Q33.7"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "importadora el mayorista",
+         "ID 23128",
+         "stock 191"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "Sin anuncios activos en GT por palabra clave (barra telescópica). Zona de cuidado: nadie lo anuncia, o ya lo probaron."
+      },
+      {
+       "h": "Ángulo ya en uso",
+       "p": "No se miraron los textos de los anuncios en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Bajo: producto de hogar sin marca ni registro."
+      }
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=23128&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/cb30e435-6a4b-4ccf-97ca-95784f191769"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=Barra+telesc%C3%B3pica+de+tensi%C3%B3n"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=Barra+telesc%C3%B3pica+de+tensi%C3%B3n"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "nombre": "Ejercitador de pedales portátil",
+     "foto": "https://cdndropkiller.com/products/d4b5b850-d16b-4c8a-b801-70f3df779dde/56db75ce4f50.webp",
+     "tags": [
+      {
+       "t": "Margen: viable",
+       "c": "ok"
+      },
+      {
+       "t": "1 anuncios en GT",
+       "c": "ok"
+      }
+     ],
+     "v": "55 unidades en 7 días, 122 en 30 y 137 en total, con venta todos los días en 15 días (3 a 18 por día). Es el más caro: costo Q160, solo cierra repreciando a Q399.",
+     "kv": [
+      [
+       "Ventas 7d",
+       55
+      ],
+      [
+       "Ventas 30d",
+       122
+      ],
+      [
+       "Total",
+       137
+      ],
+      [
+       "Stock",
+       160
+      ],
+      [
+       "Costo Q",
+       160
+      ],
+      [
+       "PVP sug. Q",
+       200
+      ],
+      [
+       "Creado",
+       "2026-11-26"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "60 de 100 (9 de 15 en los 5 criterios). 14 de 30 días con venta, confianza high."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q200)",
+         "Utilidad por pedido Q-48.8"
+        ],
+        [
+         "Oferta 1x a Q399",
+         "Utilidad por pedido Q74.6"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "distribuidora rocke feller",
+         "ID 33652",
+         "stock 160"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "1 anuncio activo en GT por palabra clave. Muy poca competencia, muy buena señal."
+      },
+      {
+       "h": "Ángulo ya en uso",
+       "p": "No se miraron los textos de los anuncios en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Bajo: artículo deportivo sin registro sanitario."
+      }
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=33652&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/d4b5b850-d16b-4c8a-b801-70f3df779dde"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=Ejercitador+de+pedales+port%C3%A1til"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=Ejercitador+de+pedales+port%C3%A1til"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "nombre": "Alas de mariposa",
+     "foto": "https://cdndropkiller.com/products/43421c30-6c25-4954-9cfd-8d6b931cfd31/abbd79189967.webp",
+     "tags": [
+      {
+       "t": "Margen: viable",
+       "c": "ok"
+      },
+      {
+       "t": "0 anuncios en GT",
+       "c": "ok"
+      }
+     ],
+     "v": "103 unidades en 7 días, pero salieron en solo 3 días de venta (producto de 8 días de creado), así que es un arranque, no una venta sostenida. Costo Q120, solo cierra repreciando a Q299.",
+     "kv": [
+      [
+       "Ventas 7d",
+       103
+      ],
+      [
+       "Ventas 30d",
+       103
+      ],
+      [
+       "Total",
+       105
+      ],
+      [
+       "Stock",
+       95
+      ],
+      [
+       "Costo Q",
+       120
+      ],
+      [
+       "PVP sug. Q",
+       150
+      ],
+      [
+       "Creado",
+       "2026-12-08"
+      ],
+      [
+       "Proveedores",
+       2
+      ]
+     ],
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "53 de 100 (8 de 15 en los 5 criterios). 3 de 30 días con venta, confianza high."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q150)",
+         "Utilidad por pedido Q-55.0"
+        ],
+        [
+         "Oferta 1x a Q299",
+         "Utilidad por pedido Q37.4"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "grupo luna",
+         "ID 34681",
+         "stock 95"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "Sin anuncios activos en GT por palabra clave (alas mariposa). Zona de cuidado."
+      },
+      {
+       "h": "Ángulo ya en uso",
+       "p": "No se miraron los textos de los anuncios en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Medio: juguete para niños, conviene revisar seguridad del material. Dos proveedores en Dropi (60 segundos sin ventas)."
+      }
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=34681&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/43421c30-6c25-4954-9cfd-8d6b931cfd31"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=Alas+de+mariposa"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=Alas+de+mariposa"
+      }
+     ]
+    }
+   ],
+   "tabla": [
+    {
+     "n": "6 blusas time and tru essentials x 139",
+     "s": "ID 34162 · laurean by seong woo",
+     "v": "500 / 733 / 789",
+     "st": 8941,
+     "ct": "2026-11-26",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "amua a",
+     "s": "ID 34333 · laboratorio luna",
+     "v": "396 / 484 / 512",
+     "st": 4327,
+     "ct": "2026-11-29",
+     "r": "Descartado: 182 anuncios de la marca Amua en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "hismile-stain mouthwash",
+     "s": "ID 34328 · sicommer lab gt",
+     "v": "292 / 347 / 379",
+     "st": 1485,
+     "ct": "2026-11-29",
+     "r": "No verificado a fondo: 42 anuncios de Hismile en GT",
+     "c": ""
+    },
+    {
+     "n": "ahorrador",
+     "s": "ID 34164 · grupo luna",
+     "v": "270 / 582 / 596",
+     "st": 196,
+     "ct": "2026-11-26",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "serum contorno ojos retinol",
+     "s": "ID 27543 · importadora el mayorista",
+     "v": "221 / 266 / 293",
+     "st": 116,
+     "ct": "2026-10-10",
+     "r": "No verificado a fondo: 28 anuncios en GT",
+     "c": ""
+    },
+    {
+     "n": "detox hepatico",
+     "s": "ID 30131 · nexus",
+     "v": "189 / 472 / 496",
+     "st": 4004,
+     "ct": "2026-10-22",
+     "r": "Repetido: ya salió el 12 de dic",
+     "c": "d"
+    },
+    {
+     "n": "maca men's power complex bio salud",
+     "s": "ID 34452 · corporacion g&c",
+     "v": "180 / 237 / 284",
+     "st": 216,
+     "ct": "2026-12-03",
+     "r": "Descartado: 364 anuncios de maca en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "salud acida",
+     "s": "ID 34431 · laboratorio luna",
+     "v": "167 / 230 / 233",
+     "st": 752,
+     "ct": "2026-12-02",
+     "r": "Descartado: muchos anunciantes de digestivos en GT: 15 distintos con la palabra acidez (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "amua vitaldrops",
+     "s": "ID 34721 · altamira",
+     "v": "154 / 154 / 182",
+     "st": 4670,
+     "ct": "2026-12-10",
+     "r": "Descartado: 182 anuncios de la marca Amua en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "max calm",
+     "s": "ID 33591 · distribuciones linea ver",
+     "v": "147 / 528 / 528",
+     "st": 424,
+     "ct": "2026-11-23",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "shilajit ultra optimal potency 60 caps.",
+     "s": "ID 27368 · american natural",
+     "v": "145 / 265 / 571",
+     "st": 4468,
+     "ct": "2026-10-09",
+     "r": "Descartado: 118 anuncios de shilajit en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "batana oil shampoo 300ml",
+     "s": "ID 30484 · american natural",
+     "v": "136 / 449 / 784",
+     "st": 1739,
+     "ct": "2026-10-24",
+     "r": "Descartado: 200 anuncios de batana en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "glucora berberina liquida, glucora berbe",
+     "s": "ID 34465 · auré",
+     "v": "129 / 151 / 151",
+     "st": 849,
+     "ct": "2026-12-03",
+     "r": "Descartado: 242 anuncios de berberina en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "gomas kids detox",
+     "s": "ID 24815 · null",
+     "v": "128 / 321 / 464",
+     "st": 136,
+     "ct": "2026-09-30",
+     "r": "Descartado: vendió solo del 7 al 10 de dic y lleva 6 días sin ventas (stock 136 sin moverse)",
+     "c": "d"
+    },
+    {
+     "n": "rodillera de compresion ajustable larga",
+     "s": "ID 33644 · distribuidora rocke fell",
+     "v": "127 / 239 / 239",
+     "st": 361,
+     "ct": "2026-11-21",
+     "r": "No verificado a fondo: 49 anuncios de rodillera en GT",
+     "c": ""
+    },
+    {
+     "n": "barra telescopica de tension",
+     "s": "ID 23128 · importadora el mayorista",
+     "v": "123 / 188 / 342",
+     "st": 191,
+     "ct": "2026-09-17",
+     "r": "Finalista",
+     "c": "f"
+    },
+    {
+     "n": "set de ollas blancas",
+     "s": "ID 34725 · grupo luna",
+     "v": "123 / 123 / 145",
+     "st": 251,
+     "ct": "2026-12-09",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "2 licras para yoga | black & grey x 79",
+     "s": "ID 28084 · laurean by seong woo",
+     "v": "113 / 298 / 379",
+     "st": 3240,
+     "ct": "2026-10-14",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "4 blusas time and tru essentials x 110",
+     "s": "ID 34160 · laurean by seong woo",
+     "v": "112 / 210 / 210",
+     "st": 9497,
+     "ct": "2026-11-26",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "bolsa de lavado para zapatos",
+     "s": "ID 33389 · grupo luna",
+     "v": "111 / 249 / 263",
+     "st": 119,
+     "ct": "2026-11-10",
+     "r": "Repetido: ya salió el 12 de dic",
+     "c": "d"
+    },
+    {
+     "n": "nattokinase 90 capsulas",
+     "s": "ID 33276 · nibresma",
+     "v": "108 / 189 / 204",
+     "st": 778,
+     "ct": "2026-11-07",
+     "r": "Descartado: 7 anunciantes en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "blumer diario",
+     "s": "ID 34546 · chicas empire fajas",
+     "v": "108 / 162 / 162",
+     "st": 1638,
+     "ct": "2026-12-04",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "medicube",
+     "s": "ID 34563 · laboratorio luna",
+     "v": "107 / 211 / 211",
+     "st": 4789,
+     "ct": "2026-12-05",
+     "r": "Descartado: 9 o más anunciantes en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "bocina mini+soporte magnetico",
+     "s": "ID 34400 · grupo luna",
+     "v": "104 / 126 / 126",
+     "st": 874,
+     "ct": "2026-12-01",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "alas de mariposa",
+     "s": "ID 34681 · grupo luna",
+     "v": "103 / 103 / 105",
+     "st": 95,
+     "ct": "2026-12-08",
+     "r": "Finalista",
+     "c": "f"
+    },
+    {
+     "n": "bocina mini+reloj hombre",
+     "s": "ID 34401 · grupo luna",
+     "v": "103 / 190 / 190",
+     "st": 810,
+     "ct": "2026-12-01",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "lentes tr pro",
+     "s": "ID 33624 · grupo luna",
+     "v": "95 / 340 / 340",
+     "st": 1660,
+     "ct": "2026-11-16",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "olla freidora japonesa con termometro",
+     "s": "ID 33650 · distribuidora rocke fell",
+     "v": "92 / 227 / 239",
+     "st": 754,
+     "ct": "2026-11-26",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "gomi shilajit 30 bre",
+     "s": "ID 33230 · laboratorio luna",
+     "v": "90 / 143 / 237",
+     "st": 2763,
+     "ct": "2026-11-06",
+     "r": "Descartado: 118 anuncios de shilajit en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "maleta tipo amazon",
+     "s": "ID 33633 · distribuidora rocke fell",
+     "v": "88 / 279 / 292",
+     "st": 848,
+     "ct": "2026-11-21",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "renovia 15 in 1",
+     "s": "ID 28447 · nexus",
+     "v": "86 / 137 / 284",
+     "st": 3524,
+     "ct": "2026-10-16",
+     "r": "Descartado: 7 anunciantes en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "acido urico * 60 capsulas",
+     "s": "ID 34221 · vitalcom",
+     "v": "84 / 177 / 229",
+     "st": 1089,
+     "ct": "2026-11-27",
+     "r": "Descartado: 159 anuncios de ácido úrico en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "iman de pesca",
+     "s": "ID 34566 · grupo luna",
+     "v": "84 / 204 / 229",
+     "st": 334,
+     "ct": "2026-12-05",
+     "r": "Repetido: ya salió el 12 de dic",
+     "c": "d"
+    },
+    {
+     "n": "clean women creatina",
+     "s": "ID 31318 · natural labs organic",
+     "v": "83 / 602 / 780",
+     "st": 4228,
+     "ct": "2026-10-30",
+     "r": "Descartado: 7 anunciantes en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "amua vitaldrops * 60 ml",
+     "s": "ID 34893 · vitalcom",
+     "v": "82 / 82 / 82",
+     "st": 2112,
+     "ct": "2026-12-12",
+     "r": "Descartado: 182 anuncios de la marca Amua en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "ctar",
+     "s": "ID 33473 · laboratorio luna",
+     "v": "81 / 333 / 364",
+     "st": 636,
+     "ct": "2026-11-12",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "sierra de mano",
+     "s": "ID 34769 · 60 segundos",
+     "v": "81 / 81 / 81",
+     "st": 92,
+     "ct": "2026-12-10",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "mascara pestañas 7d",
+     "s": "ID 27527 · importadora el mayorista",
+     "v": "78 / 511 / 709",
+     "st": 99,
+     "ct": "2026-10-10",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "almohadas de motocicleta",
+     "s": "ID 34069 · grupo luna",
+     "v": "77 / 211 / 211",
+     "st": 789,
+     "ct": "2026-11-24",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "cayenne pepper *60softgels",
+     "s": "ID 27396 · kura labs",
+     "v": "77 / 258 / 577",
+     "st": 919,
+     "ct": "2026-10-10",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "hydrojet pro – boquilla de alta presión",
+     "s": "ID 27952 · shop b",
+     "v": "75 / 124 / 216",
+     "st": 2370,
+     "ct": "2026-10-13",
+     "r": "Finalista",
+     "c": "f"
+    },
+    {
+     "n": "mascarilla capilar reparadora",
+     "s": "ID 27545 · importadora el mayorista",
+     "v": "74 / 215 / 278",
+     "st": 186,
+     "ct": "2026-10-10",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "limpiador facial puntos negros",
+     "s": "ID 31186 · shop b",
+     "v": "74 / 153 / 262",
+     "st": 229,
+     "ct": "2026-10-29",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "enjuague bucal hismile id stain 237ml",
+     "s": "ID 34166 · american natural",
+     "v": "73 / 140 / 148",
+     "st": 1852,
+     "ct": "2026-11-28",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "hem hero",
+     "s": "ID 16209 · natural labs organic",
+     "v": "72 / 434 / 649",
+     "st": 4428,
+     "ct": "2026-09-24",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "gopure 125ml",
+     "s": "ID 33958 · american natural",
+     "v": "70 / 202 / 210",
+     "st": 2290,
+     "ct": "2026-11-21",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "combo 2x linfatico maya",
+     "s": "ID 33776 · natural labs organic",
+     "v": "69 / 248 / 263",
+     "st": 4739,
+     "ct": "2026-11-18",
+     "r": "Descartado: 809 anuncios de linfático en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "shampoo tinte 3 en 1",
+     "s": "ID 27521 · importadora el mayorista",
+     "v": "64 / 65 / 83",
+     "st": 401,
+     "ct": "2026-10-10",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "foldbag – bolso plegable portatil",
+     "s": "ID 29074 · shop b",
+     "v": "64 / 106 / 112",
+     "st": 1388,
+     "ct": "2026-12-02",
+     "r": "Finalista",
+     "c": "f"
+    },
+    {
+     "n": "r-alpha lipoic alpha",
+     "s": "ID 34321 · natural labs organic",
+     "v": "62 / 134 / 134",
+     "st": 4622,
+     "ct": "2026-11-29",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "cayene peper soft gel",
+     "s": "ID 31385 · natural labs organic",
+     "v": "58 / 280 / 336",
+     "st": 4668,
+     "ct": "2026-10-30",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "cortador de ceramica y vidrio",
+     "s": "ID 33653 · distribuidora rocke fell",
+     "v": "58 / 144 / 146",
+     "st": 454,
+     "ct": "2026-11-21",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "fem probiotics gummies",
+     "s": "ID 32275 · sicommer lab gt",
+     "v": "58 / 477 / 539",
+     "st": 1468,
+     "ct": "2026-11-01",
+     "r": "No verificado en esta corrida",
+     "c": ""
+    },
+    {
+     "n": "drenaje linfatico maya verra",
+     "s": "ID 33617 · natural labs organic",
+     "v": "57 / 142 / 142",
+     "st": 4858,
+     "ct": "2026-11-15",
+     "r": "Descartado: 809 anuncios de linfático en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "renovia 15 in 1",
+     "s": "ID 33425 · natural labs organic",
+     "v": "56 / 371 / 384",
+     "st": 4616,
+     "ct": "2026-11-10",
+     "r": "Descartado: 7 anunciantes en GT (saturado)",
+     "c": "d"
+    },
+    {
+     "n": "taurine kittysupps",
+     "s": "ID 33987 · nibresma",
+     "v": "55 / 60 / 61",
+     "st": 239,
+     "ct": "2026-11-21",
+     "r": "Reserva: 3 anuncios en GT; vende 55 en 7 días pero 60 en 30",
+     "c": ""
+    },
+    {
+     "n": "ejercitador de pedales portatil",
+     "s": "ID 33652 · distribuidora rocke fell",
+     "v": "55 / 122 / 137",
+     "st": 160,
+     "ct": "2026-11-26",
+     "r": "Finalista",
+     "c": "f"
+    },
+    {
+     "n": "soporte con ruedas para electrodoméstico",
+     "s": "ID 34809 · nuvora",
+     "v": "55 / 55 / 55",
+     "st": 245,
+     "ct": "2026-12-11",
+     "r": "No verificado: 13 anuncios en GT y solo 1 semana de ventas",
+     "c": ""
+    },
+    {
+     "n": "turboflush – destapador de inodoros",
+     "s": "ID 27026 · shop b",
+     "v": "50 / 209 / 424",
+     "st": 368,
+     "ct": "2026-10-08",
+     "r": "Repetido: ya salió el 12 de dic",
+     "c": "d"
+    }
+   ]
   }
  },
  "settings": {
@@ -33670,6 +34782,296 @@
    "verdict": "Producto nuevo (5 de dic): 165 unidades en 7 días con picos de 50 y 47 el primer día. Luego bajó a 9 a 23 por día, así que ya perdió fuerza. Stock bajo (222). En pack x2 a Q259 deja ~Q31.",
    "verificado": false,
    "vids": []
+  },
+  "2026-12-16_1": {
+   "date": "2026-12-16",
+   "rank": 1,
+   "source": "ia",
+   "name": "Hydrojet Pro (boquilla de alta presión)",
+   "provider": "shop b",
+   "verificado": false,
+   "cats": "automotriz",
+   "costo": 59,
+   "pvp": 150,
+   "v7": 75,
+   "v30": 124,
+   "stock": 2370,
+   "score": 73,
+   "scores": {
+    "demanda": 6,
+    "traccion": 6,
+    "margen": 7,
+    "competencia": 9,
+    "riesgo": 8
+   },
+   "oferta": {
+    "u": 2,
+    "precio": 299
+   },
+   "verdict": "75 unidades en 7 días, 124 en 30 y 216 en total, con venta en 13 de 30 días y confianza alta. Sin competencia visible en GT. Con pack x2 a Q299 deja unos Q39 por pedido.",
+   "angle": "Lavar el carro, el patio o el piso sin esfuerzo, con mucha más presión que la manguera.",
+   "competition": "Sin anuncios activos en GT por palabra clave (hydrojet). Zona de cuidado: nadie lo anuncia, o ya lo probaron.",
+   "anWA": 0,
+   "anLand": 0,
+   "anTotal": 0,
+   "anNota": "Anuncios activos en GT contados por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "tiendas": [],
+   "imgs": [],
+   "vids": [],
+   "provs": [
+    {
+     "prov": "shop b",
+     "id": "27952",
+     "nombre": "hydrojet pro – boquilla de alta presión",
+     "costo": 59,
+     "stock": 2370,
+     "v7": 75,
+     "v30": 124,
+     "tv": 216,
+     "ct": "2026-10-13",
+     "alt": ""
+    }
+   ],
+   "foto": "https://cdndropkiller.com/products/d803aae4-19a4-4b02-9171-1dd8f6d000e1/3ab5a77852e4.webp",
+   "risk": "Bajo: accesorio de limpieza sin marca ni registro.",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=27952&search_type=id",
+   "dk": "https://app.dropkiller.com/dashboard/products/d803aae4-19a4-4b02-9171-1dd8f6d000e1",
+   "ct": "2026-10-13",
+   "tv": 216,
+   "status": "nuevo",
+   "fav": false
+  },
+  "2026-12-16_2": {
+   "date": "2026-12-16",
+   "rank": 2,
+   "source": "ia",
+   "name": "Foldbag, bolso plegable portátil",
+   "provider": "shop b",
+   "verificado": false,
+   "cats": "moda-ropa",
+   "costo": 75,
+   "pvp": 195,
+   "v7": 64,
+   "v30": 106,
+   "stock": 1388,
+   "score": 73,
+   "scores": {
+    "demanda": 5,
+    "traccion": 6,
+    "margen": 7,
+    "competencia": 8,
+    "riesgo": 8
+   },
+   "oferta": {
+    "u": 2,
+    "precio": 349
+   },
+   "verdict": "64 unidades en 7 días y 106 en 30, con venta casi todos los días desde su lanzamiento el 2 de dic (el historial muestra de 2 a 23 por día). Stock de 1.388. En pack x2 a Q349 deja unos Q50 por pedido.",
+   "angle": "Bolso que se dobla y cabe en la bolsa o la cartera, para viajar o para las compras.",
+   "competition": "3 anuncios activos en GT por palabra clave (foldbag). Pocos competidores, buena señal.",
+   "anWA": 0,
+   "anLand": 0,
+   "anTotal": 3,
+   "anNota": "Anuncios activos en GT contados por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "tiendas": [],
+   "imgs": [],
+   "vids": [],
+   "provs": [
+    {
+     "prov": "shop b",
+     "id": "29074",
+     "nombre": "foldbag – bolso plegable portatil",
+     "costo": 75,
+     "stock": 1388,
+     "v7": 64,
+     "v30": 106,
+     "tv": 112,
+     "ct": "2026-12-02",
+     "alt": ""
+    }
+   ],
+   "foto": "https://cdndropkiller.com/products/5cdb0cfa-696f-440c-b3ce-80dba0767b58/dddb6e6a0061.webp",
+   "risk": "Bajo: producto de moda sin registro sanitario.",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=29074&search_type=id",
+   "dk": "https://app.dropkiller.com/dashboard/products/5cdb0cfa-696f-440c-b3ce-80dba0767b58",
+   "ct": "2026-12-02",
+   "tv": 112,
+   "status": "nuevo",
+   "fav": false
+  },
+  "2026-12-16_3": {
+   "date": "2026-12-16",
+   "rank": 3,
+   "source": "ia",
+   "name": "Barra telescópica de tensión",
+   "provider": "importadora el mayorista",
+   "verificado": false,
+   "cats": "hogar-deco",
+   "costo": 63,
+   "pvp": 87,
+   "v7": 123,
+   "v30": 188,
+   "stock": 191,
+   "score": 67,
+   "scores": {
+    "demanda": 10,
+    "traccion": 4,
+    "margen": 7,
+    "competencia": 9,
+    "riesgo": 8
+   },
+   "oferta": {
+    "u": 2,
+    "precio": 299
+   },
+   "verdict": "123 unidades en 7 días, 188 en 30 y 342 en total, pero solo 8 de 30 días con venta y 2 reabastecimientos, así que las ventas vienen en rachas. Tiene justo 90 días de creado (17 sep). En pack x2 a Q299 deja unos Q34 por pedido.",
+   "angle": "Colgar cortinas, ropa o toallas sin hacer huecos en la pared.",
+   "competition": "Sin anuncios activos en GT por palabra clave (barra telescópica). Zona de cuidado: nadie lo anuncia, o ya lo probaron.",
+   "anWA": 0,
+   "anLand": 0,
+   "anTotal": 0,
+   "anNota": "Anuncios activos en GT contados por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "tiendas": [],
+   "imgs": [],
+   "vids": [],
+   "provs": [
+    {
+     "prov": "importadora el mayorista",
+     "id": "23128",
+     "nombre": "barra telescopica de tension",
+     "costo": 63,
+     "stock": 191,
+     "v7": 123,
+     "v30": 188,
+     "tv": 342,
+     "ct": "2026-09-17",
+     "alt": ""
+    }
+   ],
+   "foto": "https://cdndropkiller.com/products/cb30e435-6a4b-4ccf-97ca-95784f191769/c30e5c37291c.webp",
+   "risk": "Bajo: producto de hogar sin marca ni registro.",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=23128&search_type=id",
+   "dk": "https://app.dropkiller.com/dashboard/products/cb30e435-6a4b-4ccf-97ca-95784f191769",
+   "ct": "2026-09-17",
+   "tv": 342,
+   "status": "nuevo",
+   "fav": false
+  },
+  "2026-12-16_4": {
+   "date": "2026-12-16",
+   "rank": 4,
+   "source": "ia",
+   "name": "Ejercitador de pedales portátil",
+   "provider": "distribuidora rocke feller",
+   "verificado": false,
+   "cats": "deportes-outdoor",
+   "costo": 160,
+   "pvp": 200,
+   "v7": 55,
+   "v30": 122,
+   "stock": 160,
+   "score": 60,
+   "scores": {
+    "demanda": 5,
+    "traccion": 6,
+    "margen": 7,
+    "competencia": 9,
+    "riesgo": 8
+   },
+   "oferta": {
+    "u": 1,
+    "precio": 399
+   },
+   "verdict": "55 unidades en 7 días, 122 en 30 y 137 en total, con venta todos los días en 15 días (3 a 18 por día). Es el más caro: costo Q160, solo cierra repreciando a Q399.",
+   "angle": "Hacer ejercicio sentado frente al televisor o en la oficina, sin gimnasio.",
+   "competition": "1 anuncio activo en GT por palabra clave. Muy poca competencia, muy buena señal.",
+   "anWA": 0,
+   "anLand": 0,
+   "anTotal": 1,
+   "anNota": "Anuncios activos en GT contados por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "tiendas": [],
+   "imgs": [],
+   "vids": [],
+   "provs": [
+    {
+     "prov": "distribuidora rocke feller",
+     "id": "33652",
+     "nombre": "ejercitador de pedales portatil",
+     "costo": 160,
+     "stock": 160,
+     "v7": 55,
+     "v30": 122,
+     "tv": 137,
+     "ct": "2026-11-26",
+     "alt": ""
+    }
+   ],
+   "foto": "https://cdndropkiller.com/products/d4b5b850-d16b-4c8a-b801-70f3df779dde/56db75ce4f50.webp",
+   "risk": "Bajo: artículo deportivo sin registro sanitario.",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=33652&search_type=id",
+   "dk": "https://app.dropkiller.com/dashboard/products/d4b5b850-d16b-4c8a-b801-70f3df779dde",
+   "ct": "2026-11-26",
+   "tv": 137,
+   "status": "nuevo",
+   "fav": false
+  },
+  "2026-12-16_5": {
+   "date": "2026-12-16",
+   "rank": 5,
+   "source": "ia",
+   "name": "Alas de mariposa",
+   "provider": "grupo luna",
+   "verificado": false,
+   "cats": "ninos-bebes",
+   "costo": 120,
+   "pvp": 150,
+   "v7": 103,
+   "v30": 103,
+   "stock": 95,
+   "score": 53,
+   "scores": {
+    "demanda": 9,
+    "traccion": 3,
+    "margen": 7,
+    "competencia": 9,
+    "riesgo": 6
+   },
+   "oferta": {
+    "u": 1,
+    "precio": 299
+   },
+   "verdict": "103 unidades en 7 días, pero salieron en solo 3 días de venta (producto de 8 días de creado), así que es un arranque, no una venta sostenida. Costo Q120, solo cierra repreciando a Q299.",
+   "angle": "Disfraz o accesorio de fiesta para niñas, listo para las posadas y fotos.",
+   "competition": "Sin anuncios activos en GT por palabra clave (alas mariposa). Zona de cuidado.",
+   "anWA": 0,
+   "anLand": 0,
+   "anTotal": 0,
+   "anNota": "Anuncios activos en GT contados por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "tiendas": [],
+   "imgs": [],
+   "vids": [],
+   "provs": [
+    {
+     "prov": "grupo luna",
+     "id": "34681",
+     "nombre": "alas de mariposa",
+     "costo": 120,
+     "stock": 95,
+     "v7": 103,
+     "v30": 103,
+     "tv": 105,
+     "ct": "2026-12-08",
+     "alt": ""
+    }
+   ],
+   "foto": "https://cdndropkiller.com/products/43421c30-6c25-4954-9cfd-8d6b931cfd31/abbd79189967.webp",
+   "risk": "Medio: juguete para niños, conviene revisar seguridad del material. Dos proveedores en Dropi (60 segundos sin ventas).",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=34681&search_type=id",
+   "dk": "https://app.dropkiller.com/dashboard/products/43421c30-6c25-4954-9cfd-8d6b931cfd31",
+   "ct": "2026-12-08",
+   "tv": 105,
+   "status": "nuevo",
+   "fav": false
   }
  }
 }
