@@ -932,24 +932,28 @@ async function consultaHuellaDropi(id,hk){
 
 /* ===== Mensaje listo para copiar con el estado del pedido (para decírselo al cliente) ===== */
 function cpMsg(x){
-  const n=String(x.nombre||'').trim().split(/\s+/)[0]||'',hi=n?('Hola '+n+' 👋'):'Hola 👋',pr=x.prod||'tu producto',st=String(x.estado||'').toUpperCase(),
-    tr=x.transp&&x.transp!=='—'?x.transp:'',gu=x.guia?String(x.guia):'';
+  const n=String(x.nombre||'').trim().split(/\s+/)[0]||'',pr=x.prod||'',st=String(x.estado||'').toUpperCase(),
+    tr=x.transp&&x.transp!=='—'?x.transp:'',gu=x.guia?String(x.guia):'',dir=String(x.dir||'').trim();
   const bonito=String(x.estado||'').toLowerCase().replace(/_/g,' ');
-  if(/ENTREGAD/.test(st))return hi+' Tu pedido de '+pr+' figura como entregado ✅. ¡Gracias por tu compra! Si tienes alguna duda con el producto, escríbenos por aquí y te ayudamos.';
-  if(/DEVOLU|RECHAZ/.test(st))return hi+' Tu pedido de '+pr+' está en devolución'+(tr?' con '+tr:'')+(gu?' (guía '+gu+')':'')+'. Si aún lo quieres, escríbenos y coordinamos el reenvío.';
-  if(/CANCEL|ANULAD/.test(st))return hi+' Tu pedido de '+pr+' quedó cancelado. Si fue un error o todavía lo quieres, escríbenos y lo reactivamos.';
-  if(/NOVEDAD/.test(st))return hi+' La transportadora'+(tr?' '+tr:'')+' reportó una novedad con tu pedido de '+pr+(gu?' (guía '+gu+')':'')+(bonito&&bonito!=='novedad'?': '+bonito:'')+'. Escríbenos para ayudarte a resolverla hoy y que te lo entreguen.';
+  const L=(e,t,v)=>v?e+' '+t+': '+v:'';
+  const arma=(tit,lin,pie)=>[tit,'',['👋 Hola'+(n?' '+n:'')].concat(lin).filter(Boolean).join('\n'),pie?'\n'+pie:''].join('\n').replace(/\n+$/,'');
+  const base=[L('📦','Producto',pr),L('🚚','Transportadora',tr),L('🔢','Guía',gu)];
+  if(/ENTREGAD/.test(st))return arma('✅ ¡Pedido entregado!',base,'🙏 Gracias por tu compra. Si tienes alguna duda con el producto, escríbenos por aquí.');
+  if(/DEVOLU|RECHAZ/.test(st))return arma('↩️ Tu pedido está en devolución',base,'💬 Si aún lo quieres, escríbenos y coordinamos el reenvío.');
+  if(/CANCEL|ANULAD/.test(st))return arma('❌ Tu pedido fue cancelado',[L('📦','Producto',pr)],'💬 Si fue un error o todavía lo quieres, escríbenos y lo reactivamos.');
+  if(/NOVEDAD/.test(st))return arma('⚠️ Novedad con tu pedido',base.concat([bonito&&bonito!=='novedad'?L('📝','Detalle',bonito):'']),'🙌 Escríbenos y te ayudamos a resolverla hoy para que te lo entreguen.');
   if(/OFICINA|AGENCIA|RECLAM|PUNTO DE (ENTREGA|ATENCI)|DISPONIBLE EN/.test(st)){
     const inter=/INTERRAP/i.test(tr),val=+x.total>0?m0(x.total):'',cod=!/SIN RECAUDO/i.test(x.pago||'');
-    return hi+' Tu pedido de '+pr+' ya está en la oficina'+(tr?' de '+tr:'')+' 📍 listo para que lo reclames.'+(gu?'\nGuía: '+gu:'')+
-      (inter?'\nTienes 5 días para reclamarlo.':'\nTienes pocos días para reclamarlo: pasa pronto, porque luego lo devuelven.')+
-      (val?(cod?'\nValor a pagar: '+val+'.':'\nEl pedido ya está pago, no debes pagar nada.'):'')+
-      '\nLleva tu cédula (la necesitan para entregártelo). Si tienes dudas, escríbenos por aquí.';
+    return arma('🏢 ¡Tu pedido ya llegó a la oficina!',[L('📦','Producto',pr),L('🚚','Transportadora',tr),L('🔢','Guía',gu),
+      '📍 Dirección de la oficina: '+(dir||'escríbenos y te la confirmamos'),
+      inter?'⏰ Plazo para reclamarlo: 5 días':'⏰ Plazo: pocos días, pasa pronto (luego lo devuelven)',
+      val?(cod?L('💰','Valor a pagar',val):'💳 Pedido ya pago: no debes pagar nada'):''],
+      '🪪 Lleva tu cédula: la necesitan para entregártelo.\n💬 ¿Dudas? Escríbenos por aquí.');
   }
-  if(/REPARTO|DISTRIBUCI|SALI. A ENTREGA|EN RUTA|MENSAJERO/.test(st))return hi+' Tu pedido de '+pr+' salió hoy a reparto 🛵'+(tr?' con '+tr:'')+(gu?' (guía '+gu+')':'')+'. Por favor ten el teléfono a la mano y alguien en la dirección para recibirlo. Si es contra entrega, ten el pago listo.';
-  if(/CONFIRMACI/.test(st))return hi+' Recibimos tu pedido de '+pr+'. Para despacharlo, ¿nos confirmas que tus datos (nombre, ciudad y dirección) están correctos? Apenas confirmes, lo enviamos.';
-  if(gu)return hi+' Tu pedido de '+pr+' ya va en camino 🚚'+'\nTransportadora: '+(tr||'—')+'\nGuía: '+gu+'\nEstado actual: '+bonito+'\nCon ese número de guía puedes seguirlo en la página de la transportadora. Cualquier cosa, escríbenos.';
-  return hi+' Tu pedido de '+pr+' está en preparación (estado: '+bonito+'). Apenas salga te enviamos el número de guía.';
+  if(/REPARTO|DISTRIBUCI|SALI. A ENTREGA|EN RUTA|MENSAJERO/.test(st))return arma('🛵 ¡Tu pedido salió a reparto hoy!',base,'📞 Ten el teléfono a la mano y alguien en la dirección para recibirlo.\n💰 Si es contra entrega, ten el pago listo.');
+  if(/CONFIRMACI/.test(st))return arma('⏳ Tu pedido está por confirmar',[L('📦','Producto',pr)],'✍️ ¿Nos confirmas que tus datos (nombre, ciudad y dirección) están correctos?\n🚀 Apenas confirmes, lo enviamos.');
+  if(gu)return arma('🚚 ¡Tu pedido va en camino!',base.concat([L('📍','Estado',bonito)]),'🔎 Con el número de guía puedes seguirlo en la página de la transportadora.\n💬 Cualquier cosa, escríbenos.');
+  return arma('🧰 Estamos preparando tu pedido',[L('📦','Producto',pr),L('📍','Estado',bonito)],'📬 Apenas salga te enviamos el número de guía.');
 }
 function cpCopia(t,el){
   const ok=()=>{if(!el)return;const o=el.textContent;el.textContent='✓ Copiado';setTimeout(()=>{el.textContent=o},1500)};
@@ -957,8 +961,8 @@ function cpCopia(t,el){
   try{navigator.clipboard.writeText(t).then(ok).catch(falla)}catch(e){falla()}
 }
 function cpDatos(id,fuente){
-  if(fuente==='ped'){const o=(PED.items||[]).find(x=>String(x.id)===String(id));return o&&{nombre:o.nombre,prod:(o.prods||[]).map(p=>p.nombre).filter(Boolean).join(' + '),estado:o.estado,transp:o.transp,guia:o.guia,total:o.total,pago:o.pago}}
-  const o=(DATA.orders||[]).find(x=>String(x.id)===String(id));return o&&{nombre:o.name,prod:o.pnames||o.prod,estado:o.status,transp:o.carrier,guia:o.guia,total:o.total,pago:o.rt};
+  if(fuente==='ped'){const o=(PED.items||[]).find(x=>String(x.id)===String(id));return o&&{nombre:o.nombre,prod:(o.prods||[]).map(p=>p.nombre).filter(Boolean).join(' + '),estado:o.estado,transp:o.transp,guia:o.guia,total:o.total,pago:o.pago,dir:o.dir}}
+  const o=(DATA.orders||[]).find(x=>String(x.id)===String(id));return o&&{nombre:o.name,prod:o.pnames||o.prod,estado:o.status,transp:o.carrier,guia:o.guia,total:o.total,pago:o.rt,dir:o.dir};
 }
 /* ✨ Mejorar con IA: reescribe la plantilla del estado conservando los datos reales del pedido */
 function cpIA(id,fuente){
