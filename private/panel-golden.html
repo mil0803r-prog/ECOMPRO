@@ -600,10 +600,219 @@ async function detalle(o){
    '<div class="small" style="margin-top:8px">Dropi no trae el mensajero ni el código de trabajador: no se inventan.</div></div>');
 }
 /* ---------- pestañas ---------- */
-const TABS=[['logi','🚚 Logística y CRM','semáforo, decisiones, pedidos y guías'],['efec','📊 Efectividad de entrega','productos, lugares y transportadoras'],['fin','💰 Finanzas','ventas, orígenes y márgenes'],['cli','👥 Clientes','historial y huella en tu base'],['meta','📣 Pauta Meta','cuentas, campañas y anuncios']];
+const TABS=[['logi','🚚 Logística y CRM','semáforo, decisiones, pedidos y guías'],['efec','📊 Efectividad de entrega','productos, lugares y transportadoras'],['fin','💰 Finanzas','ventas, orígenes y márgenes'],['cli','👥 Clientes','historial y huella en tu base'],['meta','📣 Pauta Meta','cuentas, campañas y anuncios'],['rem','📲 Remarketing','a quién volver a escribirle por WhatsApp']];
 function tabs(){$('#tabs').innerHTML=TABS.map(t=>'<button type="button" data-t="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'"><b>'+t[1]+'</b><span>'+t[2]+'</span></button>').join('')}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;TAB=b.dataset.t;ls.set('tab',TAB);tabs();pestana()});
-function pestana(){({logi:tLogi,efec:tEfec,fin:tFin,cli:tCli,meta:tMeta})[TAB]()}
+function pestana(){({logi:tLogi,efec:tEfec,fin:tFin,cli:tCli,meta:tMeta,rem:tRem})[TAB]()}
+/* ---- Remarketing por WhatsApp (modo demostración: no envía nada) ---- */
+const RM_DEF={fd:'',fh:'',p:'',cv:80,cr:60,sel:{},hu:{},dto:15,gmin:20000,rmin:15,flete:20000,aviso:10,cat:{},tienda:'',tarifa:100,tel:'',
+  h:{wd:[7,19],sa:[8,15],su:false},lote:15,errMax:3,limDia:250,optout:[],log:[],activo:false,chk:{},nums:{ent:'',conf:'',entr:''},ver:'',tplRe:'',tplCo:''};
+let RM=Object.assign({},RM_DEF,ls.get('rem',{}));
+RM.h=Object.assign({},RM_DEF.h,RM.h||{});RM.chk=RM.chk||{};RM.nums=Object.assign({},RM_DEF.nums,RM.nums||{});
+if(!RM.fd)RM.fd=addD(hoy(),-90);if(!RM.fh)RM.fh=hoy();
+const remSave=()=>ls.set('rem',RM);
+const REM_CATS=[['belleza','Belleza'],['salud','Salud'],['cocina','Cocina y hogar'],['otro','Otra']];
+const REM_COMP={belleza:['belleza','salud'],salud:['salud','belleza'],cocina:['cocina'],otro:[]};
+const REM_TXT_RE='Hola {{1}} 👋 Hace {{2}} días compraste {{3}} en [TU TIENDA] y puede que ya se te esté acabando. Por ser cliente, hoy lo tienes con {{4}} % de descuento: {{5}} en vez de {{6}}. Toca «Lo quiero» y te lo enviamos. Si no quieres más promociones, toca «Salir».';
+const REM_TXT_CO='Hola {{1}} 👋 Gracias por tu compra en [TU TIENDA]. Hoy tienes {{2}} % de descuento en estos productos. Desliza para verlos 👉 Si no quieres más promociones, toca «Salir».';
+const REM_TXT_CARD='{{n}}) Para ti: {{1}}. Antes {{2}}, hoy {{3}} con tu descuento.';
+const remDias=d=>Math.max(0,Math.round((Date.parse(hoy()+'T12:00:00Z')-Date.parse(String(d).slice(0,10)+'T12:00:00Z'))/864e5));
+const remN=x=>{const n=parseFloat(String(x).replace(/[^\d.,-]/g,'').replace(',','.'));return isFinite(n)?n:0};
+const remTel=p=>String(p||'').replace(/\D/g,'');
+/* catálogo: lo que ya vendiste; el costo lo pones tú (no se inventa) */
+function remCatalogo(){
+  const M={};
+  ORD.filter(o=>!o.anulado).forEach(o=>{const n=prod1(o);if(n==='—')return;(M[n]=M[n]||[]).push(+o.total||0)});
+  return Object.keys(M).sort().map(n=>{
+    const t=M[n].filter(x=>x>0).sort((a,b)=>a-b),med=t.length?t[Math.floor(t.length/2)]:0;
+    const g=RM.cat[n]||{};
+    const dm=DEMO?REM_DEMO[n]||{}:{};
+    return{n,cat:g.cat||dm.cat||'otro',costo:g.costo!=null?g.costo:(dm.costo!=null?dm.costo:''),precio:g.precio!=null?g.precio:med,cons:g.cons!=null?g.cons:!!dm.cons,dias:g.dias!=null?g.dias:(dm.dias||30),med};
+  });
+}
+const REM_DEMO={'Botella Térmica Nova':{cat:'cocina',costo:30000},'Lámpara Aurora':{cat:'cocina',costo:28000},'Organizador Zen':{cat:'cocina',costo:22000},'Cepillo Facial Brisa':{cat:'belleza',costo:15000,cons:true,dias:30},'Masajeador Pulse':{cat:'salud',costo:40000}};
+/* precio de oferta: costo + flete + ganancia mínima */
+function remOferta(p){
+  const dto=remN(RM.dto),pn=remN(p.precio),costo=p.costo===''||p.costo==null?null:remN(p.costo);
+  const pd=Math.round(pn*(1-dto/100)/100)*100;
+  if(costo==null)return{ok:false,motivo:'falta el costo',pn,pd};
+  const pmin=costo+remN(RM.flete)+remN(RM.gmin),queda=pd-costo-remN(RM.flete),rent=pd?queda/pd*100:0;
+  if(pd<pmin)return{ok:false,motivo:'con el descuento queda por debajo del precio mínimo '+money(pmin),pn,pd,pmin,queda};
+  if(rent<remN(RM.rmin))return{ok:false,motivo:'la rentabilidad queda en '+rent.toFixed(0)+' % (mínimo '+RM.rmin+' %)',pn,pd,pmin,queda};
+  return{ok:true,pn,pd,pmin,queda,rent};
+}
+/* quién: lista de clientes con semáforo */
+function remClientes(){
+  const M={};
+  ORD.filter(o=>!o.anulado).forEach(o=>{const k=phoneKey(o.clientPhone);if(!k)return;(M[k]=M[k]||{k,phone:o.clientPhone,name:o.name,L:[]}).L.push(o)});
+  const out=[];
+  Object.values(M).forEach(c=>{
+    const fin=c.L.filter(o=>(o.group==='entregado'||(o.group==='devolucion'&&!isRech(o)))&&dOf(o)>=RM.fd&&dOf(o)<=RM.fh);
+    if(!fin.length)return;
+    if(RM.p&&!fin.some(o=>prod1(o)===RM.p))return;
+    fin.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const e=c.L.filter(o=>o.group==='entregado').length,d=c.L.filter(o=>o.group==='devolucion'&&!isRech(o)).length;
+    const last=(RM.p?fin.find(o=>prod1(o)===RM.p):null)||fin.find(o=>o.group==='entregado')||fin[0];
+    const hu=RM.hu[c.k]===''||RM.hu[c.k]==null?null:remN(RM.hu[c.k]);
+    let sem='a';
+    if(d>0||(e===0&&hu!=null&&hu<RM.cr))sem='r';
+    else if(e>0||(hu!=null&&hu>RM.cv))sem='v';
+    else if(hu!=null&&hu>=RM.cr)sem='a';
+    const dias=remDias(last.date);
+    out.push({k:c.k,phone:c.phone,name:c.name,prod:prod1(last),dias,e,d,ef:(e+d)?Math.round(e/(e+d)*100):null,hu,sem,marca:RM.sel[c.k]!=null?!!RM.sel[c.k]:sem==='v'});
+  });
+  if(DEMO)[['Sin historial Demo 1','3100000101','Cepillo Facial Brisa',32],['Sin historial Demo 2','3100000102','Masajeador Pulse',12]].forEach(x=>{const k=phoneKey(x[1]);out.push({k,phone:x[1],name:x[0],prod:x[2],dias:x[3],e:0,d:0,ef:null,hu:null,sem:'a',marca:RM.sel[k]!=null?!!RM.sel[k]:false})});
+  return out.sort((a,b)=>({v:0,a:1,r:2})[a.sem]-({v:0,a:1,r:2})[b.sem]||a.dias-b.dias);
+}
+/* qué mensaje y qué productos le tocan a cada cliente */
+function remPlan(c,cat){
+  const b=cat.find(x=>x.n===c.prod);
+  if(b&&b.cons){const o=remOferta(b),dur=remN(b.dias);if(c.dias>=dur-remN(RM.aviso)&&o.ok)return{tipo:'recompra',items:[b],of:[o],txt:'Recompra: a '+c.prod+' le quedan ~'+Math.max(0,dur-c.dias)+' días'}}
+  const cc=b?b.cat:'otro';
+  const lista=cat.filter(x=>x.n!==c.prod&&(REM_COMP[cc]||[]).includes(x.cat)).map(x=>({x,o:remOferta(x)})).filter(z=>z.o.ok).slice(0,3);
+  if(lista.length>=2)return{tipo:'comp',items:lista.map(z=>z.x),of:lista.map(z=>z.o),txt:'Complementarios de '+(REM_CATS.find(z=>z[0]===cc)||[0,'otra'])[1]};
+  return{tipo:null,items:[],of:[],txt:b?(b.costo===''?'falta el costo del producto':'sin productos que cumplan la ganancia mínima'):'producto no está en el catálogo'};
+}
+function remHorario(){
+  const n=nowLocal(),dow=n.getUTCDay(),h=n.getUTCHours()+n.getUTCMinutes()/60;
+  if(dow===0)return RM.h.su?{ok:true,t:'domingo permitido (lo activaste)'}:{ok:false,t:'hoy es domingo: no se envía'};
+  const w=dow===6?RM.h.sa:RM.h.wd;
+  return(h>=w[0]&&h<w[1])?{ok:true,t:'dentro del horario ('+w[0]+':00 a '+w[1]+':00)'}:{ok:false,t:'fuera del horario ('+w[0]+':00 a '+w[1]+':00)'};
+}
+const remFill=(t,v)=>String(t).replace(/\{\{(\d+)\}\}/g,(m,i)=>v[i-1]!=null?v[i-1]:m).replace(/\[TU TIENDA\]/g,RM.tienda||'[TU TIENDA]');
+function remBurbuja(c,pl){
+  if(!c||!pl||!pl.tipo)return'<div class="small">Elige un cliente con mensaje para ver cómo lo recibe.</div>';
+  const nm=String(c.name||'').split(' ')[0]||'cliente',dto=RM.dto;
+  let h='';
+  if(pl.tipo==='recompra'){
+    const o=pl.of[0],tx=remFill(RM.tplRe||REM_TXT_RE,[nm,c.dias,c.prod,dto,money(o.pd),money(o.pn)]);
+    h='<div class="rm-wa"><div class="rm-img">🖼 '+E(c.prod)+'</div><div class="rm-t">'+E(tx)+'</div><div class="rm-b">Lo quiero</div><div class="rm-b">Salir</div></div>';
+  }else{
+    const tx=remFill(RM.tplCo||REM_TXT_CO,[nm,dto]);
+    h='<div class="rm-wa"><div class="rm-t">'+E(tx)+'</div></div><div class="rm-car">'+pl.items.map((x,i)=>'<div class="rm-wa rm-card"><div class="rm-img">🖼 '+E(x.n)+'</div><div class="rm-t">'+E(REM_TXT_CARD.replace('{{n}}',i+1).replace('{{1}}',x.n).replace('{{2}}',money(pl.of[i].pn)).replace('{{3}}',money(pl.of[i].pd)))+'</div><div class="rm-b">'+(i+1)+') Lo quiero</div></div>').join('')+'</div>';
+  }
+  return h;
+}
+function tRem(){
+  const y=window.scrollY||0;
+  const cat=remCatalogo(),CL=remClientes();
+  const opt=new Set(RM.optout.map(String));
+  const plan={};CL.forEach(c=>{plan[c.k]=remPlan(c,cat)});
+  const marc=CL.filter(c=>c.marca&&plan[c.k].tipo&&!opt.has(c.k));
+  const log=RM.log||[];
+  const yaEnv=c=>log.some(l=>!l.prueba&&l.k===c.k&&l.tipo===plan[c.k].tipo&&l.prod===c.prod);
+  const aEnviar=marc.filter(c=>!yaEnv(c));
+  const costo=aEnviar.length*remN(RM.tarifa);
+  const hr=remHorario();
+  const verC=CL.find(c=>c.k===RM.ver&&plan[c.k].tipo)||aEnviar[0]||CL.find(c=>plan[c.k].tipo);
+  const prods=[...new Set(ORD.filter(o=>!o.anulado).map(prod1))].filter(x=>x!=='—').sort();
+  const semC={v:'grn',a:'yel',r:'red'},semT={v:'Verde',a:'Ámbar',r:'Rojo'};
+  const nv=CL.filter(c=>c.sem==='v').length,nr=CL.filter(c=>c.sem==='r').length,na=CL.length-nv-nr;
+  const chk=[['f1','La pestaña se ve igual que el resto del panel'],['f2','La prueba llegó a mi número y los dos botones funcionaron'],['f3','El precio que se muestra es el que voy a cobrar'],['f4','Hay stock de todos los productos que ofrezco'],['f5','Cada cliente marcado aceptó recibir promociones'],['f6','Quienes tocaron «Salir» no aparecen en la lista'],['f7','Alguien atiende las respuestas ese día']];
+  const nOk=chk.filter(c=>RM.chk[c[0]]).length;
+  const tplOk=CHA.tpl&&CHA.tpl.length;
+  $('#tab').innerHTML=
+  '<style>.rm-wa{background:#dcf8c6;color:#111;border-radius:12px 12px 12px 3px;padding:8px 10px;max-width:330px;font-size:14.5px;box-shadow:0 1px 2px rgba(0,0,0,.18)}:root[data-theme="dark"] .rm-wa{background:#054640;color:#e9fdf4}.rm-img{background:rgba(0,0,0,.08);border-radius:8px;padding:22px 8px;text-align:center;font-weight:700;margin-bottom:6px}.rm-t{white-space:pre-wrap;line-height:1.35}.rm-b{margin-top:6px;border-top:1px solid rgba(0,0,0,.15);padding-top:6px;text-align:center;font-weight:700;color:#0a7cff}.rm-car{display:flex;gap:8px;overflow:auto;padding:8px 2px}.rm-card{min-width:210px}.rm-fon{background:linear-gradient(#e9efe6,#e2e8de);border-radius:14px;padding:12px}:root[data-theme="dark"] .rm-fon{background:#0b141a}.rm-tb td,.rm-tb th{padding:6px 8px;vertical-align:middle}.rm-tb input[type=number],.rm-tb input[type=text]{width:100%;max-width:120px}.rm-sec{margin-top:14px}.rm-sec>h3{margin:0 0 6px;font-size:17px}.rm-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.rm-num label{font-size:13px;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:3px}@media(max-width:700px){.rm-tb{display:block;overflow-x:auto}}</style>'+
+  '<div class="demo" style="margin-bottom:8px">Modo demostración · con datos de ejemplo · no se envía ningún mensaje ni se crea ningún pedido'+(DEMO?'':' (en esta versión el envío real está apagado)')+'</div>'+
+  /* 1 filtros */
+  '<div class="card rm-sec"><h3>1 · A quién escribirle</h3><div class="small">Clientes con un pedido entregado o devuelto en las fechas elegidas. Solo los verdes quedan marcados; tú cambias cualquier casilla.</div>'+
+  '<div class="row"><label class="small">Desde <input type="date" id="rm-fd" value="'+E(RM.fd)+'"></label><label class="small">Hasta <input type="date" id="rm-fh" value="'+E(RM.fh)+'"></label><label class="small">Producto comprado <select id="rm-p"><option value="">Todos</option>'+prods.map(p=>'<option '+(p===RM.p?'selected':'')+'>'+E(p)+'</option>').join('')+'</select></label>'+
+  '<label class="small">Verde si entrega &gt; <input type="number" id="rm-cv" value="'+RM.cv+'" style="width:70px"> %</label><label class="small">Rojo si entrega &lt; <input type="number" id="rm-cr" value="'+RM.cr+'" style="width:70px"> %</label></div>'+
+  '<div class="cuenta"><div><div class="k">Compradores</div><div class="v">'+CL.length+'</div></div><div><div class="k">Marcados para enviar</div><div class="v g">'+marc.length+'</div></div><div><div class="k">Mejor no incluir (rojos)</div><div class="v r">'+nr+'</div></div><div><div class="k">Ámbar (a tu criterio)</div><div class="v y">'+na+'</div></div></div>'+
+  '<div class="small">Semáforo: <b class="g">verde</b> recibió y nunca devolvió, o huella &gt; corte · <b class="y">ámbar</b> huella entre cortes o sin historial · <b class="r">rojo</b> devolvió un pedido, o no recibió nada y huella &lt; corte. Lo que pasó en tu tienda pesa más que la huella. La huella de todo Dropi no la entrega la API: si la tienes, escríbela en la columna «Huella %».</div>'+
+  (CL.length?'<div style="overflow:auto;margin-top:8px"><table class="rm-tb"><thead><tr><th></th><th>Cliente</th><th>Producto</th><th>Días</th><th>Entreg.</th><th>Devuel.</th><th>% entrega</th><th>Huella %</th><th>Semáforo</th><th>Mensaje</th></tr></thead><tbody>'+
+   CL.slice(0,80).map(c=>{const p=plan[c.k],ex=opt.has(c.k);return'<tr><td><input type="checkbox" data-rm="sel" data-k="'+E(c.k)+'" '+(c.marca&&!ex?'checked':'')+(ex?' disabled':'')+'></td><td><b>'+E(c.name||'—')+'</b><div class="small mono">'+E(c.phone||'')+'</div></td><td>'+E(c.prod)+'</td><td>'+c.dias+'</td><td>'+c.e+'</td><td>'+c.d+'</td><td>'+(c.ef==null?'sin historial':c.ef+' %')+'</td><td><input type="number" data-rm="hu" data-k="'+E(c.k)+'" value="'+(c.hu==null?'':c.hu)+'" placeholder="–" style="width:70px"></td><td>'+chip(semT[c.sem],semC[c.sem])+'</td><td class="small">'+(ex?chip('Salió','red'):p.tipo?chip(p.tipo==='recompra'?'Recompra':'Complementarios','blu'):'<span class="y">sin mensaje</span>')+'<div>'+E(p.txt)+'</div></td></tr>'}).join('')+'</tbody></table></div>'+(CL.length>80?'<div class="small">Se muestran los primeros 80 de '+CL.length+'.</div>':''):'<div class="small" style="margin-top:8px">No hay compradores con entrega o devolución en esas fechas.</div>')+
+  '</div>'+
+  /* 2 oferta */
+  '<div class="card rm-sec"><h3>2 · Qué ofrecerles</h3><div class="small">Recompra: producto de consumo que marcas, desde '+RM.aviso+' días antes de que se acabe. Complementarios: productos de categorías que acompañan lo que compró, sin repetir el mismo. El precio sale del costo: no se sugiere nada que no cumpla tu ganancia mínima, y si falta el costo no se inventa la ganancia.</div>'+
+  '<div class="row"><label class="small">Descuento % <input type="number" data-rm="cfg" data-f="dto" value="'+RM.dto+'" style="width:70px"></label><label class="small">Ganancia mínima <input type="number" data-rm="cfg" data-f="gmin" value="'+RM.gmin+'" style="width:100px"></label><label class="small">Rentabilidad mínima % <input type="number" data-rm="cfg" data-f="rmin" value="'+RM.rmin+'" style="width:70px"></label><label class="small">Flete promedio <input type="number" data-rm="cfg" data-f="flete" value="'+RM.flete+'" style="width:100px"></label><label class="small">Avisar días antes <input type="number" data-rm="cfg" data-f="aviso" value="'+RM.aviso+'" style="width:70px"></label></div>'+
+  (cat.length?'<div style="overflow:auto"><table class="rm-tb"><thead><tr><th>Producto</th><th>Categoría</th><th>Costo</th><th>Precio normal</th><th>Consumo</th><th>Días que dura</th><th>Con descuento</th><th>Te queda</th><th>Estado</th></tr></thead><tbody>'+
+   cat.map(p=>{const o=remOferta(p);return'<tr><td><b>'+E(p.n)+'</b></td><td><select data-rm="cat" data-n="'+E(p.n)+'" data-f="cat">'+REM_CATS.map(z=>'<option value="'+z[0]+'" '+(z[0]===p.cat?'selected':'')+'>'+z[1]+'</option>').join('')+'</select></td><td><input type="number" data-rm="cat" data-n="'+E(p.n)+'" data-f="costo" value="'+E(p.costo)+'" placeholder="falta"></td><td><input type="number" data-rm="cat" data-n="'+E(p.n)+'" data-f="precio" value="'+E(p.precio)+'"></td><td><input type="checkbox" data-rm="cat" data-n="'+E(p.n)+'" data-f="cons" '+(p.cons?'checked':'')+'></td><td><input type="number" data-rm="cat" data-n="'+E(p.n)+'" data-f="dias" value="'+E(p.dias)+'" style="width:70px"></td><td>'+money(o.pd)+'</td><td>'+(o.queda==null?'–':money(o.queda))+'</td><td>'+(o.ok?chip('Se ofrece','grn'):'<span class="small y">'+E(o.motivo)+'</span>')+'</td></tr>'}).join('')+'</tbody></table></div><div class="small">Precio normal: el real, sin inflarlo para tachar. Aquí sale el del pedido más típico de cada producto; puedes cambiarlo. Aún no descuenta devoluciones ni el costo de los mensajes.</div>':'<div class="small">No hay productos en tus pedidos todavía.</div>')+
+  '</div>'+
+  /* 3 mensaje */
+  '<div class="card rm-sec"><h3>3 · El mensaje</h3><div class="small">Usa el texto exacto de tu plantilla aprobada en Meta (categoría Marketing). Si el carrusel tiene otra cantidad de tarjetas que la aprobada, Meta lo rechaza.</div>'+
+  (tplOk?'<div class="small" style="margin-top:6px">Plantillas aprobadas en tu cuenta: '+CHA.tpl.slice(0,6).map(t=>chip(t.name,t.status==='APPROVED'?'grn':'yel')).join(' ')+'</div>':'<div class="alarm" style="margin-top:6px"><b class="t">Falta la plantilla aprobada.</b> <span class="small">No hay plantillas cargadas de Meta. Crea y aprueba las de Recompra (imagen + botones «Lo quiero» y «Salir») y Complementarios (carrusel de 2 a 10 tarjetas) antes de enviar.</span></div>')+
+  '<div class="row"><label class="small" style="flex:1;min-width:200px">Nombre de tu tienda <input type="text" data-rm="cfg" data-f="tienda" value="'+E(RM.tienda)+'" placeholder="[TU TIENDA]" style="width:100%"></label></div>'+
+  '<div class="grid2"><label class="small">Texto aprobado · Recompra<textarea data-rm="cfg" data-f="tplRe" rows="5" style="width:100%">'+E(RM.tplRe||REM_TXT_RE)+'</textarea></label><label class="small">Texto aprobado · Complementarios<textarea data-rm="cfg" data-f="tplCo" rows="5" style="width:100%">'+E(RM.tplCo||REM_TXT_CO)+'</textarea></label></div>'+
+  '<div class="row"><label class="small">Ver el mensaje de <select id="rm-ver">'+CL.filter(c=>plan[c.k].tipo).slice(0,60).map(c=>'<option value="'+E(c.k)+'" '+(verC&&c.k===verC.k?'selected':'')+'>'+E(c.name)+' · '+(plan[c.k].tipo==='recompra'?'Recompra':'Complementarios')+'</option>').join('')+'</select></label></div>'+
+  '<div class="rm-fon">'+remBurbuja(verC,verC&&plan[verC.k])+'</div>'+
+  '</div>'+
+  /* 4 envío */
+  '<div class="card rm-sec"><h3>4 · Enviar</h3>'+
+  '<div class="cuenta"><div><div class="k">Mensajes a enviar</div><div class="v">'+aEnviar.length+'</div><div class="small">'+(marc.length-aEnviar.length)+' ya recibieron esa oferta</div></div><div><div class="k">Costo máximo (entregados)</div><div class="v g">'+money(costo)+'</div><div class="small">'+aEnviar.length+' × '+money(RM.tarifa)+'</div></div><div><div class="k">Horario</div><div class="v '+(hr.ok?'g':'r')+'" style="font-size:16px">'+(hr.ok?'Permitido':'No permitido')+'</div><div class="small">'+E(hr.t)+'</div></div></div>'+
+  '<div class="row"><label class="small">Tarifa por mensaje (Marketing, según tu país) <input type="number" data-rm="cfg" data-f="tarifa" value="'+RM.tarifa+'" style="width:100px"></label><label class="small">Grupo de <input type="number" data-rm="cfg" data-f="lote" value="'+RM.lote+'" style="width:60px"> mensajes</label><label class="small">Parar tras <input type="number" data-rm="cfg" data-f="errMax" value="'+RM.errMax+'" style="width:60px"> errores seguidos</label><label class="small">Límite diario <input type="number" data-rm="cfg" data-f="limDia" value="'+RM.limDia+'" style="width:80px"></label></div>'+
+  '<div class="row"><span class="small"><b>Horario permitido</b> (Colombia, Ley 2300 por defecto; cámbialo según tu país y revisa festivos):</span><label class="small">Lun–Vie <input type="number" data-rm="h" data-f="wd0" value="'+RM.h.wd[0]+'" style="width:56px"> a <input type="number" data-rm="h" data-f="wd1" value="'+RM.h.wd[1]+'" style="width:56px"></label><label class="small">Sáb <input type="number" data-rm="h" data-f="sa0" value="'+RM.h.sa[0]+'" style="width:56px"> a <input type="number" data-rm="h" data-f="sa1" value="'+RM.h.sa[1]+'" style="width:56px"></label><label class="small"><input type="checkbox" data-rm="h" data-f="su" '+(RM.h.su?'checked':'')+'> permitir domingos</label></div>'+
+  '<div class="row" style="margin-top:0"><label class="small">Mi número de prueba <input type="tel" data-rm="cfg" data-f="tel" value="'+E(RM.tel)+'" placeholder="3001234567"></label><button class="btn gold" type="button" data-rm="prueba">Enviar prueba a mi número</button></div>'+
+  '<div class="row" style="margin-top:0"><label class="small" style="font-weight:700"><input type="checkbox" data-rm="act" '+(RM.activo?'checked':'')+'> Activar el envío a clientes</label><button class="btn wa" type="button" data-rm="enviar" '+(RM.activo?'':'disabled')+'>Enviar a '+aEnviar.length+' clientes</button><span class="small">Por defecto solo sale a tu número. El envío a clientes pide una confirmación aparte.</span></div>'+
+  '<div class="small">WhatsApp no permite promocionar medicamentos, productos para adultos, alcohol ni tabaco; los suplementos de dudosa seguridad son de riesgo alto. No se envía a quien tocó «Salir», a quien no dio permiso, ni se repite la misma oferta a la misma persona.</div>'+
+  '<div class="rm-sec"><b>Quienes no deben recibir (tocaron «Salir» o no dieron permiso)</b> <span class="small">'+RM.optout.length+'</span><div class="row" style="margin:6px 0"><input type="tel" id="rm-ox" placeholder="Número a excluir"><button class="btn sm" type="button" data-rm="ox">Agregar</button>'+RM.optout.map(k=>'<span class="chip red">'+E(k)+' <a href="#" data-rm="oxq" data-k="'+E(k)+'" style="color:inherit">✕</a></span>').join('')+'</div></div>'+
+  '<div class="rm-sec"><b>Registro de envíos</b> <span class="small">'+log.length+' (simulados)</span>'+(log.length?'<div style="overflow:auto;max-height:220px"><table class="rm-tb"><thead><tr><th>Fecha</th><th>A quién</th><th>Mensaje</th><th>Estado</th></tr></thead><tbody>'+log.slice(-40).reverse().map(l=>'<tr><td class="small">'+E(l.ts)+'</td><td class="mono small">'+E(l.tel)+'</td><td class="small">'+E(l.tipo==='recompra'?'Recompra':'Complementarios')+(l.prueba?' · prueba':'')+'</td><td>'+chip(l.est,l.est==='simulado'?'blu':'grn')+'</td></tr>').join('')+'</tbody></table></div><button class="btn sm" type="button" data-rm="limpiar">Borrar registro</button>':'<div class="small">Todavía no hay envíos.</div>')+'</div>'+
+  '</div>'+
+  /* 5 botones */
+  '<div class="card rm-sec"><h3>5 · Cuando responden «Lo quiero» o «Salir»</h3><div class="small">Apagado. «Lo quiero»: saluda por nombre, muestra producto, precio y envío y pide responder OK; solo con ese OK se crea el pedido en Dropi, una sola vez. Si responde otra cosa, el producto tiene tallas o colores, o faltan datos, el chat pasa a una persona. «Salir»: despedida cortés y nunca más se le envía una promoción. Esto depende de Chatea Pro y no se puede comprobar desde aquí: pruébalo con tu número y un pedido simulado antes de crear uno real.</div>'+
+  '<div class="row"><label class="small"><input type="checkbox" disabled> Respuestas automáticas activadas (apagado)</label>'+(DEMO?'<button class="btn sm" type="button" data-rm="simq">Simular «Lo quiero»</button><button class="btn sm" type="button" data-rm="sims">Simular «Salir»</button>':'')+'</div><div id="rm-sim" class="small"></div></div>'+
+  /* 6 antes y después */
+  '<div class="card rm-sec"><h3>Antes del primer envío real</h3>'+chk.map(c=>'<label style="display:block;margin:4px 0"><input type="checkbox" data-rm="chk" data-k="'+c[0]+'" '+(RM.chk[c[0]]?'checked':'')+'> '+c[1]+'</label>').join('')+'<div class="small" style="margin-top:6px">'+nOk+' de '+chk.length+' listos'+(nOk<chk.length?' · falta confirmar antes de activar el envío a clientes':'')+'</div>'+
+  '<h3 style="margin-top:14px">Después de enviar, anota tres números</h3><div class="rm-num"><label>Mensajes entregados<input type="number" data-rm="num" data-f="ent" value="'+E(RM.nums.ent)+'"></label><label>Pedidos confirmados<input type="number" data-rm="num" data-f="conf" value="'+E(RM.nums.conf)+'"></label><label>Pedidos entregados<input type="number" data-rm="num" data-f="entr" value="'+E(RM.nums.entr)+'"></label></div>'+
+  (remN(RM.nums.ent)>0?'<div class="small" style="margin-top:6px">Confirmación: '+(remN(RM.nums.conf)/remN(RM.nums.ent)*100).toFixed(1)+' % · Entrega sobre confirmados: '+(remN(RM.nums.conf)>0?(remN(RM.nums.entr)/remN(RM.nums.conf)*100).toFixed(0)+' %':'–')+' · Costo por pedido entregado: '+(remN(RM.nums.entr)>0?money(remN(RM.nums.ent)*remN(RM.tarifa)/remN(RM.nums.entr)):'–')+'</div>':'')+'</div>';
+  window.scrollTo(0,y);
+  if(!tRem.on){tRem.on=1;
+    const T=$('#tab');
+    T.addEventListener('change',e=>{const a=e.target.dataset.rm;if(!a)return;remCambio(e.target,a)});
+    T.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b||!/^(prueba|enviar|ox|oxq|limpiar|simq|sims)$/.test(b.dataset.rm))return;e.preventDefault();remClick(b)});
+  }
+  window.__remCtx={aEnviar,plan,CL,costo,hr,nOk,chkN:chk.length};
+}
+function remCambio(t,a){
+  const f=t.dataset.f,k=t.dataset.k;
+  if(a==='sel')RM.sel[k]=t.checked;
+  else if(a==='hu')RM.hu[k]=t.value;
+  else if(a==='cfg')RM[f]=t.type==='number'?remN(t.value):t.value;
+  else if(a==='h'){if(f==='su')RM.h.su=t.checked;else if(f[0]==='w')RM.h.wd[+f[2]]=remN(t.value);else RM.h.sa[+f[2]]=remN(t.value)}
+  else if(a==='cat'){const n=t.dataset.n;RM.cat[n]=RM.cat[n]||{};RM.cat[n][f]=f==='cons'?t.checked:t.type==='number'?(t.value===''?'':remN(t.value)):t.value}
+  else if(a==='act'){RM.activo=t.checked}
+  else if(a==='chk')RM.chk[k]=t.checked;
+  else if(a==='num')RM.nums[f]=t.value;
+  if(t.id==='rm-fd')RM.fd=t.value;
+  remSave();tRem();
+}
+['rm-fd','rm-fh','rm-p','rm-cv','rm-cr','rm-ver'].forEach(()=>{});
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t.id||t.id.indexOf('rm-')!==0||TAB!=='rem')return;
+  if(t.id==='rm-fd')RM.fd=t.value||RM.fd;else if(t.id==='rm-fh')RM.fh=t.value||RM.fh;else if(t.id==='rm-p')RM.p=t.value;
+  else if(t.id==='rm-cv')RM.cv=remN(t.value);else if(t.id==='rm-cr')RM.cr=remN(t.value);else if(t.id==='rm-ver')RM.ver=t.value;else return;
+  remSave();tRem();
+});
+function remRegistra(lista,prueba,plan){
+  const ts=new Date().toLocaleString('es-CO',{hour12:false});
+  lista.forEach(c=>{RM.log.push({ts,k:c.k,tel:prueba?remTel(RM.tel):c.phone,tipo:plan[c.k].tipo,prod:c.prod,prueba:!!prueba,est:'simulado'})});
+  if(RM.log.length>400)RM.log=RM.log.slice(-400);remSave();
+}
+function remClick(b){
+  const a=b.dataset.rm,X=window.__remCtx||{};
+  if(a==='ox'){const v=phoneKey($('#rm-ox').value);if(!v)return msg('Escribe un número válido.',true);if(!RM.optout.includes(v))RM.optout.push(v);remSave();msg('');tRem()}
+  else if(a==='oxq'){RM.optout=RM.optout.filter(k=>k!==b.dataset.k);remSave();tRem()}
+  else if(a==='limpiar'){RM.log=[];remSave();tRem()}
+  else if(a==='prueba'){
+    if(remTel(RM.tel).length<8)return msg('Escribe tu número de prueba (solo tuyo).',true);
+    const c=X.CL&&X.CL.find(c=>X.plan[c.k].tipo);
+    if(!c)return msg('No hay ningún mensaje para probar con estos filtros.',true);
+    if(!DEMO)return msg('El envío real está apagado en esta versión. Para probar en tu número hace falta tu autorización y la plantilla aprobada.',true);
+    remRegistra([c],true,X.plan);msg('Prueba simulada «enviada» a '+RM.tel+'. No salió nada de verdad.');tRem()
+  }
+  else if(a==='enviar'){
+    if(!RM.activo)return;
+    if(!X.aEnviar||!X.aEnviar.length)return msg('No hay mensajes para enviar.',true);
+    if(!X.hr.ok)return msg('Ahora no se puede enviar: '+X.hr.t+'.',true);
+    if(X.aEnviar.length>remN(RM.limDia))return msg('Son '+X.aEnviar.length+' y tu límite diario es '+RM.limDia+'. Baja la cantidad.',true);
+    abre('<h3>Confirmar envío a clientes</h3><p>Vas a enviar <b>'+X.aEnviar.length+' mensajes</b> a <b>'+X.aEnviar.length+' personas</b>. Costo máximo: <b>'+money(X.costo)+'</b> ('+X.aEnviar.length+' × '+money(RM.tarifa)+').</p><p class="small">Se enviará en grupos de '+RM.lote+' y se detiene tras '+RM.errMax+' errores seguidos. '+(DEMO?'En demostración no sale nada de verdad.':'')+'</p><div class="row"><button class="btn" type="button" id="rm-no">Cancelar</button><button class="btn wa" type="button" id="rm-si">Confirmar y enviar</button></div>');
+    $('#rm-no').onclick=()=>$('#ov').classList.remove('on');
+    $('#rm-si').onclick=()=>{$('#ov').classList.remove('on');if(!DEMO)return msg('El envío real está apagado en esta versión.',true);remRegistra(X.aEnviar,false,X.plan);msg('Envío simulado de '+X.aEnviar.length+' mensajes. No salió nada de verdad.');tRem()};
+  }
+  else if(a==='simq')$('#rm-sim').innerHTML='<div class="rm-fon"><div class="rm-wa" style="margin-bottom:6px">Cliente: Lo quiero</div><div class="rm-wa">Hola María 👋 Te reservo 1 Cepillo Facial Brisa a $63.400, envío a tu ciudad incluido. Si todo está bien, responde OK y creo tu pedido.</div></div>Simulación: solo con el OK se crearía un pedido, una sola vez.';
+  else if(a==='sims'){const k='3999999999';if(!RM.optout.includes(k))RM.optout.push(k);remSave();$('#rm-sim').innerHTML='<div class="rm-fon"><div class="rm-wa">Entendido, no volverás a recibir promociones nuestras. ¡Gracias!</div></div>Simulación: el número 3999999999 quedó en la lista de excluidos.'}
+}
+
 /* ---- Logística y CRM ---- */
 let LF='todos',LQ='',LS='',LMAX=20,CMAX=20;
 function tLogi(){
