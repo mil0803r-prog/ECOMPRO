@@ -1427,6 +1427,7 @@ function pedEditar(o){
   w.innerHTML='<div class="pdw"><h3>Editar pedido #'+E(o.id)+'</h3><div class="small">'+pedPill(o.estado)+' Lo que cambies se envía a Dropi al guardar.</div>'+
   '<div class="g2"><label>Nombres<input id="pe-nom" value="'+E(o.nombre)+'"></label><label>Apellidos<input id="pe-ape" value="'+E(o.apellido)+'"></label></div>'+
   '<div class="g2"><label>Teléfono<input id="pe-tel" inputmode="numeric" value="'+E(o.tel)+'"></label><label>Correo<input id="pe-mail" value="'+E(o.email)+'"></label></div>'+
+  '<div id="pe-hu" class="pehu"></div>'+
   '<div class="g2"><label>Cédula<input id="pe-ced" value="'+E(o.cedula)+'"></label><label>Barrio<input id="pe-bar" value="'+E(o.barrio)+'"></label></div>'+
   '<div class="g2"><label>Departamento<select id="pe-dep"><option value="">Departamento</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'"'+(d.nombre===dsel?' selected':'')+'>'+E(d.nombre)+'</option>').join('')+'</select></label><label>Ciudad<span id="pe-ciuw"><input id="pe-ciu" value="'+E(o.ciudad)+'"></span></label></div>'+
   '<label>Dirección<input id="pe-dir" value="'+E(o.dir)+'"></label><label>Notas<textarea id="pe-not" rows="2">'+E(o.notas)+'</textarea></label>'+
@@ -1437,8 +1438,34 @@ function pedEditar(o){
   document.body.appendChild(w);
   w.addEventListener('click',ev=>{if(ev.target===w)w.remove()});$('#pe-no').onclick=()=>w.remove();
   $('#pe-dep').onchange=()=>peCiu('');peCiu(o.ciudad);peLin();
+  peHuella();$('#pe-tel').onchange=()=>peHuella(true);
   [...new Set(PE.lin.map(l=>l.id).filter(Boolean))].forEach(pid=>api('a=sp&op=prod&id='+encodeURIComponent(pid)).then(j=>{const p=(j.items||[])[0];if(!p)return;PE.lin.forEach(l=>{if(l.id===pid){l.variaciones=p.variaciones||[];l.costo=p.precio;if(!l.nombre)l.nombre=p.nombre}});peLin()}).catch(()=>{PE.lin.forEach(l=>{if(l.id===pid&&l.variaciones==null)l.variaciones=[]});peLin()}));
   $('#pe-ok').onclick=peGuardar
+}
+
+/* Huella digital del comprador (la misma que da Dropi por teléfono): 4 datos, sin datos personales */
+const HU_C={};
+function peHuella(fuerza){
+  const w=$('#pe-hu');if(!w)return;
+  const tel=String(($('#pe-tel')||{}).value||'').replace(/\D/g,'');
+  if(tel.length<7){w.innerHTML='<div class="small">Escribe el teléfono para ver la huella digital del cliente.</div>';return}
+  const c=HU_C[tel];
+  if(c&&!fuerza&&Date.now()-c.t<600000){peHuPinta(w,c.j,tel);return}
+  w.innerHTML='<div class="small">🔎 Consultando la huella digital…</div>';
+  api('a=sp&op=huella&tel='+tel).then(j=>{HU_C[tel]={t:Date.now(),j};if(($('#pe-tel')||{}).value!==undefined)peHuPinta($('#pe-hu'),j,tel)}).catch(e=>{const x=$('#pe-hu');if(x)x.innerHTML='<div class="small" style="color:var(--yellow)">No pude consultar la huella: '+E(e.message)+' <button type="button" class="ghost" id="pe-hu2">Reintentar</button></div>';const r=$('#pe-hu2');if(r)r.onclick=()=>peHuella(true)})
+}
+function peHuPinta(w,j,tel){
+  if(!w)return;
+  if(!j||!j.ok){w.innerHTML='<div class="small" style="color:var(--yellow)">'+E((j&&j.motivo)||'Dropi no entregó la huella de este número.')+' <button type="button" class="ghost" id="pe-hu2">Reintentar</button></div>';const r=$('#pe-hu2');if(r)r.onclick=()=>peHuella(true);return}
+  const e=j.entrega,d=j.devolucion,sin=j.sinDatos||(e==null&&d==null);
+  const col=sin?'var(--muted)':(d>=50||e<40)?'var(--red)':(e>=75&&d<=15)?'var(--green)':'var(--yellow)';
+  const bg=sin?'var(--bluebg)':col==='var(--red)'?'var(--redbg)':col==='var(--green)'?'var(--greenbg)':'var(--yellowbg)';
+  w.innerHTML='<div style="border:1.5px solid '+col+';background:'+bg+';border-radius:12px;padding:8px 12px;margin:8px 0">'+
+   '<div style="font-weight:800">🧬 Huella digital del cliente <span class="small" style="font-weight:500">· '+E(tel)+'</span></div>'+
+   (sin?'<div class="small" style="margin-top:4px">No hay datos suficientes todavía (sin pedidos finalizados). No significa que sea un mal comprador.</div>':'')+
+   '<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px"><div><div class="small">Tipo de comprador</div><b>'+E(j.buyer_type||'—')+'</b></div><div><div class="small">Riesgo</div><b style="color:'+col+'">'+E(j.risk_label||'—')+'</b></div>'+
+   '<div><div class="small">Prob. de entrega</div><b>'+(e==null?'—':Math.round(e)+' %')+'</b></div><div><div class="small">Prob. de devolución</div><b>'+(d==null?'—':Math.round(d)+' %')+'</b></div></div>'+
+   '<div class="small" style="margin-top:4px">No suman 100: lo que falta son pedidos aún en tránsito.</div></div>';
 }
 function peCiu(sel){
   const s=$('#pe-dep'),op=s&&s.options[s.selectedIndex],id=op&&op.dataset.id,w=$('#pe-ciuw');if(!w)return;

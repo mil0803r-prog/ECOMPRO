@@ -669,7 +669,9 @@ async function subir(req, send, u) {
     const tel = String(u.searchParams.get("tel") || "").replace(/\D/g, "");
     if (tel.length < 7 || tel.length > 15) return send(200, { ok: false, motivo: "Escribe el teléfono (7 a 15 dígitos)." });
     const nac = tel.length > 10 && tel.startsWith("57") ? tel.slice(2) : tel;
-    const rutas = ["/integrations/customers/fingerprint?phone=" + nac, "/integrations/customer/fingerprint?phone=" + nac, "/integrations/fingerprint?phone=" + nac, "/integrations/customers/fingerprint/" + nac, "/integrations/customer-fingerprint?phone=" + nac];
+    const hc = (S().HUC = S().HUC || {}), hit = hc[nac];
+    if (hit && Date.now() - hit.t < 600000) return send(200, hit.j);
+    const rutas = ["/integrations/customers/fingerprint?phone=" + nac, "/integrations/customer/fingerprint?phone=" + nac, "/integrations/fingerprint?phone=" + nac, "/integrations/customers/fingerprint/" + nac, "/integrations/customer-fingerprint?phone=" + nac, "/integrations/customer-fingerprint-profile?phone=" + nac, "/integrations/customers/fingerprint-profile?phone=" + nac, "/integrations/buyers/fingerprint?phone=" + nac];
     const hallar = (o, k, d) => { if (!o || typeof o !== "object" || d > 4) return undefined; if (o[k] !== undefined && o[k] !== null && typeof o[k] !== "object") return o[k]; for (const x of Object.keys(o)) { const r = hallar(o[x], k, d + 1); if (r !== undefined) return r; } return undefined; };
     let ult = "";
     for (const r of rutas) {
@@ -678,7 +680,9 @@ async function subir(req, send, u) {
         const bt = hallar(j, "buyer_type", 0), rl = hallar(j, "risk_label", 0), dp = hallar(j, "delivery_probability", 0), rp = hallar(j, "return_probability", 0);
         if (bt === undefined && rl === undefined && dp === undefined && rp === undefined) { ult = "Dropi respondió sin los campos de huella."; continue; }
         const e = dp == null ? null : num(dp), d = rp == null ? null : num(rp);
-        return send(200, { ok: true, buyer_type: bt == null ? "" : String(bt).slice(0, 80), risk_label: rl == null ? "" : String(rl).slice(0, 80), entrega: e, devolucion: d, sinDatos: (e === 0 && d === 0) });
+        const out = { ok: true, buyer_type: bt == null ? "" : String(bt).slice(0, 80), risk_label: rl == null ? "" : String(rl).slice(0, 80), entrega: e, devolucion: d, sinDatos: (e === 0 && d === 0) };
+        hc[nac] = { t: Date.now(), j: out };
+        return send(200, out);
       } catch (e) { if (e && e.code === 429) return send(200, { ok: false, motivo: "Dropi limita las consultas. Espera unos segundos." }); ult = e && e.message || "sin respuesta"; }
     }
     return send(200, { ok: false, motivo: "No pude leer la huella en Dropi (" + ult + ")." });
