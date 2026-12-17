@@ -939,7 +939,13 @@ function cpMsg(x){
   if(/DEVOLU|RECHAZ/.test(st))return hi+' Tu pedido de '+pr+' está en devolución'+(tr?' con '+tr:'')+(gu?' (guía '+gu+')':'')+'. Si aún lo quieres, escríbenos y coordinamos el reenvío.';
   if(/CANCEL|ANULAD/.test(st))return hi+' Tu pedido de '+pr+' quedó cancelado. Si fue un error o todavía lo quieres, escríbenos y lo reactivamos.';
   if(/NOVEDAD/.test(st))return hi+' La transportadora'+(tr?' '+tr:'')+' reportó una novedad con tu pedido de '+pr+(gu?' (guía '+gu+')':'')+(bonito&&bonito!=='novedad'?': '+bonito:'')+'. Escríbenos para ayudarte a resolverla hoy y que te lo entreguen.';
-  if(/OFICINA|AGENCIA|RECLAM|PUNTO DE (ENTREGA|ATENCI)|DISPONIBLE EN/.test(st))return hi+' Tu pedido de '+pr+' ya está disponible para reclamar en la oficina'+(tr?' de '+tr:'')+' 📍'+(gu?'\nGuía: '+gu:'')+'\nLleva tu cédula (y el pago si es contra entrega). Pásalo a recoger pronto: las oficinas guardan los pedidos por tiempo limitado y luego los devuelven.';
+  if(/OFICINA|AGENCIA|RECLAM|PUNTO DE (ENTREGA|ATENCI)|DISPONIBLE EN/.test(st)){
+    const inter=/INTERRAP/i.test(tr),val=+x.total>0?m0(x.total):'',cod=!/SIN RECAUDO/i.test(x.pago||'');
+    return hi+' Tu pedido de '+pr+' ya está en la oficina'+(tr?' de '+tr:'')+' 📍 listo para que lo reclames.'+(gu?'\nGuía: '+gu:'')+
+      (inter?'\nTienes 5 días para reclamarlo.':'\nTienes pocos días para reclamarlo: pasa pronto, porque luego lo devuelven.')+
+      (val?(cod?'\nValor a pagar: '+val+'.':'\nEl pedido ya está pago, no debes pagar nada.'):'')+
+      '\nLleva tu cédula (la necesitan para entregártelo). Si tienes dudas, escríbenos por aquí.';
+  }
   if(/REPARTO|DISTRIBUCI|SALI. A ENTREGA|EN RUTA|MENSAJERO/.test(st))return hi+' Tu pedido de '+pr+' salió hoy a reparto 🛵'+(tr?' con '+tr:'')+(gu?' (guía '+gu+')':'')+'. Por favor ten el teléfono a la mano y alguien en la dirección para recibirlo. Si es contra entrega, ten el pago listo.';
   if(/CONFIRMACI/.test(st))return hi+' Recibimos tu pedido de '+pr+'. Para despacharlo, ¿nos confirmas que tus datos (nombre, ciudad y dirección) están correctos? Apenas confirmes, lo enviamos.';
   if(gu)return hi+' Tu pedido de '+pr+' ya va en camino 🚚'+'\nTransportadora: '+(tr||'—')+'\nGuía: '+gu+'\nEstado actual: '+bonito+'\nCon ese número de guía puedes seguirlo en la página de la transportadora. Cualquier cosa, escríbenos.';
@@ -952,7 +958,7 @@ function cpCopia(t,el){
 }
 function cpEstado(id,el){
   const o=(DATA.orders||[]).find(x=>String(x.id)===String(id));if(!o)return;
-  cpCopia(cpMsg({nombre:o.name,prod:o.pnames||o.prod,estado:o.status,transp:o.carrier,guia:o.guia}),el);
+  cpCopia(cpMsg({nombre:o.name,prod:o.pnames||o.prod,estado:o.status,transp:o.carrier,guia:o.guia,total:o.total,pago:o.rt}),el);
 }
 function openTrack(id){
   const o=(DATA.orders||[]).find(x=>String(x.id)===String(id));if(!o)return;
@@ -1422,7 +1428,7 @@ function pedPinta(){
     '<div class="small" style="margin-top:8px">Se actualiza solo cada minuto mientras estés en esta pestaña, y reutiliza lo que ya se leyó para gastar lo menos posible de las 50 consultas por minuto que permite Dropi.</div></div>';
   h.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{PED.fil=b.dataset.pf;pedPinta()});
   const rf=$('#pd-rf');if(rf)rf.onclick=()=>pedCarga(true);
-  h.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{if(b.dataset.pa==='cp'){const o=(PED.items||[]).find(x=>String(x.id)===b.dataset.id);if(o)cpCopia(cpMsg({nombre:o.nombre,prod:(o.prods||[]).map(p=>p.nombre).filter(Boolean).join(' + '),estado:o.estado,transp:o.transp,guia:o.guia,cierre:o.estado}),b);return}pedAccion(b.dataset.pa,b.dataset.id)})
+  h.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{if(b.dataset.pa==='cp'){const o=(PED.items||[]).find(x=>String(x.id)===b.dataset.id);if(o)cpCopia(cpMsg({nombre:o.nombre,prod:(o.prods||[]).map(p=>p.nombre).filter(Boolean).join(' + '),estado:o.estado,transp:o.transp,guia:o.guia,total:o.total,pago:o.pago}),b);return}pedAccion(b.dataset.pa,b.dataset.id)})
 }
 function pedCarga(manual){
   if(PED.busy)return Promise.resolve();PED.busy=true;
