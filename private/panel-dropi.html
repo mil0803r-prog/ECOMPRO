@@ -935,23 +935,25 @@ function cpMsg(x){
   const n=String(x.nombre||'').trim().split(/\s+/)[0]||'',pr=x.prod||'',st=String(x.estado||'').toUpperCase(),
     tr=x.transp&&x.transp!=='—'?x.transp:'',gu=x.guia?String(x.guia):'',dir=String(x.dir||'').trim();
   const bonito=String(x.estado||'').toLowerCase().replace(/_/g,' ');
-  const J=a=>a.filter(Boolean).join(' · ');
-  const T=(tit,lin)=>[tit].concat(lin).filter(Boolean).join('\n');
-  const hola=J(['👋 Hola'+(n?' '+n:''),pr?'📦 '+pr:'']);
-  const ruta=J([tr?'🚚 '+tr:'',gu?'🔢 '+gu:'']);
-  if(/ENTREGAD/.test(st))return T('✅ ¡Pedido entregado!',[hola,ruta,'🙏 Gracias por tu compra. ¿Dudas? Escríbenos.']);
-  if(/DEVOLU|RECHAZ/.test(st))return T('↩️ Tu pedido está en devolución',[hola,ruta,'💬 Si aún lo quieres, escríbenos y lo reenviamos.']);
-  if(/CANCEL|ANULAD/.test(st))return T('❌ Tu pedido fue cancelado',[hola,'💬 Si fue un error, escríbenos y lo reactivamos.']);
-  if(/NOVEDAD/.test(st))return T('⚠️ Novedad con tu pedido',[hola,ruta,bonito&&bonito!=='novedad'?'📝 '+bonito:'','🙌 Escríbenos y lo resolvemos hoy.']);
+  const ped=pr?'tu pedido de '+pr:'tu pedido',hola='Hola'+(n?' '+n:'')+', '+ped;
+  const D=(t,v,neg)=>v?t+': '+(neg?'*'+v+'*':v):'';
+  const B=a=>a.filter(Boolean).join('\n');
+  const M=(l1,datos,pie)=>[l1,datos&&datos.filter(Boolean).length?B(datos):'',pie].filter(Boolean).join('\n\n');
+  const ruta=[D('Transportadora',tr),D('Guía',gu,1)];
+  if(/ENTREGAD/.test(st))return M(hola+' fue entregado ✅',null,'Gracias por tu compra. Si tienes alguna duda, escríbenos.');
+  if(/DEVOLU|RECHAZ/.test(st))return M(hola+' está en devolución ↩️',ruta,'Si aún lo quieres, escríbenos y coordinamos el reenvío.');
+  if(/CANCEL|ANULAD/.test(st))return M(hola+' fue cancelado ❌',null,'Si fue un error o aún lo quieres, escríbenos y lo reactivamos.');
+  if(/NOVEDAD/.test(st))return M(hola+' tiene una novedad en la entrega ⚠️',ruta.concat([bonito&&bonito!=='novedad'?D('Detalle',bonito):'']),'Escríbenos y lo resolvemos hoy.');
   if(/OFICINA|AGENCIA|RECLAM|PUNTO DE (ENTREGA|ATENCI)|DISPONIBLE EN/.test(st)){
     const inter=/INTERRAP/i.test(tr),val=+x.total>0?m0(x.total):'',cod=!/SIN RECAUDO/i.test(x.pago||'');
-    return T('🏢 ¡Tu pedido llegó a la oficina!',[hola,ruta,'📍 '+(dir||'Escríbenos y te damos la dirección'),
-      J([inter?'⏰ Tienes 5 días':'⏰ Pasa pronto',val?(cod?'💰 '+val:'💳 Ya pago'):'']),'🪪 Lleva tu cédula']);
+    return M(hola+' está en la oficina'+(tr?' de '+tr:'')+' 🏢',[D('Dirección',dir||'escríbenos y te la damos'),D('Guía',gu,1),
+      inter?D('Plazo para recogerlo','5 días',1):'Plazo para recogerlo: pocos días, pasa pronto',
+      val?(cod?D('Valor a pagar',val,1):'Valor: el pedido ya está pago, no debes pagar nada'):''],'Lleva tu cédula.');
   }
-  if(/REPARTO|DISTRIBUCI|SALI. A ENTREGA|EN RUTA|MENSAJERO/.test(st))return T('🛵 ¡Tu pedido salió a reparto hoy!',[hola,ruta,'📞 Ten el teléfono a la mano y el pago listo si es contra entrega.']);
-  if(/CONFIRMACI/.test(st))return T('⏳ Tu pedido está por confirmar',[hola,'✍️ ¿Confirmas que tus datos (nombre, ciudad y dirección) están bien? Apenas confirmes, lo enviamos 🚀']);
-  if(gu)return T('🚚 ¡Tu pedido va en camino!',[hola,ruta,'🔎 Sigue tu guía en la página de la transportadora.']);
-  return T('🧰 Estamos preparando tu pedido',[hola,'📬 Apenas salga te enviamos la guía.']);
+  if(/REPARTO|DISTRIBUCI|SALI. A ENTREGA|EN RUTA|MENSAJERO/.test(st))return M(hola+' salió hoy a reparto 🛵',ruta,'Ten el teléfono a la mano y el pago listo si es contra entrega.');
+  if(/CONFIRMACI/.test(st))return M(hola+' está por confirmar ⏳',null,'¿Nos confirmas que tu nombre, ciudad y dirección están correctos? Apenas confirmes, lo enviamos.');
+  if(gu)return M(hola+' va en camino 🚚',ruta,'Puedes seguirlo en la página de la transportadora.');
+  return M(hola+' está en preparación 🧰',null,'Apenas salga te enviamos el número de guía.');
 }
 function cpCopia(t,el){
   const ok=()=>{if(!el)return;const o=el.textContent;el.textContent='✓ Copiado';setTimeout(()=>{el.textContent=o},1500)};
@@ -977,7 +979,7 @@ function cpIA(id,fuente){
    '<div id="cp-m" class="small" style="min-height:18px;margin:6px 0"></div>'+
    '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="ghost" id="cp-x">Cerrar</button><button type="button" class="ghost" id="cp-o">↺ Original</button><button type="button" class="ghost" id="cp-ai">✨ Mejorar con IA</button><button type="button" class="pr" id="cp-c">📋 Copiar</button></div>'+
    '<div class="small" style="margin-top:6px">Al mejorar con IA se envía el mensaje y los datos del pedido (primer nombre, producto, estado, guía y valor) al asistente que tengas conectado.</div></div>';
-  document.body.appendChild(w);$('#cp-t').value=base;const vv=()=>{$('#cp-v').textContent=$('#cp-t').value};vv();$('#cp-t').addEventListener('input',vv);
+  document.body.appendChild(w);$('#cp-t').value=base;const vv=()=>{$('#cp-v').innerHTML=E($('#cp-t').value).replace(/\*([^*\n]+)\*/g,'<b>$1</b>')};vv();$('#cp-t').addEventListener('input',vv);
   w.addEventListener('click',e=>{if(e.target===w)w.remove()});
   $('#cp-x').onclick=()=>w.remove();$('#cp-o').onclick=()=>{$('#cp-t').value=base;$('#cp-m').textContent='';vv()};
   $('#cp-c').onclick=()=>cpCopia($('#cp-t').value,$('#cp-c'));
