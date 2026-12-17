@@ -10,6 +10,10 @@ Puedes comparar, calcular, recomendar qué zonas evitar, qué producto de la caz
 Usa listas cortas y negritas solo para lo importante.`;
 
 
+const SISTEMA_MSG = `Eres un asistente que redacta mensajes de WhatsApp para un vendedor de contra entrega (COD) en Colombia que le escribe a SUS clientes sobre el estado de su pedido.
+Recibes un mensaje base y los datos reales del pedido en el CONTEXTO. Devuelve SOLO el mensaje mejorado, listo para copiar y pegar, sin comillas ni explicaciones.
+Reglas: español colombiano claro, cercano y amable, tono de tienda seria; corto (máximo 6 líneas); puedes usar 1 o 2 emojis. Conserva EXACTAMENTE los datos del pedido: nombre, producto, transportadora, número de guía, valor, plazo para reclamar y que debe llevar la cédula. No inventes nada: ni fechas, ni direcciones de oficinas, ni promesas, ni descuentos, ni enlaces. Si un dato no está, no lo menciones. Si el usuario da una instrucción de estilo (más corto, más formal, etc.), síguela sin cambiar los datos.`;
+
 const SISTEMA_GOLDEN = `Eres el asistente del MÉTODO GOLDEN de ECOMPRO: un coach de escalamiento de anuncios (Meta y TikTok) para un vendedor de dropshipping contra entrega (COD) en Guatemala. Respondes SIEMPRE en español sencillo, directo y corto (máximo 8 líneas salvo que pidan más), con listas breves y negritas solo para lo importante.
 
 EL MÉTODO (lo que enseñas, tal cual):
@@ -64,7 +68,7 @@ module.exports = async (req, res) => {
   }
   const ctx = String(b.contexto || "").slice(0, 60000);
   const golden = b.modo === "golden";
-  const SIS = golden ? SISTEMA_GOLDEN : SISTEMA;
+  const SIS = b.modo === "mensaje" ? SISTEMA_MSG : golden ? SISTEMA_GOLDEN : SISTEMA;
   const msgs = (Array.isArray(b.messages) ? b.messages : [])
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
     .slice(-12)

@@ -740,7 +740,7 @@ function render(){
       <span class="chip ${badge(o.group)}">${E(o.status)}</span>
       <div class="meta"><span class="who">#${E(o.id)} · ${E(o.name||'—')}</span>
         <span class="det">${E(o.carrier||'—')} · ${E(o.city||'—')}</span></div>
-      <span class="guia">${E(o.guia||'sin guía')}</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-left:5px;cursor:pointer" title="Copiar el mensaje del estado para el cliente" onclick="cpEstado('${E(o.id)}',this)">📋</span>
+      <span class="guia">${E(o.guia||'sin guía')}</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-left:5px;cursor:pointer" title="Ver y copiar el mensaje del estado para el cliente" onclick="cpIA('${E(o.id)}','data')">📋</span>
       <span class="age" style="color:${ageCol}">⏱ ${dd} d</span>
       <div class="right"><span class="wa-sm" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line)" title="Ver seguimiento de la guía" onclick="openTrack('${E(o.id)}')">🧭</span><span class="wa-sm" style="background:var(--accentsoft);color:var(--accent2);border-color:var(--line)" title="Huella del cliente (su historial de pedidos)" onclick="openHuella('${E(o.id)}')">${FP}</span>${btn}</div></div>`;
   }).join('') : '<div class="empty">🎉 Sin pedidos retrasados ni novedades en este periodo.</div>';
@@ -807,7 +807,7 @@ function drawTable(){
      <td class="r">${money(o.total)}</td>
      <td class="r" style="color:${o.group==='entregado'?'var(--green)':'var(--muted)'};font-weight:600" title="${o.group==='entregado'?'Utilidad realizada':'Utilidad potencial (aún no entregado)'}">${money(o.util)}</td>
      <td>${E((o.date||'').slice(0,10))}</td>
-     <td style="white-space:nowrap"><span class="wa-sm" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-right:5px" title="Ver seguimiento de la guía" onclick="openTrack('${E(o.id)}')">🧭</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-right:5px;cursor:pointer" title="Copiar el mensaje del estado para el cliente" onclick="cpEstado('${E(o.id)}',this)">📋</span>${CO?`<span class="wa-sm" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-right:5px;font-weight:800;font-size:10.5px" title="Descargar la guía en PDF" onclick="guiaGet('${E(o.id)}','pdf')">PDF</span><span class="wa-sm" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-right:5px;font-weight:800;font-size:10.5px" title="Descargar la guía como foto" onclick="guiaGet('${E(o.id)}','img')">FOTO</span>`:''}<span class="wa-sm" style="background:var(--accentsoft);color:var(--accent2);border-color:var(--line);margin-right:5px" title="Huella del cliente (su historial de pedidos)" onclick="openHuella('${E(o.id)}')">${FP}</span>${wa}</td></tr>`;}).join('');
+     <td style="white-space:nowrap"><span class="wa-sm" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-right:5px" title="Ver seguimiento de la guía" onclick="openTrack('${E(o.id)}')">🧭</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-right:5px;cursor:pointer" title="Ver y copiar el mensaje del estado para el cliente" onclick="cpIA('${E(o.id)}','data')">📋</span>${CO?`<span class="wa-sm" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-right:5px;font-weight:800;font-size:10.5px" title="Descargar la guía en PDF" onclick="guiaGet('${E(o.id)}','pdf')">PDF</span><span class="wa-sm" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-right:5px;font-weight:800;font-size:10.5px" title="Descargar la guía como foto" onclick="guiaGet('${E(o.id)}','img')">FOTO</span>`:''}<span class="wa-sm" style="background:var(--accentsoft);color:var(--accent2);border-color:var(--line);margin-right:5px" title="Huella del cliente (su historial de pedidos)" onclick="openHuella('${E(o.id)}')">${FP}</span>${wa}</td></tr>`;}).join('');
 }
 
 function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();}
@@ -956,10 +956,48 @@ function cpCopia(t,el){
   const falla=()=>{try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}catch(e){prompt('Copia este mensaje:',t)}};
   try{navigator.clipboard.writeText(t).then(ok).catch(falla)}catch(e){falla()}
 }
-function cpEstado(id,el){
-  const o=(DATA.orders||[]).find(x=>String(x.id)===String(id));if(!o)return;
-  cpCopia(cpMsg({nombre:o.name,prod:o.pnames||o.prod,estado:o.status,transp:o.carrier,guia:o.guia,total:o.total,pago:o.rt}),el);
+function cpDatos(id,fuente){
+  if(fuente==='ped'){const o=(PED.items||[]).find(x=>String(x.id)===String(id));return o&&{nombre:o.nombre,prod:(o.prods||[]).map(p=>p.nombre).filter(Boolean).join(' + '),estado:o.estado,transp:o.transp,guia:o.guia,total:o.total,pago:o.pago}}
+  const o=(DATA.orders||[]).find(x=>String(x.id)===String(id));return o&&{nombre:o.name,prod:o.pnames||o.prod,estado:o.status,transp:o.carrier,guia:o.guia,total:o.total,pago:o.rt};
 }
+/* ✨ Mejorar con IA: reescribe la plantilla del estado conservando los datos reales del pedido */
+function cpIA(id,fuente){
+  const x=cpDatos(id,fuente);if(!x)return;
+  const base=cpMsg(x);const old=$('#cp-ia');if(old)old.remove();
+  const w=document.createElement('div');w.id='cp-ia';
+  w.style.cssText='position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px';
+  w.innerHTML='<div style="background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:18px;width:100%;max-width:620px;padding:18px 20px">'+
+   '<h3 style="margin:0 0 4px;font-size:19px">Mensaje para el cliente</h3><div class="small" style="margin-bottom:8px">Estado: <b>'+E(x.estado||'—')+'</b>'+(x.guia?' · guía '+E(x.guia):'')+'. Edítalo a mano o pídele a la IA que lo mejore.</div>'+
+   '<div style="background:#e7efe3;border-radius:14px;padding:12px;margin-bottom:8px"><div id="cp-v" style="background:#dcf8c6;color:#111;border-radius:12px 12px 12px 3px;padding:9px 11px;max-width:430px;font-size:14.5px;line-height:1.4;white-space:pre-wrap;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div><div class="small" style="margin-bottom:4px">Así lo verá tu cliente · puedes editarlo aquí:</div>'+
+   '<textarea id="cp-t" rows="8" style="width:100%;box-sizing:border-box;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14.5px;line-height:1.45"></textarea>'+
+   '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'+['Más corto','Más cercano y amable','Más formal','Más claro, con pasos'].map(t=>'<button type="button" class="ghost cp-ch" style="padding:4px 10px;font-size:13px">'+t+'</button>').join('')+'</div>'+
+   '<input id="cp-i" placeholder="Instrucción extra (opcional): ej. menciona que escribimos por WhatsApp" style="width:100%;box-sizing:border-box;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px">'+
+   '<div id="cp-m" class="small" style="min-height:18px;margin:6px 0"></div>'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="ghost" id="cp-x">Cerrar</button><button type="button" class="ghost" id="cp-o">↺ Original</button><button type="button" class="ghost" id="cp-ai">✨ Mejorar con IA</button><button type="button" class="pr" id="cp-c">📋 Copiar</button></div>'+
+   '<div class="small" style="margin-top:6px">Al mejorar con IA se envía el mensaje y los datos del pedido (primer nombre, producto, estado, guía y valor) al asistente que tengas conectado.</div></div>';
+  document.body.appendChild(w);$('#cp-t').value=base;const vv=()=>{$('#cp-v').textContent=$('#cp-t').value};vv();$('#cp-t').addEventListener('input',vv);
+  w.addEventListener('click',e=>{if(e.target===w)w.remove()});
+  $('#cp-x').onclick=()=>w.remove();$('#cp-o').onclick=()=>{$('#cp-t').value=base;$('#cp-m').textContent='';vv()};
+  $('#cp-c').onclick=()=>cpCopia($('#cp-t').value,$('#cp-c'));
+  const mejora=async extra=>{
+    const t=$('#cp-t').value.trim();if(!t)return;
+    const bt=$('#cp-ai');bt.disabled=true;$('#cp-m').style.color='var(--muted)';$('#cp-m').textContent='La IA está mejorando el mensaje…';
+    const ctx='DATOS REALES DEL PEDIDO: estado '+(x.estado||'—')+'; transportadora '+(x.transp||'—')+'; guía '+(x.guia||'—')+'; valor del pedido '+(+x.total>0?m0(x.total):'—')+'; tipo de pago '+(x.pago||'—')+'; producto '+(x.prod||'—')+'; cliente (primer nombre) '+(String(x.nombre||'').trim().split(/\s+/)[0]||'—')+'.';
+    try{
+      const r=await fetch('/api/asistente',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({modo:'mensaje',contexto:ctx,messages:[{role:'user',content:'Mejora este mensaje para el cliente.'+(extra?' Instrucción: '+extra+'.':'')+(($('#cp-i').value||'').trim()?' Instrucción extra: '+$('#cp-i').value.trim()+'.':'')+'\n\nMENSAJE BASE:\n'+t}]})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));
+      let out=String(j.text||'').trim().replace(/^["“]|["”]$/g,'');
+      if(!out)throw new Error('La IA no devolvió texto.');
+      $('#cp-t').value=out;vv();$('#cp-m').textContent='Listo. Revísalo antes de enviarlo.';
+    }catch(e){$('#cp-m').style.color='var(--yellow)';$('#cp-m').textContent=(r401(e.message)||e.message)}
+    bt.disabled=false;
+  };
+  $('#cp-ai').onclick=()=>mejora('');
+  w.querySelectorAll('.cp-ch').forEach(b=>b.onclick=()=>mejora(b.textContent));
+}
+const r401=m=>/auth|401/i.test(m)?'Vuelve a iniciar sesión para usar la IA.':'';
+function cpEstado(id,el){const x=cpDatos(id,'data');if(x)cpCopia(cpMsg(x),el)}
 function openTrack(id){
   const o=(DATA.orders||[]).find(x=>String(x.id)===String(id));if(!o)return;
   $('#trackTitle').textContent='Guía '+(o.guia||'—')+' · '+o.carrier;
@@ -1421,14 +1459,14 @@ function pedPinta(){
       '<div class="pdm">'+E((o.fecha||'').replace('T',' ').slice(0,16))+' · '+(o.plataforma?'📤 Subido desde ECOMPRO':'Dropi')+'</div>'+
       '<div class="pdp"><b>'+E(o.nombre+' '+o.apellido)+'</b> <span>· '+E(o.tel)+'</span><br><span>'+E(o.ciudad)+(o.depto?', '+E(o.depto):'')+' · '+E(o.dir)+'</span></div>'+
       '<div class="pdp">'+(o.prods.length?o.prods.map(p=>E(p.cant)+' × '+E(p.nombre||('Producto '+p.id))+(p.var?' <span>· '+E(p.var)+'</span>':'')).join('<br>'):'<span>Sin productos</span>')+'</div>'+
-      '<div class="pdf"><div class="pdm">'+(o.transp?'🚚 '+E(o.transp)+(o.guia?' · guía '+E(o.guia):''):'🚚 Sin transportadora')+' <button type="button" class="pdb" style="padding:1px 8px" data-pa="cp" data-id="'+E(o.id)+'" title="Copiar el mensaje del estado para el cliente">📋 Copiar estado</button>'+'<br><b style="color:var(--tx);font-size:14px">'+m0(o.total)+'</b> · '+E(o.pago)+'</div>'+
+      '<div class="pdf"><div class="pdm">'+(o.transp?'🚚 '+E(o.transp)+(o.guia?' · guía '+E(o.guia):''):'🚚 Sin transportadora')+' <button type="button" class="pdb" style="padding:1px 8px" data-pa="ia" data-id="'+E(o.id)+'" title="Ver, copiar y mejorar con IA el mensaje del estado">📋 Mensaje del estado</button>'+'<br><b style="color:var(--tx);font-size:14px">'+m0(o.total)+'</b> · '+E(o.pago)+'</div>'+
       '<div class="pdbs"><button class="pdb" type="button" data-pa="ed" data-id="'+E(o.id)+'"'+(ed?'':' disabled title="Dropi solo deja editar un pedido que aún no tiene guía"')+'>✏️ Editar</button>'+
       '<button class="pdb ok" type="button" data-pa="cf" data-id="'+E(o.id)+'"'+(cf?'':' disabled title="Solo se confirma un pedido que está pendiente de confirmación"')+'>✓ Confirmar</button>'+
       '<button class="pdb no" type="button" data-pa="cn" data-id="'+E(o.id)+'"'+(cn?'':' disabled title="Este pedido ya está cerrado"')+'>✕ Cancelar</button></div></div></div>'}).join(''))+'</div>'+
     '<div class="small" style="margin-top:8px">Se actualiza solo cada minuto mientras estés en esta pestaña, y reutiliza lo que ya se leyó para gastar lo menos posible de las 50 consultas por minuto que permite Dropi.</div></div>';
   h.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{PED.fil=b.dataset.pf;pedPinta()});
   const rf=$('#pd-rf');if(rf)rf.onclick=()=>pedCarga(true);
-  h.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{if(b.dataset.pa==='cp'){const o=(PED.items||[]).find(x=>String(x.id)===b.dataset.id);if(o)cpCopia(cpMsg({nombre:o.nombre,prod:(o.prods||[]).map(p=>p.nombre).filter(Boolean).join(' + '),estado:o.estado,transp:o.transp,guia:o.guia,total:o.total,pago:o.pago}),b);return}pedAccion(b.dataset.pa,b.dataset.id)})
+  h.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{if(b.dataset.pa==='ia'){cpIA(b.dataset.id,'ped');return}if(b.dataset.pa==='cp'){const o=(PED.items||[]).find(x=>String(x.id)===b.dataset.id);if(o)cpCopia(cpMsg({nombre:o.nombre,prod:(o.prods||[]).map(p=>p.nombre).filter(Boolean).join(' + '),estado:o.estado,transp:o.transp,guia:o.guia,total:o.total,pago:o.pago}),b);return}pedAccion(b.dataset.pa,b.dataset.id)})
 }
 function pedCarga(manual){
   if(PED.busy)return Promise.resolve();PED.busy=true;
@@ -1566,7 +1604,7 @@ function renderOfi(){
   $('#ofiTag').textContent=rows.length+' pedidos';
   $('#ofiList').innerHTML=rows.length?rows.slice(0,200).map(o=>{const d=diasOfi(o),c=d>=pl?'var(--red)':d>=pl-1?'var(--yellow)':'var(--green)';
     return `<div class="orow"><span class="chip ${badge(o.group)}">${E(o.status)}</span><div class="meta"><span class="who">#${E(o.id)} · ${E(o.name||'—')}</span><span class="det">${E(o.carrier||'—')} · ${E(o.city||'—')} · ${E(o.prod||'')} · ${money(o.total)}</span></div>
-      <span class="guia" style="font-family:ui-monospace,monospace;font-size:12px">${E(o.guia||'sin guía')}</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-left:5px;cursor:pointer" title="Copiar el mensaje del estado para el cliente" onclick="cpEstado('${E(o.id)}',this)">📋</span><span class="age" style="color:${c};font-weight:800">⏱ ${d} d</span>${waBtn(o)}${gestSel(o)}</div>`}).join(''):'<div class="empty">Sin pedidos en oficina con este filtro. Si esperabas ver alguno, depende del texto de estado que devuelve la transportadora ("oficina").</div>';
+      <span class="guia" style="font-family:ui-monospace,monospace;font-size:12px">${E(o.guia||'sin guía')}</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-left:5px;cursor:pointer" title="Ver y copiar el mensaje del estado para el cliente" onclick="cpIA('${E(o.id)}','data')">📋</span><span class="age" style="color:${c};font-weight:800">⏱ ${d} d</span>${waBtn(o)}${gestSel(o)}</div>`}).join(''):'<div class="empty">Sin pedidos en oficina con este filtro. Si esperabas ver alguno, depende del texto de estado que devuelve la transportadora ("oficina").</div>';
   const dev=all.filter(F.dev),mt=dev.reduce((a,o)=>a+(+o.total||0),0);
   $('#ofiSide').innerHTML=[['En oficina',all.length,''],['Pasados del plazo',dev.length,'red'],['Monto en riesgo',money(mt),'red'],['Sin gestionar',all.filter(F.sin).length,'yellow']].map(([l,v,c])=>`<div class="stat"><span class="nm">${l}</span><span class="ct ${c?'':''}" style="${c?'color:var(--'+c+')':''}">${v}</span></div>`).join('')+'<div class="hint" style="margin-top:10px">Los resultados que registras se guardan en tu cuenta.</div>';
 }
@@ -1607,7 +1645,7 @@ function renderNov(){
   $('#novChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{NOV_CH=b.dataset.c;renderNov()});
   const rows=N.filter(o=>!NOV_CH||o.status===NOV_CH).sort((a,b)=>daysSince(b.date)-daysSince(a.date));
   $('#novList').innerHTML=rows.length?rows.slice(0,200).map(o=>{const l=waFor(o);return `<div class="orow"><span class="chip yellow">${E(o.status)}</span><div class="meta"><span class="who">#${E(o.id)} · ${E(o.name||'—')}</span><span class="det">${E(o.carrier||'—')} · ${E(o.city||'—')} · ${E(o.mov||'')}</span></div>
-    <span class="guia" style="font-family:ui-monospace,monospace;font-size:12px">${E(o.guia||'sin guía')}</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-left:5px;cursor:pointer" title="Copiar el mensaje del estado para el cliente" onclick="cpEstado('${E(o.id)}',this)">📋</span><span class="age" style="font-weight:800">⏱ ${daysSince(o.date)} d</span>${waBtn(o)}${l?`<a class="wa" href="${l}" target="_blank" rel="noopener">🚚 Transp.</a>`:''}<span class="wa-sm" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line)" onclick="openTrack('${E(o.id)}')">🧭</span></div>`}).join(''):'<div class="empty">🎉 Sin novedades en este periodo.</div>';
+    <span class="guia" style="font-family:ui-monospace,monospace;font-size:12px">${E(o.guia||'sin guía')}</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-left:5px;cursor:pointer" title="Ver y copiar el mensaje del estado para el cliente" onclick="cpIA('${E(o.id)}','data')">📋</span><span class="age" style="font-weight:800">⏱ ${daysSince(o.date)} d</span>${waBtn(o)}${l?`<a class="wa" href="${l}" target="_blank" rel="noopener">🚚 Transp.</a>`:''}<span class="wa-sm" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line)" onclick="openTrack('${E(o.id)}')">🧭</span></div>`}).join(''):'<div class="empty">🎉 Sin novedades en este periodo.</div>';
 }
 function renderRen(){
   const BY=[['carrier','Transportadoras'],['city','Ciudades'],['dept','Departamentos'],['prod','Productos']],MD=[['pct','Porcentaje'],['qty','Cantidad']],OD=[['dev','Más devoluciones'],['ent','Más entregas']];
