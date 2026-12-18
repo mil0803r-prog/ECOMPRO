@@ -740,7 +740,7 @@ function render(){
       <span class="chip ${badge(o.group)}">${E(o.status)}</span>
       <div class="meta"><span class="who">#${E(o.id)} · ${E(o.name||'—')}</span>
         <span class="det">${E(o.carrier||'—')} · ${E(o.city||'—')}</span></div>
-      <span class="guia">${E(o.guia||'sin guía')}</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-left:5px;cursor:pointer" title="Ver y copiar el mensaje del estado para el cliente" onclick="cpIA('${E(o.id)}','data')">📋</span>
+      <span class="guia">${gLink(o.guia,o.carrier)}</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-left:5px;cursor:pointer" title="Ver y copiar el mensaje del estado para el cliente" onclick="cpIA('${E(o.id)}','data')">📋</span>
       <span class="age" style="color:${ageCol}">⏱ ${dd} d</span>
       <div class="right"><span class="wa-sm" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line)" title="Ver seguimiento de la guía" onclick="openTrack('${E(o.id)}')">🧭</span><span class="wa-sm" style="background:var(--accentsoft);color:var(--accent2);border-color:var(--line)" title="Huella del cliente (su historial de pedidos)" onclick="openHuella('${E(o.id)}')">${FP}</span>${btn}</div></div>`;
   }).join('') : '<div class="empty">🎉 Sin pedidos retrasados ni novedades en este periodo.</div>';
@@ -802,7 +802,7 @@ function drawTable(){
      <td style="color:var(--muted)">${E(o.id)}</td>
      <td><span class="chip ${badge(o.group)}">${E(o.status)}</span></td>
      <td>${E(supName(sid))}</td>
-     <td>${E(o.carrier||'—')}</td><td class="guia-cell">${E(o.guia||'—')}</td>
+     <td>${E(o.carrier||'—')}</td><td class="guia-cell">${gLink(o.guia,o.carrier,'—')}</td>
      <td>${E(o.name||'—')}</td><td>${E(o.city||'—')}</td><td style="white-space:normal;min-width:190px;max-width:320px">${E(o.dir||'—')}</td>
      <td class="r">${money(o.total)}</td>
      <td class="r" style="color:${o.group==='entregado'?'var(--green)':'var(--muted)'};font-weight:600" title="${o.group==='entregado'?'Utilidad realizada':'Utilidad potencial (aún no entregado)'}">${money(o.util)}</td>
@@ -931,6 +931,17 @@ async function consultaHuellaDropi(id,hk){
 }
 
 /* ===== Mensaje listo para copiar con el estado del pedido (para decírselo al cliente) ===== */
+/* Guías de Interrapidísimo: al tocarlas se copia el número y se abre su página de rastreo (el enlace de cada envío lleva un código al azar que solo genera Interrapidísimo, así que se pega la guía ahí) */
+function gLink(g,carrier,vacio){
+  if(!g)return E(vacio||'sin guía');
+  if(!/INTERRAP/i.test(carrier||''))return E(g);
+  return '<a href="https://siguetuenvio.interrapidisimo.com/" target="_blank" rel="noopener" title="Copia la guía y abre el rastreo de Interrapidísimo" style="color:inherit;text-decoration:underline dotted;cursor:pointer" onclick="rastreaInter(\''+E(String(g).replace(/[^\w-]/g,''))+'\',event)">'+E(g)+' ↗</a>';
+}
+function rastreaInter(g,ev){
+  if(ev&&ev.stopPropagation)ev.stopPropagation();
+  const aviso=()=>{let t=document.getElementById('cp-toast');if(!t){t=document.createElement('div');t.id='cp-toast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:500;background:var(--card);color:var(--tx);border:1px solid var(--accent,#3b82f6);border-radius:12px;padding:10px 16px;font-size:14px;box-shadow:0 8px 26px rgba(0,0,0,.35);max-width:90vw;text-align:center';document.body.appendChild(t)}t.textContent='Guía '+g+' copiada. Pégala en la página de rastreo de Interrapidísimo.';t.style.display='block';clearTimeout(aviso.t);aviso.t=setTimeout(()=>{t.style.display='none'},4500)};
+  try{navigator.clipboard.writeText(g).then(aviso).catch(()=>{aviso()})}catch(e){aviso()}
+}
 function cpMsg(x,v){
   v=v||0;
   const n=String(x.nombre||'').trim().split(/\s+/)[0]||'',pr=x.prod||'',st=String(x.estado||'').toUpperCase(),
@@ -1524,7 +1535,7 @@ function pedPinta(){
       '<div class="pdm">'+E((o.fecha||'').replace('T',' ').slice(0,16))+' · '+(o.plataforma?'📤 Subido desde ECOMPRO':'Dropi')+'</div>'+
       '<div class="pdp"><b>'+E(o.nombre+' '+o.apellido)+'</b> <span>· '+E(o.tel)+'</span><br><span>'+E(o.ciudad)+(o.depto?', '+E(o.depto):'')+' · '+E(o.dir)+'</span></div>'+
       '<div class="pdp">'+(o.prods.length?o.prods.map(p=>E(p.cant)+' × '+E(p.nombre||('Producto '+p.id))+(p.var?' <span>· '+E(p.var)+'</span>':'')).join('<br>'):'<span>Sin productos</span>')+'</div>'+
-      '<div class="pdf"><div class="pdm">'+(o.transp?'🚚 '+E(o.transp)+(o.guia?' · guía '+E(o.guia):''):'🚚 Sin transportadora')+' <button type="button" class="pdb" style="padding:1px 8px" data-pa="ia" data-id="'+E(o.id)+'" title="Ver, copiar y mejorar con IA el mensaje del estado">📋 Mensaje del estado</button>'+'<br><b style="color:var(--tx);font-size:14px">'+m0(o.total)+'</b> · '+E(o.pago)+'</div>'+
+      '<div class="pdf"><div class="pdm">'+(o.transp?'🚚 '+E(o.transp)+(o.guia?' · guía '+gLink(o.guia,o.transp):''):'🚚 Sin transportadora')+' <button type="button" class="pdb" style="padding:1px 8px" data-pa="ia" data-id="'+E(o.id)+'" title="Ver, copiar y mejorar con IA el mensaje del estado">📋 Mensaje del estado</button>'+'<br><b style="color:var(--tx);font-size:14px">'+m0(o.total)+'</b> · '+E(o.pago)+'</div>'+
       '<div class="pdbs"><button class="pdb" type="button" data-pa="ed" data-id="'+E(o.id)+'"'+(ed?'':' disabled title="Dropi solo deja editar un pedido que aún no tiene guía"')+'>✏️ Editar</button>'+
       '<button class="pdb ok" type="button" data-pa="cf" data-id="'+E(o.id)+'"'+(cf?'':' disabled title="Solo se confirma un pedido que está pendiente de confirmación"')+'>✓ Confirmar</button>'+
       '<button class="pdb no" type="button" data-pa="cn" data-id="'+E(o.id)+'"'+(cn?'':' disabled title="Este pedido ya está cerrado"')+'>✕ Cancelar</button></div></div></div>'}).join(''))+'</div>'+
@@ -1669,7 +1680,7 @@ function renderOfi(){
   $('#ofiTag').textContent=rows.length+' pedidos';
   $('#ofiList').innerHTML=rows.length?rows.slice(0,200).map(o=>{const d=diasOfi(o),c=d>=pl?'var(--red)':d>=pl-1?'var(--yellow)':'var(--green)';
     return `<div class="orow"><span class="chip ${badge(o.group)}">${E(o.status)}</span><div class="meta"><span class="who">#${E(o.id)} · ${E(o.name||'—')}</span><span class="det">${E(o.carrier||'—')} · ${E(o.city||'—')} · ${E(o.prod||'')} · ${money(o.total)}</span></div>
-      <span class="guia" style="font-family:ui-monospace,monospace;font-size:12px">${E(o.guia||'sin guía')}</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-left:5px;cursor:pointer" title="Ver y copiar el mensaje del estado para el cliente" onclick="cpIA('${E(o.id)}','data')">📋</span><span class="age" style="color:${c};font-weight:800">⏱ ${d} d</span>${waBtn(o)}${gestSel(o)}</div>`}).join(''):'<div class="empty">Sin pedidos en oficina con este filtro. Si esperabas ver alguno, depende del texto de estado que devuelve la transportadora ("oficina").</div>';
+      <span class="guia" style="font-family:ui-monospace,monospace;font-size:12px">${gLink(o.guia,o.carrier)}</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-left:5px;cursor:pointer" title="Ver y copiar el mensaje del estado para el cliente" onclick="cpIA('${E(o.id)}','data')">📋</span><span class="age" style="color:${c};font-weight:800">⏱ ${d} d</span>${waBtn(o)}${gestSel(o)}</div>`}).join(''):'<div class="empty">Sin pedidos en oficina con este filtro. Si esperabas ver alguno, depende del texto de estado que devuelve la transportadora ("oficina").</div>';
   const dev=all.filter(F.dev),mt=dev.reduce((a,o)=>a+(+o.total||0),0);
   $('#ofiSide').innerHTML=[['En oficina',all.length,''],['Pasados del plazo',dev.length,'red'],['Monto en riesgo',money(mt),'red'],['Sin gestionar',all.filter(F.sin).length,'yellow']].map(([l,v,c])=>`<div class="stat"><span class="nm">${l}</span><span class="ct ${c?'':''}" style="${c?'color:var(--'+c+')':''}">${v}</span></div>`).join('')+'<div class="hint" style="margin-top:10px">Los resultados que registras se guardan en tu cuenta.</div>';
 }
@@ -1710,7 +1721,7 @@ function renderNov(){
   $('#novChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{NOV_CH=b.dataset.c;renderNov()});
   const rows=N.filter(o=>!NOV_CH||o.status===NOV_CH).sort((a,b)=>daysSince(b.date)-daysSince(a.date));
   $('#novList').innerHTML=rows.length?rows.slice(0,200).map(o=>{const l=waFor(o);return `<div class="orow"><span class="chip yellow">${E(o.status)}</span><div class="meta"><span class="who">#${E(o.id)} · ${E(o.name||'—')}</span><span class="det">${E(o.carrier||'—')} · ${E(o.city||'—')} · ${E(o.mov||'')}</span></div>
-    <span class="guia" style="font-family:ui-monospace,monospace;font-size:12px">${E(o.guia||'sin guía')}</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-left:5px;cursor:pointer" title="Ver y copiar el mensaje del estado para el cliente" onclick="cpIA('${E(o.id)}','data')">📋</span><span class="age" style="font-weight:800">⏱ ${daysSince(o.date)} d</span>${waBtn(o)}${l?`<a class="wa" href="${l}" target="_blank" rel="noopener">🚚 Transp.</a>`:''}<span class="wa-sm" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line)" onclick="openTrack('${E(o.id)}')">🧭</span></div>`}).join(''):'<div class="empty">🎉 Sin novedades en este periodo.</div>';
+    <span class="guia" style="font-family:ui-monospace,monospace;font-size:12px">${gLink(o.guia,o.carrier)}</span><span class="wa-sm cp" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line);margin-left:5px;cursor:pointer" title="Ver y copiar el mensaje del estado para el cliente" onclick="cpIA('${E(o.id)}','data')">📋</span><span class="age" style="font-weight:800">⏱ ${daysSince(o.date)} d</span>${waBtn(o)}${l?`<a class="wa" href="${l}" target="_blank" rel="noopener">🚚 Transp.</a>`:''}<span class="wa-sm" style="background:var(--accentsoft);color:var(--accent);border-color:var(--line)" onclick="openTrack('${E(o.id)}')">🧭</span></div>`}).join(''):'<div class="empty">🎉 Sin novedades en este periodo.</div>';
 }
 function renderRen(){
   const BY=[['carrier','Transportadoras'],['city','Ciudades'],['dept','Departamentos'],['prod','Productos']],MD=[['pct','Porcentaje'],['qty','Cantidad']],OD=[['dev','Más devoluciones'],['ent','Más entregas']];
