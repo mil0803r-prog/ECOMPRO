@@ -1,0 +1,51 @@
+{
+ "actualizado": "2026-12-18",
+ "fuente": "MCP de Dropi (get_customer_fingerprint_profile)",
+ "huellas": {
+  "e1bf483fd52b8c3ae14d4c3c1436da01": {
+   "nofound": true
+  },
+  "e7d879bbcbcaa29f83d2f4a641d3b7f6": {
+   "buyer_type": "Esporádico",
+   "risk_label": "Probable",
+   "entrega": 0,
+   "devolucion": 0
+  },
+  "9b6815a45c1831c4fbeb216a8ac4027f": {
+   "buyer_type": "Sin Registro",
+   "risk_label": "Sin Registro",
+   "entrega": 0,
+   "devolucion": 0
+  },
+  "062fc9a6f524c1b844ba01d1e6d7b9cf": {
+   "buyer_type": "Sin Registro",
+   "risk_label": "Sin Registro",
+   "entrega": 0,
+   "devolucion": 0
+  },
+  "004e9ba75b9f90a77170b887261aec59": {
+   "buyer_type": "Sin Registro",
+   "risk_label": "Sin Registro",
+   "entrega": 0,
+   "devolucion": 0
+  },
+  "92223c26e9deed50e4361bc0416986cf": {
+   "buyer_type": "Sin Registro",
+   "risk_label": "Sin Registro",
+   "entrega": 0,
+   "devolucion": 0
+  },
+  "b841810c64a016a67fef90dbc38c0ac5": {
+   "buyer_type": "Sin Registro",
+   "risk_label": "Sin Registro",
+   "entrega": 0,
+   "devolucion": 0
+  },
+  "c1cb24ed08722ddea51a59eb5b1fa971": {
+   "buyer_type": "Esporádico",
+   "risk_label": "Segura",
+   "entrega": 0,
+   "devolucion": 0
+  }
+ }
+}

@@ -665,27 +665,18 @@ async function subir(req, send, u) {
     return send(200, { transportadoras: (carr || CARR_CO).map((x) => ({ id: x[0], nombre: x[1] })), deLaApi: !!carr, departamentos: DEPT_CO, pais: esCO() ? "CO" : "OTRO" });
   }
   if (op === "huella") {
-    // Huella digital del COMPRADOR (solo 4 datos, sin datos personales). La ruta exacta de Dropi no está documentada: se prueban las más probables.
+    // Huella digital del COMPRADOR (4 datos, sin datos personales). NO es en vivo: se actualiza solo cuando el dueño pide "actualiza las huellas" (se leen con el MCP de Dropi y se guardan en private/huellas.json, con el teléfono convertido en un código que no se puede revertir a número).
     const tel = String(u.searchParams.get("tel") || "").replace(/\D/g, "");
     if (tel.length < 7 || tel.length > 15) return send(200, { ok: false, motivo: "Escribe el teléfono (7 a 15 dígitos)." });
-    const nac = tel.length > 10 && tel.startsWith("57") ? tel.slice(2) : tel;
-    const hc = (S().HUC = S().HUC || {}), hit = hc[nac];
-    if (hit && Date.now() - hit.t < 600000) return send(200, hit.j);
-    const rutas = ["/integrations/customers/fingerprint?phone=" + nac, "/integrations/customer/fingerprint?phone=" + nac, "/integrations/fingerprint?phone=" + nac, "/integrations/customers/fingerprint/" + nac, "/integrations/customer-fingerprint?phone=" + nac, "/integrations/customer-fingerprint-profile?phone=" + nac, "/integrations/customers/fingerprint-profile?phone=" + nac, "/integrations/buyers/fingerprint?phone=" + nac];
-    const hallar = (o, k, d) => { if (!o || typeof o !== "object" || d > 4) return undefined; if (o[k] !== undefined && o[k] !== null && typeof o[k] !== "object") return o[k]; for (const x of Object.keys(o)) { const r = hallar(o[x], k, d + 1); if (r !== undefined) return r; } return undefined; };
-    let ult = "";
-    for (const r of rutas) {
-      try {
-        const j = await dropi(r, 12000, true);
-        const bt = hallar(j, "buyer_type", 0), rl = hallar(j, "risk_label", 0), dp = hallar(j, "delivery_probability", 0), rp = hallar(j, "return_probability", 0);
-        if (bt === undefined && rl === undefined && dp === undefined && rp === undefined) { ult = "Dropi respondió sin los campos de huella."; continue; }
-        const e = dp == null ? null : num(dp), d = rp == null ? null : num(rp);
-        const out = { ok: true, buyer_type: bt == null ? "" : String(bt).slice(0, 80), risk_label: rl == null ? "" : String(rl).slice(0, 80), entrega: e, devolucion: d, sinDatos: (e === 0 && d === 0) };
-        hc[nac] = { t: Date.now(), j: out };
-        return send(200, out);
-      } catch (e) { if (e && e.code === 429) return send(200, { ok: false, motivo: "Dropi limita las consultas. Espera unos segundos." }); ult = e && e.message || "sin respuesta"; }
-    }
-    return send(200, { ok: false, motivo: "No pude leer la huella en Dropi (" + ult + ")." });
+    let arch = null;
+    try { arch = JSON.parse(require("fs").readFileSync(require("path").join(process.cwd(), "private", "huellas.json"), "utf8")); } catch (e) {}
+    if (!arch || !arch.huellas) return send(200, { ok: false, motivo: "Aún no hay huellas guardadas. Pídele a Claude que las actualice." });
+    const clave = require("crypto").createHash("sha256").update(tel.slice(-8)).digest("hex").slice(0, 32);
+    const h = arch.huellas[clave], fecha = arch.actualizado || "";
+    if (!h) return send(200, { ok: false, motivo: "Este teléfono no estaba en la última actualización (" + fecha + ")." });
+    if (h.nofound) return send(200, { ok: false, motivo: "Dropi no tiene huella de este teléfono (actualizado " + fecha + ")." });
+    const sin = !(h.entrega > 0 || h.devolucion > 0);
+    return send(200, { ok: true, buyer_type: h.buyer_type || "", risk_label: h.risk_label || "", entrega: h.entrega == null ? null : h.entrega, devolucion: h.devolucion == null ? null : h.devolucion, sinDatos: sin, actualizado: fecha });
   }
   if (op === "ciu") {
     // Municipios de un departamento (para el desplegable). Si Dropi no responde, el panel deja escribir la ciudad.

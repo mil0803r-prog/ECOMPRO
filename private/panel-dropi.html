@@ -901,7 +901,7 @@ function huGrafica(h,dp){
     const e=dp.entrega==null?null:Math.max(0,Math.min(100,dp.entrega)),d=dp.devolucion==null?null:Math.max(0,Math.min(100,dp.devolucion)),sin=dp.sinDatos||(e==null&&d==null);
     const tr=sin?0:Math.max(0,100-(e||0)-(d||0));
     html+='<div style="margin-top:10px;border-top:1px dashed var(--line);padding-top:8px"><div style="font-weight:800;font-size:13px;display:flex;align-items:center;gap:6px">'+FP+' Huella digital de Dropi <span class="hint" style="font-weight:500">· todas las tiendas</span></div>'+
-     '<div class="hint" style="margin:3px 0 6px">'+E(dp.buyer_type||'—')+' · '+E(dp.risk_label||'—')+'</div>'+
+     '<div class="hint" style="margin:3px 0 6px">'+E(dp.buyer_type||'—')+' · '+E(dp.risk_label||'—')+(dp.actualizado?' · actualizado '+E(dp.actualizado):'')+'</div>'+
      (sin?'<div class="hint">Sin pedidos finalizados todavía: no significa que sea mal comprador.</div>':
      '<div style="display:flex;height:16px;border-radius:8px;overflow:hidden;background:rgba(148,163,184,.18)" role="img" aria-label="Entrega, devolución y en tránsito"><div style="width:'+(e||0)+'%;background:#22c55e" title="Entrega '+Math.round(e||0)+'%"></div><div style="width:'+tr+'%;background:#38bdf8" title="En tránsito '+Math.round(tr)+'%"></div><div style="width:'+(d||0)+'%;background:#f43f5e" title="Devolución '+Math.round(d||0)+'%"></div></div>'+
      '<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:3px"><span style="color:#22c55e">Entrega '+(e==null?'—':Math.round(e)+'%')+'</span><span style="color:#38bdf8">En tránsito '+Math.round(tr)+'%</span><span style="color:#f43f5e">Devolución '+(d==null?'—':Math.round(d)+'%')+'</span></div>')+'</div>';

@@ -41,7 +41,8 @@
       "maxDuration": 60
     },
     "api/dropi.js": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "includeFiles": "private/huellas.json"
     }
   },
   "headers": [
