@@ -881,6 +881,34 @@ function pedirHuellaExt(tel){
     clearTimeout(HUELLA_T);HUELLA_T=setTimeout(()=>{const o=$('#huellaDropiEst');if(o&&o.textContent.startsWith('Pidiéndole'))o.innerHTML='<span style="color:var(--yellow)">Dropi no respondió. Revisa que tengas Dropi abierto e iniciado.</span>';},45000);
   },400);
 }
+/* Gráfica de la huella del cliente: dona de resultados + línea de pedidos en el tiempo + barras de Dropi (por teléfono) */
+function huGrafica(h,dp){
+  const COL={entregado:'#22c55e',devolucion:'#f43f5e',cancelado:'#94a3b8',proceso:'#38bdf8',novedad:'#f59e0b'};
+  const NOM={entregado:'Entregados',devolucion:'Devueltos',cancelado:'Cancelados',proceso:'En proceso',novedad:'Novedad'};
+  let html='';
+  if(h&&h.n){
+    const ks=Object.keys(COL),tot=ks.reduce((a,k)=>a+(h[k]||0),0)||1,R=44,C=2*Math.PI*R;let off=0;
+    const arcos=ks.filter(k=>h[k]>0).map(k=>{const l=h[k]/tot*C,a='<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="'+COL[k]+'" stroke-width="16" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 60 60)"><title>'+NOM[k]+': '+h[k]+'</title></circle>';off+=l;return a}).join('');
+    const dona='<svg viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Resultado de los pedidos del cliente"><circle cx="60" cy="60" r="'+R+'" fill="none" stroke="rgba(148,163,184,.18)" stroke-width="16"/>'+arcos+'<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">'+h.n+'</text><text x="60" y="74" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">pedidos</text></svg>';
+    const leyenda=ks.filter(k=>h[k]>0).map(k=>'<div style="display:flex;align-items:center;gap:7px;font-size:12.5px"><span style="width:10px;height:10px;border-radius:3px;background:'+COL[k]+';flex:none"></span><span style="flex:1">'+NOM[k]+'</span><b>'+h[k]+'</b><span class="hint" style="width:38px;text-align:right">'+Math.round(h[k]/tot*100)+'%</span></div>').join('');
+    // línea de tiempo: una barra por pedido (de más viejo a más nuevo), alto según el valor
+    const os=(h.orders||[]).slice(0,24).slice().reverse(),mx=Math.max(1,...os.map(o=>o.t||0)),w=Math.max(8,Math.min(26,Math.floor(300/Math.max(os.length,1))));
+    const barras=os.map((o,i)=>{const alto=Math.max(8,Math.round((o.t||0)/mx*46));return '<rect x="'+(i*(w+3))+'" y="'+(56-alto)+'" width="'+w+'" height="'+alto+'" rx="3" fill="'+(COL[o.g]||'#94a3b8')+'"><title>'+E(o.d)+' · '+E(o.st)+' · '+money(o.t)+'</title></rect>'}).join('');
+    const lin=os.length>1?'<div style="margin-top:8px"><div class="hint" style="margin-bottom:3px">Sus pedidos en el tiempo (más viejo → más nuevo; el alto es el valor)</div><div style="overflow-x:auto"><svg viewBox="0 0 '+(os.length*(w+3))+' 60" width="'+(os.length*(w+3))+'" height="60" role="img" aria-label="Línea de pedidos del cliente">'+barras+'</svg></div><div class="hint" style="display:flex;justify-content:space-between"><span>'+E(os[0].d)+'</span><span>'+E(os[os.length-1].d)+'</span></div></div>':'';
+    html+='<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:none;color:var(--tx)">'+dona+'</div><div style="flex:1;min-width:170px;display:flex;flex-direction:column;gap:5px">'+leyenda+'</div></div>'+lin;
+  }else html+='<div class="hint">Este teléfono no tiene otros pedidos en tu cuenta de Dropi.</div>';
+  if(dp&&dp.ok){
+    const e=dp.entrega==null?null:Math.max(0,Math.min(100,dp.entrega)),d=dp.devolucion==null?null:Math.max(0,Math.min(100,dp.devolucion)),sin=dp.sinDatos||(e==null&&d==null);
+    const tr=sin?0:Math.max(0,100-(e||0)-(d||0));
+    html+='<div style="margin-top:10px;border-top:1px dashed var(--line);padding-top:8px"><div style="font-weight:800;font-size:13px;display:flex;align-items:center;gap:6px">'+FP+' Huella digital de Dropi <span class="hint" style="font-weight:500">· todas las tiendas</span></div>'+
+     '<div class="hint" style="margin:3px 0 6px">'+E(dp.buyer_type||'—')+' · '+E(dp.risk_label||'—')+'</div>'+
+     (sin?'<div class="hint">Sin pedidos finalizados todavía: no significa que sea mal comprador.</div>':
+     '<div style="display:flex;height:16px;border-radius:8px;overflow:hidden;background:rgba(148,163,184,.18)" role="img" aria-label="Entrega, devolución y en tránsito"><div style="width:'+(e||0)+'%;background:#22c55e" title="Entrega '+Math.round(e||0)+'%"></div><div style="width:'+tr+'%;background:#38bdf8" title="En tránsito '+Math.round(tr)+'%"></div><div style="width:'+(d||0)+'%;background:#f43f5e" title="Devolución '+Math.round(d||0)+'%"></div></div>'+
+     '<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:3px"><span style="color:#22c55e">Entrega '+(e==null?'—':Math.round(e)+'%')+'</span><span style="color:#38bdf8">En tránsito '+Math.round(tr)+'%</span><span style="color:#f43f5e">Devolución '+(d==null?'—':Math.round(d)+'%')+'</span></div>')+'</div>';
+  }
+  return html;
+}
+function huPorTel(tel){const k=String(tel||'').replace(/\D/g,'').slice(-8);return k.length>=8?((DATA.huella||{})[k]||null):null}
 function openHuella(id){
   const o=(DATA.orders||[]).find(x=>String(x.id)===String(id));if(!o)return;
   const h=(DATA.huella||{})[o.hk]||null;
@@ -903,6 +931,7 @@ function openHuella(id){
       <div class="kpi"><div class="l">Entregados</div><div class="v green">${h.entregado}</div></div>
       <div class="kpi"><div class="l">Devueltos / cancel.</div><div class="v red">${mal}</div><div class="d">${fin?rate+'% de los cerrados':'—'}</div></div>
     </div>
+    <div id="huGraf" style="border:1px solid var(--line);border-radius:13px;padding:11px 13px;background:var(--card2)">${huGrafica(h,null)}</div>
     <div class="hint">Comprado en total: <b>${money(h.total)}</b> · en proceso ${h.proceso} · novedad ${h.novedad}</div>
     <div style="display:flex;flex-direction:column;gap:6px">${h.orders.slice(0,15).map(x=>`<div class="stat"><span class="chip ${badge(x.g)}">${E(x.st)}</span><span class="nm">#${E(x.id)} · ${E(x.c)}${x.city?' · '+E(x.city):''}</span><span class="ct" style="font-weight:600">${money(x.t)}</span><span class="pct" style="width:78px">${E(x.d)}</span></div>`).join('')}</div>
     <div style="display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:13px;padding:11px 13px;background:var(--card2)">
@@ -911,6 +940,8 @@ function openHuella(id){
     <div class="hint">Se arma con los ${DATA.revisados||'—'} pedidos de tu cuenta de Dropi que se revisaron (mismo teléfono)${(DATA.revisados||0)<=100?'. Dropi solo entregó 100: si tienes más antiguos no aparecen aquí':''}. No incluye lo que el cliente compró con otros vendedores.</div>`;
   $('#huellaOverlay').classList.add('show');
   const bd=$('#huellaDropi');if(bd){bd.textContent='Actualizar';bd.addEventListener('click',()=>pedirHuellaExt(o.clientPhone));}
+  const tel0=String(o.clientPhone||'').replace(/\D/g,'');
+  if(tel0.length>=7)api('a=sp&op=huella&tel='+tel0).then(j=>{const g=$('#huGraf');if(g&&j&&j.ok)g.innerHTML=huGrafica(h,j)}).catch(()=>{});
   consultaHuellaDropi(o.id,o.hk).then(()=>pedirHuellaExt(o.clientPhone));
 }
 async function consultaHuellaDropi(id,hk){
@@ -1610,7 +1641,7 @@ function peHuPinta(w,j,tel){
    (sin?'<div class="small" style="margin-top:4px">No hay datos suficientes todavía (sin pedidos finalizados). No significa que sea un mal comprador.</div>':'')+
    '<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px"><div><div class="small">Tipo de comprador</div><b>'+E(j.buyer_type||'—')+'</b></div><div><div class="small">Riesgo</div><b style="color:'+col+'">'+E(j.risk_label||'—')+'</b></div>'+
    '<div><div class="small">Prob. de entrega</div><b>'+(e==null?'—':Math.round(e)+' %')+'</b></div><div><div class="small">Prob. de devolución</div><b>'+(d==null?'—':Math.round(d)+' %')+'</b></div></div>'+
-   '<div class="small" style="margin-top:4px">No suman 100: lo que falta son pedidos aún en tránsito.</div></div>';
+   '<div class="small" style="margin-top:4px">No suman 100: lo que falta son pedidos aún en tránsito.</div>'+(huPorTel(tel)?'<div style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">'+huGrafica(huPorTel(tel),null)+'</div>':'')+'</div>';
 }
 function peCiu(sel){
   const s=$('#pe-dep'),op=s&&s.options[s.selectedIndex],id=op&&op.dataset.id,w=$('#pe-ciuw');if(!w)return;
