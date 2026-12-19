@@ -402,6 +402,23 @@ body{padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right
 .zcard .zsub{display:flex;flex-wrap:wrap;gap:6px}
 .zcard .zsub button{font:inherit;font-size:.78rem;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:99px;padding:3px 10px;cursor:pointer}
 
+
+/* Gastos por plataforma / categoría / mes */
+.gg-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.gg-card{padding:16px 18px}
+.gg-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.gg-head h3{margin:0;font-size:1.05rem}
+.gg-bar{display:grid;grid-template-columns:minmax(80px,28%) 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:.85rem}
+.gg-bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.gg-bar .t{height:14px;border-radius:7px;background:color-mix(in srgb,var(--line) 60%,transparent);overflow:hidden}
+.gg-bar .t i{display:block;height:100%;border-radius:7px}
+.gg-bar .v{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.gg-bar .v small{font-weight:400;color:var(--muted)}
+.gg-meses{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:6px}
+.gg-meses .c{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.7rem;color:var(--muted)}
+.gg-meses .c i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--cel),var(--ink))}
+.gg-meses .c.hoy i{outline:2px solid var(--amar);outline-offset:1px}
+.gg-meses .c b{font-size:.68rem;color:var(--fg);margin-bottom:3px;white-space:nowrap}
 /* Gastos de plataforma */
 .gtipo{display:inline-block;padding:2px 9px;border-radius:6px;font-size:.68rem;font-weight:800;letter-spacing:.06em}
 .gtipo.f{background:var(--verde-bg);color:var(--verde)}.gtipo.v{background:color-mix(in srgb,var(--azul) 16%,transparent);color:var(--azul)}
@@ -1911,6 +1928,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     </div>
     <p class="sub" id="g-msg" role="status" style="margin:0"></p>
     <div class="grid g4" id="g-kpis"></div>
+    <div class="gg-box" id="g-graf"></div>
     <div class="card vbox" id="g-form" hidden>
       <h3 id="g-ftit">Registrar gasto</h3>
       <div class="frow">
@@ -2057,6 +2075,31 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     var fj=G.filter(activo),pen=0,miss=0;fj.forEach(function(g){var x=toPen(imp(g),g.mon||"PEN");if(x==null)miss++;else pen+=x});
     var vars=G.filter(function(g){return g.tipo==="variable"&&(!g.fin||g.fin>=today())}),vp=0;vars.forEach(function(g){var x=toPen(imp(g),g.mon||"PEN");if(x!=null)vp+=x});
     return {fj:fj.length,pen:pen,vars:vars.length,vp:vp,miss:miss,nf:G.filter(function(g){return g.tipo==="fijo"}).length}}
+  var GCOL=["#38c6f4","#6366f1","#1f9d55","#e9b73a","#ff6a5a","#8b5cf6","#0f8fc7","#d33a2c","#14b8a6","#f97316"],gVista="plat";
+  function mesKey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)}
+  function grafica(){
+    var box=$("g-graf");if(!box)return;
+    var act=G.filter(activo),porK={};
+    act.forEach(function(g){var x=toPen(imp(g),g.mon||"PEN");if(x==null)return;var k=gVista==="cat"?(g.cat||"Sin categoría"):(g.concepto||"Sin nombre");porK[k]=(porK[k]||0)+x});
+    var arr=Object.keys(porK).map(function(k){return [k,porK[k]]}).sort(function(a,b){return b[1]-a[1]}),tot=arr.reduce(function(a,b){return a+b[1]},0),mx=arr.length?arr[0][1]:1;
+    var barras=arr.length?arr.slice(0,12).map(function(r,i){return '<div class="gg-bar"><span class="n" title="'+esc(r[0])+'">'+esc(r[0])+'</span><span class="t"><i style="width:'+Math.max(3,Math.round(r[1]/mx*100))+'%;background:'+GCOL[i%GCOL.length]+'"></i></span><span class="v">S/ '+f2(r[1])+' <small>≈ Q '+f0(toGtq(r[1]))+' · '+(tot?Math.round(r[1]/tot*100):0)+'%</small></span></div>'}).join(""):'<p class="sub">No hay gastos fijos activos para graficar.</p>';
+    /* por mes: los fijos que estaban activos en cada mes (anuales y trimestrales repartidos) + pagos únicos en su mes; los variables se suman por venta y no entran */
+    var ahora=new Date(),meses=[],i,d;
+    for(i=11;i>=0;i--){d=new Date(ahora.getFullYear(),ahora.getMonth()-i,1);meses.push({k:mesKey(d),m:d.getMonth(),a:d.getFullYear(),v:0,h:i===0})}
+    G.forEach(function(g){
+      var x=toPen(g.ciclo==="unico"?g.monto:imp(g),g.mon||"PEN");if(x==null||g.tipo==="variable")return;
+      meses.forEach(function(me){
+        var ini=g.ini?g.ini.slice(0,7):"0000-00",fin=g.fin?g.fin.slice(0,7):"9999-99";
+        if(g.ciclo==="unico"){if(ini===me.k)me.v+=x;return}
+        if(ini<=me.k&&fin>=me.k)me.v+=x});
+    });
+    var mm=Math.max.apply(null,meses.map(function(x){return x.v}).concat([1])),totA=meses.reduce(function(a,b){return a+b.v},0);
+    var cols=meses.map(function(me){return '<div class="c'+(me.h?" hoy":"")+'" title="'+MES[me.m]+" "+me.a+": S/ "+f2(me.v)+" (≈ Q "+f0(toGtq(me.v))+')"><b>'+(me.v?f0(me.v):"")+'</b><i style="height:'+(me.v?Math.max(4,Math.round(me.v/mm*100)):0)+'%"></i><span>'+MES[me.m].slice(0,3)+'</span></div>'}).join("");
+    box.innerHTML='<div class="card gg-card"><div class="gg-head"><h3>Cuánto gasta cada '+(gVista==="cat"?"categoría":"plataforma")+' al mes</h3><div class="chips" id="g-vista"><button type="button" class="chip" data-v="plat" aria-pressed="'+(gVista==="plat")+'">Por plataforma</button><button type="button" class="chip" data-v="cat" aria-pressed="'+(gVista==="cat")+'">Por categoría</button></div></div>'+barras+
+      '<p class="sub" style="margin:8px 0 0">Total de fijos activos: <b>S/ '+f2(tot)+'</b> ≈ Q '+f0(toGtq(tot))+' al mes. Los gastos anuales o trimestrales ya van repartidos por mes.</p></div>'+
+      '<div class="card gg-card"><div class="gg-head"><h3>Gasto por mes (últimos 12)</h3><span class="sub">Total: S/ '+f0(totA)+' ≈ Q '+f0(toGtq(totA))+'</span></div><div class="gg-meses" role="img" aria-label="Gasto fijo por mes en soles">'+cols+'</div><p class="sub" style="margin:8px 0 0">Montos en soles (S/). Solo fijos y pagos únicos; los costos por venta se suman con cada pedido y no entran aquí.</p></div>';
+    var ch=$("g-vista");if(ch)ch.addEventListener("click",function(ev){var b=ev.target.closest("[data-v]");if(!b)return;gVista=b.dataset.v;grafica()});
+  }
   function render(){
     var t=totales(),L=lista();
     $("g-kpis").innerHTML=kpi("Gastos fijos por mes","S/ "+f2(t.pen),"≈ Q "+f0(toGtq(t.pen))+" · "+t.fj+" fijos activos")+
@@ -2069,6 +2112,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       var c=CIC[g.ciclo]||CIC.mensual,im=imp(g);
       return '<tr'+(fin?' class="gend"':'')+' data-id="'+esc(g.id)+'"><td><span class="gtipo '+(g.tipo==="fijo"?"f":"v")+'">'+(g.tipo==="fijo"?"FIJO":"VARIABLE")+'</span></td><td>'+mes+'</td><td><b>'+esc(g.concepto)+'</b>'+(g.nota?'<div class="sub">'+esc(g.nota)+'</div>':'')+'</td><td>'+(g.tipo==="variable"&&!g.cat?'<i>Costo por unidad</i>':esc(g.cat||"–"))+'</td><td class="num">'+money(g.monto,g.mon||"PEN")+'</td><td>'+c[0]+'</td><td style="white-space:nowrap">'+(g.ini||"–")+(g.fin?' → '+g.fin:'')+'</td><td class="num">'+money(im,g.mon||"PEN")+(g.tipo==="variable"?' <span class="sub">(unitario)</span>':(g.ciclo==="unico"?' <span class="sub">(una vez)</span>':''))+'</td><td style="white-space:nowrap"><button type="button" class="btn" data-a="ed">Editar</button> <button type="button" class="btn" data-a="del">Eliminar</button></td></tr>';
     }).join(""):'<tr><td colspan="9" class="sub" style="padding:18px 14px">Todavía no hay gastos registrados. Toca "＋ Registrar gasto".</td></tr>';
+    grafica();
     $("g-total").textContent="S/ "+f2(t.pen);
     $("g-pie").textContent="Equivale a unos Q "+f0(toGtq(t.pen))+" al mes con el tipo de cambio de hoy. Los fijos anuales se reparten en 12 meses; los variables se suman por cada venta."+(t.miss?" "+t.miss+" gasto(s) no se pudieron convertir.":"");
   }
