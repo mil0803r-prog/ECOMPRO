@@ -3409,7 +3409,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
   (async function(){try{if(window.claude&&window.claude.use){vdb=await window.claude.use("db");var us=await window.claude.use("user");if(us&&us.can&&us.can("data.write")===false)vcan=false;
     vdb.doc("settings/videolinks").onSnapshot(function(s){var d=s&&s.exists&&s.data();if(d&&Array.isArray(d.list)){VL=d.list.filter(function(x){return x&&x.id&&/^https?:\/\//i.test(x.u)});try{localStorage.setItem("ec_vlinks",JSON.stringify(VL))}catch(e){}REDRAW.forEach(function(f){f()})}},function(){})}}catch(e){}})();
   function wire(k,pl){
-    var PLF=typeof pl==="function"?pl:function(){return pl},KS=k==="dlt"?["dlt","dlf"]:[k];var inp=$(k+"-u"),go=$(k+"-go"),m=$(k+"-m"),r=$(k+"-r"),LAST=null,NOM="video",LASTU="";if(!inp)return;
+    var PLF=typeof pl==="function"?pl:function(){return pl},KS=k==="dlt"?["dlt","dlf"]:[k];var inp=$(k+"-u"),go=$(k+"-go"),m=$(k+"-m"),r=$(k+"-r"),LAST=null,NOM="video",NOMU="",LASTU="";if(!inp)return;
     var sv=$(k+"-sv"),ls=$(k+"-ls");
     function drawLs(){var L=VL.filter(function(x){return KS.indexOf(x.k)>=0});
       ls.innerHTML=L.length?'<h3>Enlaces guardados ('+L.length+')</h3>'+L.map(function(x){return '<div class="vl" data-id="'+E(x.id)+'"><div class="vlt"><b>'+E(x.t||x.u)+'</b><small>'+E(x.u)+'</small></div><button type="button" class="btn" data-a="ver">Ver video</button><button type="button" class="btn vprim" data-a="go">Descargar</button><button type="button" class="btn" data-a="del"'+(vcan?'':' disabled')+'>Quitar</button></div>'}).join(""):'<p class="sub" style="margin:0">Todavía no guardaste enlaces. Pega uno arriba y toca "Guardar enlace".</p>'}
@@ -3438,9 +3438,9 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       if(f==="gif"&&(s==="1440"||s==="2160")){s="720";$(k+"-res").value="720"}
       Array.prototype.forEach.call($(k+"-res").options,function(o){o.disabled=f==="gif"&&(o.value==="1440"||o.value==="2160")});
       return {fmt:f,h:s,ar:a,fit:ft}}
-    function draw(){var bt=$(k+"-bt");if(!bt||!LAST)return;var o=opts();
+    function draw(){var bt=$(k+"-bt");if(!bt||!LAST)return;var cn=$(k+"-nom");if(cn)NOMU=cn.value;var o=opts();
       var q=(o.fmt!=="mp4"?"&fmt="+o.fmt:"")+(o.h?"&h="+o.h:"")+(o.ar?"&ar="+encodeURIComponent(o.ar)+"&fit="+o.fit:"");
-      bt.innerHTML=LAST.videos.map(function(v,i){return '<a class="btn" href="/api/descargar?u='+encodeURIComponent(v.url)+'&n='+encodeURIComponent(NOM+(i?"-b":""))+(v.ck?'&k='+encodeURIComponent(v.ck):'')+q+'" download>Descargar '+E(v.calidad)+' · '+(o.fmt==="gif"?"GIF":"MP4")+'</a>'}).join("");
+      bt.innerHTML=LAST.videos.map(function(v,i){return '<a class="btn" href="/api/descargar?u='+encodeURIComponent(v.url)+'&n='+encodeURIComponent(NOM+(i?"-b":""))+(v.ck?'&k='+encodeURIComponent(v.ck):'')+q+'" download>Descargar '+E(v.calidad)+' · '+(o.fmt==="gif"?"GIF":"MP4")+'</a><a class="btn ghost" data-sa="1" href="/api/descargar?u='+encodeURIComponent(v.url)+'&n='+encodeURIComponent(NOM+(i?"-b":""))+(v.ck?'&k='+encodeURIComponent(v.ck):'')+q+'" title="Elige la carpeta y el nombre del archivo">Guardar como… '+E(v.calidad)+'</a>'}).join("")+'<div style="flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><label class="sub" for="'+k+'-nom" style="margin:0">Nombre del archivo</label><input id="'+k+'-nom" type="text" maxlength="80" value="'+E(NOMU||"")+'" placeholder="ej: video-producto-1" style="flex:1;min-width:180px;padding:8px 10px;border-radius:10px"></div>';
       var t=[];t.push(o.fmt==="gif"?"GIF":"MP4");t.push(o.h?(o.h==="2160"?"4K":o.h+"p"):"resolución original");t.push(o.ar?o.ar+(o.fit==="blur"?" con fondo difuminado":" recortado al centro"):"proporción original");
       var rs=$(k+"-rs");if(rs)rs.textContent="Se descargará en: "+t.join(" · ")+(o.fmt==="mp4"&&!o.h&&!o.ar?" (archivo tal cual, sin convertir).":". Puede tardar unos segundos en prepararse.")}
     ["fmt","res","ar","fit"].forEach(function(x){$(k+"-"+x).addEventListener("change",draw)});
@@ -3457,7 +3457,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         .then(function(j){libre();
           if(!j||!j.ok){m.textContent=(j&&j.error)||"No se pudo leer el video.";return}
           m.textContent="Listo.";
-          LAST=j;NOM=(j.autor||plU)+"-"+Date.now().toString(36);
+          LAST=j;NOM=(j.autor||plU)+"-"+Date.now().toString(36);NOMU=NOM;
           r.innerHTML='<div class="dlres">'+(j.portada?'<img src="'+E(j.portada)+'" alt="Portada del video" referrerpolicy="no-referrer">':'<div></div>')+
             '<div><h3>'+E(j.titulo||"Video sin título")+'</h3><div class="sub">'+(j.autor?E(j.autor)+' · ':'')+(j.duracion?j.duracion+' s · ':'')+(plU==="tiktok"?'TikTok':'Facebook')+'</div><div class="dlbtn" id="'+k+'-bt"></div><p class="sub" id="'+k+'-rs" style="margin:8px 0 0"></p></div></div>';
           draw();
@@ -3468,14 +3468,26 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     /* La descarga pasa por aquí para poder mostrar el motivo si falla (antes el navegador solo decía "archivo no encontrado") */
     r.addEventListener("click",function(ev){
       var a=ev.target.closest("a.btn[href^='/api/descargar']");if(!a)return;ev.preventDefault();
-      if(a.dataset.busy)return;a.dataset.busy="1";var txt=a.textContent;a.textContent="Preparando…";m.textContent="Preparando la descarga… los videos largos o la conversión pueden tardar unos segundos.";
+      if(a.dataset.busy)return;
+      /* Guardar como…: el nombre sale del campo; en Chrome/Edge de escritorio se abre el selector de carpeta, y si el navegador no lo permite se descarga con ese nombre */
+      var SA=a.dataset.sa==="1",cnm=$(k+"-nom"),nomLim=cnm?cnm.value.replace(/[\\/:*?"<>|\x00-\x1f]/g,"").replace(/\.(mp4|gif)$/i,"").trim().slice(0,80):"";
+      if(cnm)NOMU=cnm.value;
+      var ext=/[?&]fmt=gif/.test(a.getAttribute("href"))?".gif":".mp4",fh=null,nomFin=(nomLim||NOM)+ext;
+      var pickP=Promise.resolve();
+      if(SA&&window.showSaveFilePicker){pickP=window.showSaveFilePicker({suggestedName:nomFin,types:[ext===".gif"?{description:"GIF",accept:{"image/gif":[".gif"]}}:{description:"Video MP4",accept:{"video/mp4":[".mp4"]}}]}).then(function(h){fh=h;nomFin=h.name||nomFin}).catch(function(e){if(e&&e.name==="AbortError"){fh="cancel"}else{fh=null}})}
+      pickP.then(function(){
+      if(fh==="cancel"){m.textContent="Guardado cancelado.";return}
+      a.dataset.busy="1";var txt=a.textContent;a.textContent="Preparando…";m.textContent="Preparando la descarga… los videos largos o la conversión pueden tardar unos segundos.";
       var c2=new AbortController(),t2=setTimeout(function(){c2.abort()},110000);
       function fin(){clearTimeout(t2);delete a.dataset.busy;a.textContent=txt}
       fetch(a.getAttribute("href"),{credentials:"same-origin",signal:c2.signal}).then(function(x){
         if(!x.ok)return x.text().then(function(t){throw new Error((t&&t.length<200?t:"")||("el servidor respondió "+x.status))});
         var cd=x.headers.get("content-disposition")||"",mm=cd.match(/filename="([^"]+)"/);
-        return x.blob().then(function(bl){var nm=(mm&&mm[1])||"video.mp4",u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download=nm;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);fin();m.textContent="Descarga lista: "+nm})
+        return x.blob().then(function(bl){
+          if(fh&&fh.createWritable){return fh.createWritable().then(function(w){return w.write(bl).then(function(){return w.close()})}).then(function(){fin();m.textContent="Guardado: "+nomFin})}
+          var nm=(SA||nomLim)?nomFin:((mm&&mm[1])||"video.mp4"),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download=nm;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);fin();m.textContent=(SA?"Descarga lista (tu navegador la guarda en Descargas con este nombre): ":"Descarga lista: ")+nm})
       }).catch(function(e){fin();var n=e&&e.name==="AbortError";m.textContent=n?"Tardó demasiado. Prueba con menos resolución o un video más corto.":"No se pudo descargar: "+(e&&e.message||"error")+(/no se pudo bajar/.test(e&&e.message||"")?". El servidor del video no entregó el archivo (si es TikTok, el servicio externo puede estar caído: reintenta en unos minutos).":"")});
+      });
     });
     go.addEventListener("click",function(){run()});
     $(k+"-dl").addEventListener("click",function(){run(true)});
