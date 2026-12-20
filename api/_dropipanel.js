@@ -27,9 +27,9 @@ function tick(r) {
   } catch (e) {}
 }
 const mk = (n) => ({ n, suf: n === 1 ? "" : String(n), env: n === 1 ? "DROPI_TOKEN" : "DROPI_TOKEN_" + n,
-  base: (process.env[n === 1 ? "DROPI_API_BASE" : "DROPI_API_BASE_" + n] || (n === 3 ? "https://api.dropi.co" : BASE)).replace(/\/+$/, ""),
+  base: (process.env[n === 1 ? "DROPI_API_BASE" : "DROPI_API_BASE_" + n] || (n === 3 ? "https://api.dropi.co" : n === 4 ? "https://api.dropi.pa" : BASE)).replace(/\/+$/, ""),
   RAW: { t: 0, orders: null }, WH: new Map(), TELC: new Map(), FAVC: null });
-const CTAS = { 1: mk(1), 2: mk(2), 3: mk(3), 4: mk(4) }; // 3 = Dropi Colombia (DROPI_TOKEN_3, api.dropi.co); 4 = cuarta cuenta (DROPI_TOKEN_4; otro país con DROPI_API_BASE_4)
+const CTAS = { 1: mk(1), 2: mk(2), 3: mk(3), 4: mk(4) }; // 3 = Dropi Colombia (DROPI_TOKEN_3, api.dropi.co); 4 = Dropi Panamá (DROPI_TOKEN_4, api.dropi.pa por defecto; se cambia con DROPI_API_BASE_4)
 const esCO = () => { try { return new URL(S().base).hostname.endsWith(".co"); } catch (e) { return false; } };
 const S = () => ALS.getStore() || CTAS[1];
 
@@ -535,7 +535,7 @@ async function golDetalle(id) {
 // Responde GET ?a=data|prov|huella y POST ?a=prov. El login ya fue verificado por api/dropi.js.
 // Nombres que el dueño le pone a cada cuenta y si su token ya está en Vercel (nunca se devuelve el token).
 async function cuentas(req, send) {
-  const def = { 1: "Dropi 1", 2: "Dropi 2", 3: "Dropi Colombia", 4: "Dropi 4" };
+  const def = { 1: "Dropi 1", 2: "Dropi 2", 3: "Dropi Colombia", 4: "Dropi Panamá" };
   let names = {}, hide = null;
   if (RURL && RTOK) { try { names = JSON.parse((await redis(["HGET", "ec:settings", "dropinames"])) || "{}") || {}; } catch (e) {} }
   if (req.method === "POST") {
@@ -548,7 +548,7 @@ async function cuentas(req, send) {
   }
   let ocultas = [];
   if (RURL && RTOK) { try { ocultas = JSON.parse((await redis(["HGET", "ec:settings", "dropihide"])) || "[]") || []; } catch (e) {} }
-  const pais = {}; [1, 2, 3, 4].forEach((n) => { try { pais[n] = new URL(CTAS[n].base).hostname.endsWith(".co") ? "CO" : "GT"; } catch (e) { pais[n] = "GT"; } });
+  const pais = {}; [1, 2, 3, 4].forEach((n) => { try { { const hn = new URL(CTAS[n].base).hostname; pais[n] = hn.endsWith(".co") ? "CO" : hn.endsWith(".pa") ? "PA" : "GT"; } } catch (e) { pais[n] = "GT"; } });
   return send(200, { nombres: { 1: names[1] || def[1], 2: names[2] || def[2], 3: names[3] || def[3], 4: names[4] || def[4] }, conectada: { 1: !!process.env.DROPI_TOKEN, 2: !!process.env.DROPI_TOKEN_2, 3: !!process.env.DROPI_TOKEN_3, 4: !!process.env.DROPI_TOKEN_4 }, ocultas, pais });
 }
 // Enlace del archivo de la guía (PDF o imagen) que Dropi guarda en el pedido. Devuelve null si el pedido no trae ninguno.
