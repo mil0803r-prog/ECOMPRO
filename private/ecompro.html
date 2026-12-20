@@ -5488,6 +5488,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   function eqs(){eq("rd-g","rd-gm","rd-ge");eq("rd-m","rd-mm","rd-me")}
   ["rd-g","rd-gm","rd-m","rd-mm","rd-tc"].forEach(function(x){$(x).addEventListener("input",eqs);$(x).addEventListener("change",eqs)});eqs();
   function draw(){
+    try{unifica()}catch(e){}
     productos();ids();
     var ps=Array.from(new Set(L.map(function(r){return r.p}).filter(Boolean))).sort(),cur=$("rd-fp").value;
     $("rd-fp").innerHTML='<option value="">Todos</option>'+ps.map(function(x){return '<option value="'+E(x)+'">'+E(x)+'</option>'}).join("");if(ps.indexOf(cur)>-1)$("rd-fp").value=cur;
@@ -5529,6 +5530,17 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   function savePid(){try{localStorage.setItem("ec_regpid",JSON.stringify(PID))}catch(e){}if(db&&can)db.doc("settings/regprodid").set({map:PID}).catch(function(){})}
   function idsDe2(pn){return String(PID[pn]||"").split(/[,\s]+/).filter(function(x){return /^\d+$/.test(x)})}
   /* Vincular producto ↔ ID de Dropi: el ID que se pone en Meta Ads trae solo el nombre del producto */
+  /* Un solo producto por ID de Dropi: si dos nombres comparten ID (p. ej. "GO PURE" y el nombre largo de la campaña) son el mismo. Manda el ID; se queda el nombre de la calculadora o, si no hay, el más corto. */
+  function canonP(pn){
+    if(!pn)return pn;var ids=idsDe2(pn);if(!ids.length)return pn;
+    var C=Object.keys(PID).filter(function(k){return k===pn||idsDe2(k).some(function(x){return ids.indexOf(x)>-1})});
+    if(C.indexOf(pn)<0)C.push(pn);if(C.length<2)return pn;
+    var cs=calcs(),en=C.filter(function(k){return cs.indexOf(k)>-1});
+    return (en.length?en:C).slice().sort(function(a,b){return a.length-b.length||(a<b?-1:1)})[0];
+  }
+  function unifica(){var ch=false;L.forEach(function(r){var c=canonP(r.p);if(c&&c!==r.p){r.pOrig=r.pOrig||r.p;r.p=c;ch=true}});
+    var ks=Object.keys(PID),pc=false;ks.forEach(function(k){var c=canonP(k);if(c!==k&&PID[k]){var u=idsDe2(c).concat(idsDe2(k)).filter(function(x,i,a){return a.indexOf(x)===i});PID[c]=u.join(", ");delete PID[k];pc=true}});
+    if(pc)savePid();if(ch)save();return ch||pc}
   window.ecProdDeId=function(did){did=String(did||"").trim();if(!did)return "";var r="";Object.keys(PID).forEach(function(pn){if(!r&&idsDe2(pn).indexOf(did)>=0)r=pn});return r};
   function vinculoPinta(){var pn=prod(),w=$("rd-vw");if(!w)return;if(!pn){w.hidden=true;return}w.hidden=false;var i=$("rd-vid");if(document.activeElement!==i)i.value=PID[pn]||"";$("rd-vm").textContent=PID[pn]?"Vinculado: en Meta Ads, al poner "+idsDe2(pn).join(" o ")+" aparece «"+pn+"» solo.":"Sin vincular. Pon el ID y en Meta Ads el nombre sale solo."}
   function dpCarga(){
@@ -5588,6 +5600,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
       var tc=rate(),did=String(o.dropi||"").trim(),pr="";
       if(did){Object.keys(PID).forEach(function(pn){if(!pr&&idsDe2(pn).indexOf(did)>=0)pr=pn})}
       if(!pr)pr=String(o.nombre||"Campaña").trim().slice(0,120);
+      pr=canonP(pr);
       if(did&&idsDe2(pr).indexOf(did)<0){PID[pr]=(PID[pr]?PID[pr]+", ":"")+did;savePid()}
       var g=+o.gasto||0,mo=+o.monto||0,gm=o.gm==="GTQ"?"GTQ":"PEN",mm=o.mm==="PEN"?"PEN":"GTQ";
       var gs=gm==="PEN"?g:g*tc,gq=gm==="GTQ"?g:g/tc,ms=mm==="PEN"?mo:mo*tc,mq=mm==="GTQ"?mo:mo/tc,r2=function(x){return Math.round(x*100)/100};
