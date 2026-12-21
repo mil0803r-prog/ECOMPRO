@@ -989,7 +989,7 @@ function cpMsg(x,v){
     else if(/REPARTO|DISTRIBUCI|SALI. A ENTREGA|EN RUTA|MENSAJERO/.test(st)){em='🛵';as=ped+' está en reparto hoy';da=[gl2,val2&&cod2?'Pagas: *'+val2+'*':''];cons='pasará a devolución';ac='Ten el teléfono a la mano y el pago listo si es contra entrega'}
     else if(/CONFIRMACI/.test(st)){em='⏳';as=ped+' está por confirmar';cons='se cancelará y no saldrá';ac='Confírmanos tu nombre, ciudad y dirección'}
     else{em='🚚';as=ped+' va en camino';da=[RI];cons='pasará a devolución';ac='Que alguien pueda recibirlo; si cambias de dirección, avísanos hoy'}
-    const D2=da.filter(Boolean),blk=D2.length?'\n\n'+D2.join('\n'):'',lin=D2.length?' '+D2.join('. ')+'.':'',cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+    const D2=da.filter(d=>d&&!/^Plazo para recogerlo/.test(d)),blk=D2.length?'\n\n'+D2.join('\n'):'',lin=D2.length?' '+D2.join('. ')+'.':'',cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
     if(!R2)return [
       sal+'te recordamos que '+as+' '+em+blk+'\n\n'+ac+'.',
       sal+'solo pasamos a recordarte: '+as+' '+em+blk+'\n\nCualquier duda, escríbenos.',
