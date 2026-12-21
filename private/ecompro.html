@@ -5488,7 +5488,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   function eqs(){eq("rd-g","rd-gm","rd-ge");eq("rd-m","rd-mm","rd-me")}
   ["rd-g","rd-gm","rd-m","rd-mm","rd-tc"].forEach(function(x){$(x).addEventListener("input",eqs);$(x).addEventListener("change",eqs)});eqs();
   function draw(){
-    try{unifica()}catch(e){}
+    if(!db||!can||(SY.l&&SY.p)){try{unifica()}catch(e){}}
     productos();ids();
     var ps=Array.from(new Set(L.map(function(r){return r.p}).filter(Boolean))).sort(),cur=$("rd-fp").value;
     $("rd-fp").innerHTML='<option value="">Todos</option>'+ps.map(function(x){return '<option value="'+E(x)+'">'+E(x)+'</option>'}).join("");if(ps.indexOf(cur)>-1)$("rd-fp").value=cur;
@@ -5527,6 +5527,7 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   var SZ="m";try{var z0=localStorage.getItem("ec_rdsz");if(z0==="s"||z0==="m"||z0==="l")SZ=z0}catch(e){}
   /* ID del producto en Dropi para cada producto registrado (así los pedidos se buscan por ID y no por nombre) */
   var PID={};try{PID=JSON.parse(localStorage.getItem("ec_regpid")||"{}")||{}}catch(e){PID={}}
+  var SY={l:false,p:false};
   function savePid(){try{localStorage.setItem("ec_regpid",JSON.stringify(PID))}catch(e){}if(db&&can)db.doc("settings/regprodid").set({map:PID}).catch(function(){})}
   function idsDe2(pn){return String(PID[pn]||"").split(/[,\s]+/).filter(function(x){return /^\d+$/.test(x)})}
   /* Vincular producto ↔ ID de Dropi: el ID que se pone en Meta Ads trae solo el nombre del producto */
@@ -5538,9 +5539,15 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
     var cs=calcs(),en=C.filter(function(k){return cs.indexOf(k)>-1});
     return (en.length?en:C).slice().sort(function(a,b){return a.length-b.length||(a<b?-1:1)})[0];
   }
-  function unifica(){var ch=false;L.forEach(function(r){var c=canonP(r.p);if(c&&c!==r.p){r.pOrig=r.pOrig||r.p;r.p=c;ch=true}});
-    var ks=Object.keys(PID),pc=false;ks.forEach(function(k){var c=canonP(k);if(c!==k&&PID[k]){var u=idsDe2(c).concat(idsDe2(k)).filter(function(x,i,a){return a.indexOf(x)===i});PID[c]=u.join(", ");delete PID[k];pc=true}});
+  /* RESTAURA lo que hizo la unión automática anterior: devuelve a cada registro su nombre original y recupera el ID de Dropi de cada producto con las notas "ID Dropi N" que dejó el envío desde Meta Ads. Ya no se modifica nada por su cuenta: la unión por ID es solo visual (ver grupoDe). */
+  function unifica(){
+    var ch=false,pc=false;
+    L.forEach(function(r){if(r.pOrig){var o=r.pOrig;delete r.pOrig;if(r.p!==o){r.p=o;ch=true}else ch=true;
+      var m=/ID Dropi (\d+)/.exec(r.n||"");if(m&&!(PID[o]&&idsDe2(o).indexOf(m[1])>-1)){PID[o]=(PID[o]?PID[o]+", ":"")+m[1];pc=true}}});
     if(pc)savePid();if(ch)save();return ch||pc}
+  /* Productos que comparten ID de Dropi: se juntan SOLO al mostrar (no se borra ni se renombra nada). Se queda el nombre de la calculadora o el más corto. */
+  function grupoDe(pn){var ids=idsDe2(pn);if(!ids.length)return [pn];
+    var C=Object.keys(PID).filter(function(k){return k===pn||idsDe2(k).some(function(x){return ids.indexOf(x)>-1})});if(C.indexOf(pn)<0)C.push(pn);return C}
   window.ecProdDeId=function(did){did=String(did||"").trim();if(!did)return "";var r="";Object.keys(PID).forEach(function(pn){if(!r&&idsDe2(pn).indexOf(did)>=0)r=pn});return r};
   function vinculoPinta(){var pn=prod(),w=$("rd-vw");if(!w)return;if(!pn){w.hidden=true;return}w.hidden=false;var i=$("rd-vid");if(document.activeElement!==i)i.value=PID[pn]||"";$("rd-vm").textContent=PID[pn]?"Vinculado: en Meta Ads, al poner "+idsDe2(pn).join(" o ")+" aparece «"+pn+"» solo.":"Sin vincular. Pon el ID y en Meta Ads el nombre sale solo."}
   function dpCarga(){
@@ -5556,26 +5563,36 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   function utilidadHTML(R){
     dpCarga();
     var d=$("rd-fd").value,h=$("rd-fh").value,fpv=$("rd-fp").value;
-    var prods=[];R.forEach(function(r){var k=r.p||"";if(k&&prods.indexOf(k)<0)prods.push(k)});
+    var prods=[];R.forEach(function(r){var k=canonP(r.p||"");if(k&&prods.indexOf(k)<0)prods.push(k)});
     if(!prods.length)return "";
     if(DPD===null&&DPL)return '<div class="sub">Buscando tus pedidos entregados en Dropi…</div>';
     if(DPD===null)return '<div class="warn"><b>No se pudieron leer los pedidos de Dropi</b><span>'+E(DPE||"Sin respuesta")+'. Revisa que el token DROPI_TOKEN esté en Vercel.</span></div>';
     var tc=rate();
     var rows=prods.map(function(pn){
-      var key=nkp(pn),n=0,dev=0,cam=0,venta=0,util=0,gq=0,gs=0,vr=0,mi=idsDe2(pn);
+      var key=nkp(pn),n=0,dev=0,cam=0,venta=0,util=0,gq=0,gs=0,vr=0,mi=[];grupoDe(pn).forEach(function(k){idsDe2(k).forEach(function(x){if(mi.indexOf(x)<0)mi.push(x)})});
       DPD.forEach(function(o){var f=String(o.date||"").slice(0,10);if((d&&f<d)||(h&&f>h))return;
         if(mi.length){var op=String(o.pid||"").split(",");if(!mi.some(function(x){return op.indexOf(x)>-1}))return}else if(!mismo(key,nkp(o.prod)))return;
         if(o.group==="entregado"){n++;venta+=+o.total||0;util+=+o.util||0}else if(o.group==="devolucion")dev++;else if(o.group==="proceso"&&!/^(PENDIENTE|GENERANDO_GUIA|ERROR_GENERANDO_GUIA|GUIA_ANULADA)/i.test(String(o.status||"")))cam++});
-      R.forEach(function(r){if(r.p===pn){gq+=r.gq;gs+=r.gs;vr+=r.v}});
+      R.forEach(function(r){if(canonP(r.p)===pn){gq+=r.gq;gs+=r.gs;vr+=r.v}});
       return {p:pn,n:n,dev:dev,cam:cam,venta:venta,util:util,gq:gq,gs:gs,vr:vr,net:util-gq,nets:util*tc-gs,id:mi.join(", ")}}).sort(function(a,b){return b.net-a.net});
     var T=rows.reduce(function(a,x){a.n+=x.n;a.dev+=x.dev;a.cam+=x.cam;a.venta+=x.venta;a.util+=x.util;a.gq+=x.gq;a.gs+=x.gs;a.net+=x.net;a.nets+=x.nets;return a},{n:0,dev:0,cam:0,venta:0,util:0,gq:0,gs:0,net:0,nets:0});
     var cls=function(v){return v>0?"rd-pos":v<0?"rd-neg":""};
     var tr=function(x,t){var c=function(g,v){return '<td class="n rg'+g+'"><b>'+v+'</b></td>'};return '<tr'+(t?' style="font-weight:700"':'')+'><td>'+E(x.p)+(t?'':'<div class="sub"><input class="rd-pid" data-pn="'+E(x.p)+'" list="rd-pidl" inputmode="numeric" placeholder="ID del producto en Dropi" value="'+E(PID[x.p]||"")+'" style="width:100%;max-width:190px;padding:4px 7px;font-size:.78rem;margin-top:3px"></div>')+'</td><td class="n rd-nc">'+x.n+'</td><td class="n rd-nc">'+x.dev+'</td><td class="n rd-nc">'+x.cam+'</td>'+c(1,f2(x.venta))+c(1,f2(x.venta*tc))+c(2,f2(x.util))+c(2,f2(x.util*tc))+c(3,x.n?f2(x.util/x.n):"–")+c(3,x.n?f2(x.util/x.n*tc):"–")+c(4,f2(x.gq))+c(4,f2(x.gs))+'<td class="n rg5 '+cls(x.net)+'"><b>'+f2(x.net)+'</b></td><td class="n rg5 '+cls(x.nets)+'"><b>'+f2(x.nets)+'</b></td></tr>'};
-    return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px"><h3 style="margin:0">Utilidad real: entregados en Dropi vs. gasto en anuncios</h3><span class="rd-sz" role="group" aria-label="Tamaño de la tabla" style="margin-left:auto">'+[["s","Compacto"],["m","Normal"],["l","Grande"]].map(function(z){return '<button type="button" class="chip" data-sz="'+z[0]+'" aria-pressed="'+(SZ===z[0])+'">'+z[1]+'</button>'}).join("")+'</span></div>'+
+    return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px"><h3 style="margin:0">Utilidad real: entregados en Dropi vs. gasto en anuncios</h3><button class="btn" type="button" id="rd-rec" title="Busca en tus pedidos de Dropi el ID de los productos que quedaron sin ID, por el nombre">Recuperar IDs desde Dropi</button><span class="rd-sz" role="group" aria-label="Tamaño de la tabla" style="margin-left:auto">'+[["s","Compacto"],["m","Normal"],["l","Grande"]].map(function(z){return '<button type="button" class="chip" data-sz="'+z[0]+'" aria-pressed="'+(SZ===z[0])+'">'+z[1]+'</button>'}).join("")+'</span></div>'+
       
       '<datalist id="rd-pidl">'+(function(){var m={};DPD.forEach(function(o){var ids=String(o.pid||"").split(","),nm=String(o.pnames||o.prod||"").split(" | ");ids.forEach(function(id,i){if(id&&!m[id])m[id]=nm[i]||nm[0]||""})});return Object.keys(m).slice(0,300).map(function(id){return '<option value="'+E(id)+'">'+E(m[id])+'</option>'}).join("")})()+'</datalist><div class="tbl"><table class="rd-t" style="min-width:960px"><thead><tr class="rd-h1 rd-u"><th rowspan="2">Producto</th><th rowspan="2" class="n rd-nc">Entregados</th><th rowspan="2" class="n rd-nc">Devueltos</th><th rowspan="2" class="n rd-nc" title="Pedidos con guía generada o más adelante, sin entregar ni devolver. No cuenta los pendientes ni los que aún no tienen guía.">En camino</th><th colspan="2" class="n rg1"><span class="rdt">Venta cobrada</span><span class="rds">lo que pagaron los clientes</span></th><th colspan="2" class="n rg2"><span class="rdt">Ganancia total</span><span class="rds">entregados · SIN restar anuncios</span></th><th colspan="2" class="n rg3"><span class="rdt">Ganancia por pedido</span><span class="rds">promedio de 1 entregado</span></th><th colspan="2" class="n rg4"><span class="rdt">Gasto en anuncios</span><span class="rds">lo que anotaste</span></th><th colspan="2" class="n rg5"><span class="rdt">Ganancia final</span><span class="rds">total − anuncios</span></th></tr><tr class="rd-h2 rd-u"><th class="n rg1">Q</th><th class="n rg1">S/</th><th class="n rg2">Q</th><th class="n rg2">S/</th><th class="n rg3">Q</th><th class="n rg3">S/</th><th class="n rg4">Q</th><th class="n rg4">S/</th><th class="n rg5">Q</th><th class="n rg5">S/</th></tr></thead><tbody>'+rows.map(function(x){return tr(x,false)}).join("")+(rows.length>1?tr({p:"Total",n:T.n,dev:T.dev,cam:T.cam,venta:T.venta,util:T.util,gq:T.gq,gs:T.gs,net:T.net,nets:T.nets},true):"")+'</tbody></table></div>'+
       (T.n===0?'<div class="sub" style="margin-top:6px">No encontré pedidos entregados de estos productos en Dropi para esas fechas. Si el producto se llama distinto en Dropi, usa en Registro diario un nombre parecido al de Dropi.</div>':'');
   }
+  /* Recupera IDs perdidos: para cada producto sin ID, busca en los pedidos de Dropi un producto de nombre parecido; solo si hay UNA coincidencia clara, y pide confirmación antes de guardar */
+  function recuperaIds(){
+    if(!DPD||!DPD.length){alert("Todavía no cargaron los pedidos de Dropi. Espera unos segundos y vuelve a intentar.");return}
+    var mapa={};DPD.forEach(function(o){var ids=String(o.pid||"").split(","),nm=String(o.pnames||o.prod||"").split(" | ");ids.forEach(function(id,i){id=id.trim();if(/^\d+$/.test(id)&&!mapa[id])mapa[id]=nm[i]||nm[0]||""})});
+    var prods=Array.from(new Set(L.map(function(r){return r.p}).filter(Boolean))),prop=[];
+    prods.forEach(function(pn){if(idsDe2(pn).length)return;var k=nkp(pn),c=Object.keys(mapa).filter(function(id){return mismo(k,nkp(mapa[id]))});if(c.length===1)prop.push([pn,c[0],mapa[c[0]]])});
+    if(!prop.length){alert("No encontré coincidencias claras. Pon el ID a mano en cada producto.");return}
+    if(!confirm("Encontré el ID de "+prop.length+" producto(s):\n\n"+prop.map(function(x){return "• "+x[0]+"  →  "+x[1]+"  ("+x[2]+")"}).join("\n")+"\n\n¿Vincularlos?"))return;
+    prop.forEach(function(x){PID[x[0]]=x[1]});savePid();draw()}
+  $("rd-ut").addEventListener("click",function(e){if(e.target.closest("#rd-rec"))recuperaIds()});
   var EDIT=null;
   /* El formulario está plegado para ahorrar espacio: se abre con "Registrar pedido" */
   function abreForm(v){var f=$("rd-form"),b=$("rd-tg");f.hidden=!v;b.setAttribute("aria-expanded",v?"true":"false");b.textContent=v?"✕ Cerrar":"➕ Registrar pedido"}
@@ -5600,7 +5617,6 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
       var tc=rate(),did=String(o.dropi||"").trim(),pr="";
       if(did){Object.keys(PID).forEach(function(pn){if(!pr&&idsDe2(pn).indexOf(did)>=0)pr=pn})}
       if(!pr)pr=String(o.nombre||"Campaña").trim().slice(0,120);
-      pr=canonP(pr);
       if(did&&idsDe2(pr).indexOf(did)<0){PID[pr]=(PID[pr]?PID[pr]+", ":"")+did;savePid()}
       var g=+o.gasto||0,mo=+o.monto||0,gm=o.gm==="GTQ"?"GTQ":"PEN",mm=o.mm==="PEN"?"PEN":"GTQ";
       var gs=gm==="PEN"?g:g*tc,gq=gm==="GTQ"?g:g/tc,ms=mm==="PEN"?mo:mo*tc,mq=mm==="GTQ"?mo:mo/tc,r2=function(x){return Math.round(x*100)/100};
@@ -5642,8 +5658,8 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   $("rd-tc").addEventListener("input",function(){$("rd-tc").dataset.t="1"});
   draw();setTimeout(function(){productos();ids()},3000);setTimeout(function(){productos();ids()},9000);
   (async function(){try{if(window.claude&&window.claude.use){db=await window.claude.use("db");var us=await window.claude.use("user");if(us&&us.can&&us.can("data.write")===false)can=false;
-    db.doc("settings/regprodid").onSnapshot(function(s){var d=s&&s.exists&&s.data();if(d&&d.map&&typeof d.map==="object"){PID=d.map;try{localStorage.setItem("ec_regpid",JSON.stringify(PID))}catch(e){}if(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("rd-pid"))return;draw()}},function(){});
-    db.doc("settings/registrometa").onSnapshot(function(s){var d=s&&s.exists&&s.data();if(d&&Array.isArray(d.list)){L=d.list.filter(function(r){return r&&r.id&&r.f});try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}draw()}},function(){})}}catch(e){}})();
+    db.doc("settings/regprodid").onSnapshot(function(s){SY.p=true;var d=s&&s.exists&&s.data();if(d&&d.map&&typeof d.map==="object"){PID=d.map;try{localStorage.setItem("ec_regpid",JSON.stringify(PID))}catch(e){}if(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("rd-pid"))return}draw()},function(){SY.p=true});
+    db.doc("settings/registrometa").onSnapshot(function(s){SY.l=true;var d=s&&s.exists&&s.data();if(d&&Array.isArray(d.list)){L=d.list.filter(function(r){return r&&r.id&&r.f});try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}}draw()},function(){SY.l=true})}}catch(e){}})();
 })();
 </script>
 
