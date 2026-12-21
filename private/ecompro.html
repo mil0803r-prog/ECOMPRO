@@ -1112,11 +1112,13 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
       <div class="frow">
         <div class="fld grow"><label for="cta">Cuenta de anuncios</label><select id="cta"></select></div>
-        <div class="fld"><label for="m-desde">Desde</label><input id="m-desde" type="date" min="2026-03-01" max="2026-10-28"></div>
-        <div class="fld"><label for="m-hasta">Hasta</label><input id="m-hasta" type="date" min="2026-03-01" max="2026-10-28"></div>
-        <div class="fld"><label for="m-dia">Un solo día</label><input id="m-dia" type="date" min="2026-03-01" max="2026-10-28"></div>
+        <div class="fld"><label for="m-desde">Desde</label><input id="m-desde" type="date" min="2026-03-01"></div>
+        <div class="fld"><label for="m-hasta">Hasta</label><input id="m-hasta" type="date" min="2026-03-01"></div>
+        <div class="fld"><label for="m-dia">Un solo día</label><input id="m-dia" type="date" min="2026-03-01"></div>
       </div>
       <div class="chips" id="m-presets"></div>
+      <div><button type="button" class="chip" id="m-calbtn" aria-pressed="false" aria-expanded="false" aria-controls="m-cal">📅 Elegir días en el calendario</button></div>
+      <div id="m-cal" hidden style="border:1px solid var(--line);border-radius:14px;padding:12px;max-width:340px;background:var(--card)"></div>
     </div>
     <div class="pane" id="cta-view"></div>
     <div id="mx" style="margin:14px 0"></div>
@@ -2565,7 +2567,9 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
 
   /* ===== Meta ===== */
   window.__C=[C1,C3];
-  var HOY="2026-10-28",INI="2026-03-01";
+  function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+  function addD(s,n){var d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return ymd(d)}
+  var HOY=ymd(new Date()),INI="2026-03-01";
   var CT=[
    {n:"CUENTA 1",id:"1345913420795708",bm:"BM cuentas publicitarias millora",mo:"PEN",st:"ACTIVE",pago:true,data:C1,nota:"Primer gasto el 23 de junio. Casi todas las campañas optimizan conversaciones de mensajes."},
    {n:"CUENTA 3",id:"27517283797940921",bm:"BM cuentas publicitarias millora",mo:"PEN",st:"ACTIVE",pago:true,data:C3,nota:"Todo el gasto es de septiembre."},
@@ -2584,11 +2588,18 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
   ];
   var msel=$("cta"),mview=$("cta-view"),md=$("m-desde"),mh=$("m-hasta");
   msel.innerHTML='<option value="all">Todas las cuentas ('+CT.length+')</option>'+CT.map(function(c,i){return '<option value="'+i+'">'+esc(c.n)+' · '+c.mo+' · '+c.id.slice(-6)+(c.off?' · no consultable':'')+'</option>'}).join("");
-  var PRE=[["Hoy",HOY,HOY],["Ayer","2026-10-27","2026-10-27"],["Todo el periodo",INI,HOY],["Últimos 7 días","2026-10-22",HOY],["Últimos 30 días","2026-09-29",HOY],["Este mes",HOY.slice(0,8)+"01",HOY],["Octubre","2026-10-01","2026-10-31"],["Septiembre","2026-09-01","2026-09-30"],["Agosto","2026-08-01","2026-08-31"],["Julio","2026-07-01","2026-07-31"],["Junio","2026-06-01","2026-06-30"]];
-  $("m-presets").innerHTML=PRE.map(function(p,i){return '<button type="button" class="chip" data-i="'+i+'" aria-pressed="false">'+p[0]+'</button>'}).join("");
+  var MESN=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],PRE=[];
+  /* Hoy, Ayer, 7 y 30 días salen del reloj de este equipo, no de la última lectura de Meta */
+  function armaPRE(){var ay=addD(HOY,-1);
+    PRE=[["Hoy",HOY,HOY],["Ayer",ay,ay],["Todo el periodo",INI,HOY],["Últimos 7 días",addD(HOY,-6),HOY],["Últimos 30 días",addD(HOY,-29),HOY],["Este mes",HOY.slice(0,8)+"01",HOY]];
+    var y=+HOY.slice(0,4),m=+HOY.slice(5,7)-1;
+    for(var k=0;k<40;k++){m--;if(m<0){m=11;y--}var ini=y+"-"+("0"+(m+1)).slice(-2)+"-01";if(ini<INI)break;PRE.push([MESN[m],ini,ymd(new Date(y,m+1,0))])}}
+  function chipsPRE(){$("m-presets").innerHTML=PRE.map(function(p,i){return '<button type="button" class="chip" data-i="'+i+'" aria-pressed="false">'+p[0]+'</button>'}).join("")}
+  armaPRE();
+  chipsPRE();[md,mh,$("m-dia")].forEach(function(e){if(e)e.max=HOY});
   md.value=INI;mh.value=HOY;
   function rango(){var d=md.value||INI,h=mh.value||HOY;if(d>h){var t=d;d=h;h=t}return [d,h]}
-  function marcar(){var r=rango();$("m-dia").value=r[0]===r[1]?r[0]:"";var H=PRE[0],A=PRE[1],par=r[0]===A[1]&&r[1]===H[2]&&A[1]!==H[1];document.querySelectorAll("#m-presets .chip").forEach(function(b){var p=PRE[+b.dataset.i],on=p[1]===r[0]&&p[2]===r[1];if(par&&(p[0]==="Hoy"||p[0]==="Ayer"))on=true;b.setAttribute("aria-pressed",on)})}
+  function marcar(){if(window.__calPinta)window.__calPinta();var r=rango();$("m-dia").value=r[0]===r[1]?r[0]:"";var H=PRE[0],A=PRE[1],par=r[0]===A[1]&&r[1]===H[2]&&A[1]!==H[1];document.querySelectorAll("#m-presets .chip").forEach(function(b){var p=PRE[+b.dataset.i],on=p[1]===r[0]&&p[2]===r[1];if(par&&(p[0]==="Hoy"||p[0]==="Ayer"))on=true;b.setAttribute("aria-pressed",on)})}
   function fm(v,d){return v==null?"–":Number(v).toLocaleString("de-DE",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})}
   function fi(v){return v==null?"–":Number(v).toLocaleString("de-DE")}
   function pill(c){var u=c.st==="UNSETTLED";return '<span class="pill '+(u?'r':'v')+'">'+(u?'Pago pendiente':'Activa')+'</span>'}
@@ -2718,6 +2729,28 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     t.addEventListener("scroll",est);est();
   })}
   window.ecCta=function(){return msel.value==="all"?null:CT[+msel.value]||null};
+  setInterval(function(){var h=ymd(new Date());if(h===HOY)return;var viejo=HOY;HOY=h;armaPRE();chipsPRE();[md,mh,$("m-dia")].forEach(function(e){if(e)e.max=HOY});if(mh.value===viejo)mh.value=HOY;renderMeta()},60000);
+  /* Calendario en vivo: toca un día de inicio y otro de fin, y las métricas se filtran al instante */
+  var CALM="",CALA="",CALH="";
+  function calPinta(){var box=$("m-cal");if(!box||box.hidden)return;
+    var r=rango();if(!CALM)CALM=r[1].slice(0,7);var y=+CALM.slice(0,4),m=+CALM.slice(5,7)-1;
+    var prim=new Date(y,m,1),nd=new Date(y,m+1,0).getDate(),off=(prim.getDay()+6)%7,h='';
+    h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><button type="button" class="chip" data-cm="-1" aria-label="Mes anterior">‹</button><b>'+MESN[m]+' '+y+'</b><button type="button" class="chip" data-cm="1" aria-label="Mes siguiente">›</button></div>';
+    h+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:.8rem">';
+    ["L","M","M","J","V","S","D"].forEach(function(x){h+='<span style="color:var(--muted);font-weight:700">'+x+'</span>'});
+    for(var i=0;i<off;i++)h+='<span></span>';
+    for(var d=1;d<=nd;d++){var f=y+"-"+("0"+(m+1)).slice(-2)+"-"+("0"+d).slice(-2),dis=f>HOY||f<INI,ini=f===r[0],fin=f===r[1],en=f>=r[0]&&f<=r[1];
+      var pend=CALA&&f===CALA;
+      h+='<button type="button" data-cd="'+f+'"'+(dis?' disabled':'')+' aria-pressed="'+en+'" style="border:1px solid '+(ini||fin||pend?'var(--ink)':'transparent')+';border-radius:8px;padding:7px 0;font:inherit;cursor:'+(dis?'default':'pointer')+';opacity:'+(dis?'.35':'1')+';background:'+(ini||fin?'var(--ink)':en?'color-mix(in srgb,var(--ink) 16%,var(--card))':'transparent')+';color:'+(ini||fin?'var(--bg)':'inherit')+';font-weight:'+(f===HOY?'800':'500')+'">'+d+'</button>'}
+    h+='</div><div class="sub" style="margin-top:8px">'+(CALA?'Ahora toca el último día del rango.':'Toca el primer día y luego el último.')+' <b>'+(r[0]===r[1]?r[0]:r[0]+' a '+r[1])+'</b></div>';
+    box.innerHTML=h}
+  window.__calPinta=calPinta;
+  $("m-calbtn").addEventListener("click",function(){var box=$("m-cal");box.hidden=!box.hidden;this.setAttribute("aria-pressed",!box.hidden);this.setAttribute("aria-expanded",!box.hidden);CALM="";CALA="";calPinta()});
+  $("m-cal").addEventListener("click",function(ev){var cm=ev.target.closest("[data-cm]");
+    if(cm){var y=+CALM.slice(0,4),m=+CALM.slice(5,7)-1+(+cm.dataset.cm);var f=new Date(y,m,1);CALM=ymd(f).slice(0,7);calPinta();return}
+    var b=ev.target.closest("[data-cd]");if(!b||b.disabled)return;var f=b.dataset.cd;
+    if(!CALA){CALA=f;md.value=f;mh.value=f}else{md.value=f<CALA?f:CALA;mh.value=f<CALA?CALA:f;CALA=""}
+    renderMeta()});
   function renderMeta(){marcar();if(msel.value==="all")renderAll();else renderOne(CT[+msel.value]);tscroll();try{sessionStorage.setItem("cta",msel.value)}catch(e){}}
   if(window.ecFx)window.ecFx.hooks.push(function(){if(msel.value!=="all")renderMeta()});
   msel.addEventListener("change",renderMeta);md.addEventListener("change",renderMeta);mh.addEventListener("change",renderMeta);$("m-dia").addEventListener("change",function(e){if(!e.target.value)return;md.value=e.target.value;mh.value=e.target.value;renderMeta()});
@@ -2773,15 +2806,6 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         if(!M[id])M[id]={campanas:[],conjuntos:[],anuncios:[],filasConj:[],filasAnun:[]};
         mergeLV(M[id],L,desde);
       });
-      if(cur.until&&cur.until>HOY){
-        var viejo=HOY;HOY=cur.until;
-        var ayer=new Date(Date.parse(HOY+"T12:00:00Z")-86400000).toISOString().slice(0,10);
-        var s7=new Date(Date.parse(HOY+"T12:00:00Z")-6*86400000).toISOString().slice(0,10);
-        var s30=new Date(Date.parse(HOY+"T12:00:00Z")-29*86400000).toISOString().slice(0,10);
-        PRE.forEach(function(p){if(p[0]==="Hoy"){p[1]=HOY;p[2]=HOY}else if(p[0]==="Ayer"){p[1]=ayer;p[2]=ayer}else if(p[0]==="Todo el periodo"){p[2]=HOY}else if(p[0]==="Últimos 7 días"){p[1]=s7;p[2]=HOY}else if(p[0]==="Últimos 30 días"){p[1]=s30;p[2]=HOY}else if(p[0]==="Este mes"){p[1]=HOY.slice(0,8)+"01";p[2]=HOY}});
-        [md,mh,$("m-dia")].forEach(function(e){if(e)e.max=HOY});
-        if(mh.value===viejo)mh.value=HOY;
-      }
       return true;
     }
     var ULT=0;
