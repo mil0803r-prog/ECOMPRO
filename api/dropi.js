@@ -60,7 +60,7 @@ module.exports = async (req, res) => {
   // Sección "Dropi" del tablero (GET ?a=data | ?a=prov, POST ?a=prov): ver api/_dropipanel.js
   // Retiros anotados a mano: van aparte, sin token de Dropi (api/_retiros.js).
   // Chatea Pro de cada cuenta de Dropi (api/_chatea.js): solo con sesión y con el token de esa cuenta.
-  if (/[?&]a=chatea(&|$)/.test(req.url || "")) { const cn = parseInt(new URL(req.url, "http://x").searchParams.get("c")); return require("./_chatea").handle(req, send, cn >= 2 && cn <= 4 ? cn : 1); }
+  if (/[?&]a=chatea(&|$)/.test(req.url || "")) { const cn = parseInt(new URL(req.url, "http://x").searchParams.get("c")); return require("./_chatea").handle(req, send, cn >= 2 && cn <= 5 ? cn : 1); }
   if (/[?&]a=retiros(&|$)/.test(req.url || "")) return require("./_retiros").handle(req, send);
   if (/[?&]a=(data|prov|huella|gest|favs|cuentas|guia|gdetalle|gkv|gganancia|ghist|trm|gadj|gmeta|gwaba|gsalud|gtorre|sp)(&|$)/.test(req.url || "")) return require("./_dropipanel").handle(req, send, res);
   if (req.method !== "POST") return send(405, { error: "method" });

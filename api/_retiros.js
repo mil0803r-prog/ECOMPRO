@@ -15,7 +15,7 @@ const r2 = (x) => Math.round((+x || 0) * 100) / 100;
 async function handle(req, send) {
   const u = new URL(req.url, "http://x");
   const c = parseInt(u.searchParams.get("c"));
-  const key = "dropiretiros" + (c >= 2 && c <= 4 ? String(c) : "");
+  const key = "dropiretiros" + (c >= 2 && c <= 5 ? String(c) : "");
   try {
     if (!RURL || !RTOK) return send(req.method === "GET" ? 200 : 503, req.method === "GET" ? { manual: [] } : { error: "Falta conectar la base (Upstash Redis)." });
     if (req.method === "POST") {

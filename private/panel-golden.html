@@ -220,7 +220,7 @@ body.emb .demo{margin-bottom:6px}
 })();
 const $=s=>document.querySelector(s),E=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const QS=new URLSearchParams(location.search);
-const CTA=['1','2','3','4'].includes(QS.get('c'))?QS.get('c'):'1';
+const CTA=['1','2','3','4','5'].includes(QS.get('c'))?QS.get('c'):'1';
 const DEMO=QS.get('demo')==='1';
 const CO=QS.get('p')==='CO'||CTA==='3'||DEMO;const PAN=!CO&&QS.get('p')==='PA';
 const TZ=CO?'-05:00':'-06:00';

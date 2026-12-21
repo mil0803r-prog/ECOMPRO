@@ -870,10 +870,10 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     /* Admin Dropi: dos cuentas de Dropi. Cada una abre el mismo panel con su propio token y sus propios ajustes. */
     (function(){
       var fr=document.getElementById("dropi-frame"),tb=document.getElementById("adm-tabs"),ms=document.getElementById("adm-msg");
-      var N={1:"Dropi 1",2:"Dropi 2",3:"Dropi Colombia",4:"Dropi Panamá"},CON={1:true,2:true,3:true,4:true},OC=[],PA={3:"CO"},cur="1";
-      try{var g=localStorage.getItem("ec_dropicta");if(g==="2"||g==="3"||g==="4")cur=g}catch(e){}
+      var N={1:"Dropi 1",2:"Dropi 2",3:"Dropi Colombia",4:"Dropi 4",5:"Dropi Panamá"},CON={1:true,2:true,3:true,4:true,5:true},OC=[],PA={3:"CO"},cur="1";
+      try{var g=localStorage.getItem("ec_dropicta");if(g==="2"||g==="3"||g==="4"||g==="5")cur=g}catch(e){}
       function e(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-      function vis(){return [1,2,3,4]}
+      function vis(){return [1,2,3,4,5]}
       function guarda(){window.ecDropiOc=OC.slice();document.dispatchEvent(new CustomEvent("ec-dropi-cuentas"));fetch("/api/dropi?a=cuentas",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({ocultas:OC})}).catch(function(){})}
       function pinta(){
         var V=vis();if(V.length&&V.indexOf(+cur)<0){abre(V[0]);return}
@@ -909,10 +909,10 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
     <script>
     (function(){
       var fr=document.getElementById("gol-frame"),tb=document.getElementById("gol-tabs"),dm=document.getElementById("gol-demo");
-      var N={1:"Dropi 1",2:"Dropi 2",3:"Dropi Colombia",4:"Dropi Panamá"},OC=[],PA={3:"CO"},cur="1",demo=false;
-      try{var g=localStorage.getItem("ec_golcta");if(/^[1-4]$/.test(g))cur=g}catch(e){}
+      var N={1:"Dropi 1",2:"Dropi 2",3:"Dropi Colombia",4:"Dropi 4",5:"Dropi Panamá"},OC=[],PA={3:"CO"},cur="1",demo=false;
+      try{var g=localStorage.getItem("ec_golcta");if(/^[1-5]$/.test(g))cur=g}catch(e){}
       function e(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-      function vis(){return [1,2,3,4].filter(function(n){return OC.indexOf(n)<0})}
+      function vis(){return [1,2,3,4,5].filter(function(n){return OC.indexOf(n)<0})}
       function url(){return "/panel-golden?c="+cur+(PA[cur]==="CO"?"&p=CO":PA[cur]==="PA"?"&p=PA":"")+(demo?"&demo=1":"")}
       function pinta(){
         var V=vis();if(V.length&&V.indexOf(+cur)<0){cur=String(V[0])}
@@ -5923,7 +5923,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
   var $=function(i){return document.getElementById(i)};
   var MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   function E(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-  var src="0",per="mes",modo="v",vista={d:false,s:false},NAMES={1:"Dropi 1",2:"Dropi 2",3:"Dropi Colombia",4:"Dropi Panamá"},CON={1:true,2:true,3:true,4:true},OC=[],PAIS={3:"CO"},CURN=1;
+  var src="0",per="mes",modo="v",vista={d:false,s:false},NAMES={1:"Dropi 1",2:"Dropi 2",3:"Dropi Colombia",4:"Dropi 4"},CON={1:true,2:true,3:true,4:true},OC=[],PAIS={3:"CO"},CURN=1;
   try{var sv=JSON.parse(localStorage.getItem("ec_dblive")||"null");if(sv){src=/^[1-4]$/.test(sv.src)?sv.src:"0";per=sv.per||per;modo=sv.modo||modo}}catch(e){}
   function save(){try{localStorage.setItem("ec_dblive",JSON.stringify({src:src,per:per,modo:modo}))}catch(e){}}
   var CACHE={1:{t:0,o:null,e:""},2:{t:0,o:null,e:""},3:{t:0,o:null,e:""},4:{t:0,o:null,e:""}},LOAD={1:false,2:false,3:false,4:false};

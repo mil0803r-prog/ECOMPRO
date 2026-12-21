@@ -27,9 +27,9 @@ function tick(r) {
   } catch (e) {}
 }
 const mk = (n) => ({ n, suf: n === 1 ? "" : String(n), env: n === 1 ? "DROPI_TOKEN" : "DROPI_TOKEN_" + n,
-  base: (process.env[n === 1 ? "DROPI_API_BASE" : "DROPI_API_BASE_" + n] || (n === 3 ? "https://api.dropi.co" : n === 4 ? "https://api.dropi.pa" : BASE)).replace(/\/+$/, ""),
+  base: (process.env[n === 1 ? "DROPI_API_BASE" : "DROPI_API_BASE_" + n] || (n === 3 ? "https://api.dropi.co" : n === 5 ? "https://api.dropi.pa" : BASE)).replace(/\/+$/, ""),
   RAW: { t: 0, orders: null }, WH: new Map(), TELC: new Map(), FAVC: null });
-const CTAS = { 1: mk(1), 2: mk(2), 3: mk(3), 4: mk(4) }; // 3 = Dropi Colombia (DROPI_TOKEN_3, api.dropi.co); 4 = Dropi Panamá (DROPI_TOKEN_4, api.dropi.pa por defecto; se cambia con DROPI_API_BASE_4)
+const CTAS = { 1: mk(1), 2: mk(2), 3: mk(3), 4: mk(4), 5: mk(5) }; // 3 = Dropi Colombia (DROPI_TOKEN_3, api.dropi.co); 4 = cuarta cuenta (DROPI_TOKEN_4); 5 = Dropi Panamá (DROPI_TOKEN_5, api.dropi.pa por defecto; se cambia con DROPI_API_BASE_5)
 const esCO = () => { try { return new URL(S().base).hostname.endsWith(".co"); } catch (e) { return false; } };
 const S = () => ALS.getStore() || CTAS[1];
 
@@ -535,21 +535,21 @@ async function golDetalle(id) {
 // Responde GET ?a=data|prov|huella y POST ?a=prov. El login ya fue verificado por api/dropi.js.
 // Nombres que el dueño le pone a cada cuenta y si su token ya está en Vercel (nunca se devuelve el token).
 async function cuentas(req, send) {
-  const def = { 1: "Dropi 1", 2: "Dropi 2", 3: "Dropi Colombia", 4: "Dropi Panamá" };
+  const def = { 1: "Dropi 1", 2: "Dropi 2", 3: "Dropi Colombia", 4: "Dropi 4", 5: "Dropi Panamá" };
   let names = {}, hide = null;
   if (RURL && RTOK) { try { names = JSON.parse((await redis(["HGET", "ec:settings", "dropinames"])) || "{}") || {}; } catch (e) {} }
   if (req.method === "POST") {
     if (!RURL || !RTOK) return send(503, { error: "Falta conectar la base (Upstash Redis)." });
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-    if (b && Array.isArray(b.ocultas)) hide = b.ocultas.map((x) => parseInt(x)).filter((x) => x >= 1 && x <= 4);
-    [1, 2, 3, 4].forEach((n) => { if (b && typeof b[n] === "string") { const v = b[n].replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 30); if (v) names[n] = v; else delete names[n]; } });
+    if (b && Array.isArray(b.ocultas)) hide = b.ocultas.map((x) => parseInt(x)).filter((x) => x >= 1 && x <= 5);
+    [1, 2, 3, 4, 5].forEach((n) => { if (b && typeof b[n] === "string") { const v = b[n].replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 30); if (v) names[n] = v; else delete names[n]; } });
     await redis(["HSET", "ec:settings", "dropinames", JSON.stringify(names)]);
     if (hide) await redis(["HSET", "ec:settings", "dropihide", JSON.stringify([...new Set(hide)])]);
   }
   let ocultas = [];
   if (RURL && RTOK) { try { ocultas = JSON.parse((await redis(["HGET", "ec:settings", "dropihide"])) || "[]") || []; } catch (e) {} }
-  const pais = {}; [1, 2, 3, 4].forEach((n) => { try { { const hn = new URL(CTAS[n].base).hostname; pais[n] = hn.endsWith(".co") ? "CO" : hn.endsWith(".pa") ? "PA" : "GT"; } } catch (e) { pais[n] = "GT"; } });
-  return send(200, { nombres: { 1: names[1] || def[1], 2: names[2] || def[2], 3: names[3] || def[3], 4: names[4] || def[4] }, conectada: { 1: !!process.env.DROPI_TOKEN, 2: !!process.env.DROPI_TOKEN_2, 3: !!process.env.DROPI_TOKEN_3, 4: !!process.env.DROPI_TOKEN_4 }, ocultas, pais });
+  const pais = {}; [1, 2, 3, 4, 5].forEach((n) => { try { { const hn = new URL(CTAS[n].base).hostname; pais[n] = hn.endsWith(".co") ? "CO" : hn.endsWith(".pa") ? "PA" : "GT"; } } catch (e) { pais[n] = "GT"; } });
+  return send(200, { nombres: { 1: names[1] || def[1], 2: names[2] || def[2], 3: names[3] || def[3], 4: names[4] || def[4], 5: names[5] || def[5] }, conectada: { 1: !!process.env.DROPI_TOKEN, 2: !!process.env.DROPI_TOKEN_2, 3: !!process.env.DROPI_TOKEN_3, 4: !!process.env.DROPI_TOKEN_4, 5: !!process.env.DROPI_TOKEN_5 }, ocultas, pais });
 }
 // Enlace del archivo de la guía (PDF o imagen) que Dropi guarda en el pedido. Devuelve null si el pedido no trae ninguno.
 const GUIA_KEYS = ["guia_urls3", "guia_url", "guia_urls", "guia_urls2", "guide_url", "shipping_guide_url", "label_url", "label", "sticker_url", "sticker", "guia_pdf", "pdf_guide"];
@@ -896,7 +896,7 @@ function handle(req, send0, res) {
     return send0(c, b);
   } : send0;
   if (u.searchParams.get("a") === "cuentas") return cuentas(req, send).catch((e) => send(500, { error: String(e.message || e).slice(0, 160) }));
-  return RQ.run(q, () => ALS.run(CTAS[{ 2: 2, 3: 3, 4: 4 }[u.searchParams.get("c")] || 1], () => handle0(req, send, res)));
+  return RQ.run(q, () => ALS.run(CTAS[{ 2: 2, 3: 3, 4: 4, 5: 5 }[u.searchParams.get("c")] || 1], () => handle0(req, send, res)));
 }
 async function handle0(req, send, res) {
   const u = new URL(req.url, "http://x");
@@ -956,7 +956,7 @@ async function handle0(req, send, res) {
     if (a === "gsalud" && req.method === "GET") {
       const out = { dropi: {}, chatea: {}, base: {} };
       try { await redis(["PING"]); out.base.ok = true; } catch (e) { out.base.ok = false; out.base.motivo = String(e.message || e).slice(0, 100); }
-      for (const n of [1, 2, 3, 4]) {
+      for (const n of [1, 2, 3, 4, 5]) {
         const env = CTAS[n].env;
         if (!process.env[env]) { out.dropi[n] = { token: false }; }
         else { try { await ALS.run(CTAS[n], () => dropi("/integrations/orders/myorders?result_number=1&start=0", 10000, true)); out.dropi[n] = { token: true, ok: true }; } catch (e) { out.dropi[n] = { token: true, ok: false, motivo: String(e.message || e).slice(0, 100) }; } }
@@ -1073,7 +1073,7 @@ async function iaRegistro(req, send) {
   const key = process.env.GOLDEN_IA_KEY, got = String(req.headers["x-golden-key"] || "");
   if (!key || got.length !== key.length || !require("crypto").timingSafeEqual(Buffer.from(got), Buffer.from(key))) return send(401, { error: "llave" });
   if (!RURL || !RTOK) return send(503, { error: "Falta conectar la base (Upstash Redis)." });
-  const u = new URL(req.url, "http://x"), c = parseInt(u.searchParams.get("c")), kk = "golden_ia" + (c >= 2 && c <= 4 ? String(c) : "");
+  const u = new URL(req.url, "http://x"), c = parseInt(u.searchParams.get("c")), kk = "golden_ia" + (c >= 2 && c <= 5 ? String(c) : "");
   const cur = (() => { try { return redis(["HGET", "ec:settings", kk]); } catch (e) { return null; } })();
   let L = []; try { L = JSON.parse((await cur) || "[]") || []; } catch (e) {}
   if (req.method === "GET") { const oid = u.searchParams.get("order_id"); return send(200, { items: L.filter((x) => !oid || String(x.order_id) === oid).slice(-50) }); }
@@ -1090,7 +1090,7 @@ async function pagoRegistro(req, send) {
   const key = process.env.GOLDEN_IA_KEY, got = String(req.headers["x-golden-key"] || "");
   if (!key || got.length !== key.length || !require("crypto").timingSafeEqual(Buffer.from(got), Buffer.from(key))) return send(401, { error: "llave" });
   if (!RURL || !RTOK) return send(503, { error: "Falta conectar la base (Upstash Redis)." });
-  const u = new URL(req.url, "http://x"), c = parseInt(u.searchParams.get("c")), kk = "golden_pago" + (c >= 2 && c <= 4 ? String(c) : "");
+  const u = new URL(req.url, "http://x"), c = parseInt(u.searchParams.get("c")), kk = "golden_pago" + (c >= 2 && c <= 5 ? String(c) : "");
   let L = []; try { L = JSON.parse((await redis(["HGET", "ec:settings", kk])) || "[]") || []; } catch (e) {}
   if (req.method === "GET") return send(200, { items: L.slice(-50), n: L.length });
   if (req.method !== "POST") return send(405, { error: "método" });
