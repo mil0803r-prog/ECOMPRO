@@ -1686,6 +1686,10 @@ function setTab(t){TAB=t;if(t==='sub'&&window.tSub)tSub();document.querySelector
   document.querySelectorAll('.tp').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));lss('dp_tab',t);
   if(t==='res'&&DATA)setTimeout(()=>{Object.values(charts).forEach(c=>{try{c.resize()}catch(e){}})},30);}
 document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.t)));
+/* el menú lateral de ECOMPRO elige la sección; en PC oculta esta barra para no repetirla */
+window.addEventListener('message',ev=>{const d=ev.data;if(!d||d.dropi!=='tab'||ev.source!==parent)return;
+  const nv=document.getElementById('tabs');if(nv)nv.style.display=d.hide?'none':'';
+  if(d.t&&document.querySelector('#tabs button[data-t="'+d.t+'"]'))setTab(d.t)});
 async function loadGest(){try{const r=await fetch('/api/dropi?a=gest',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j==='object'&&!j.error)GEST=j}}catch(e){}}
 async function saveGest(){try{await fetch('/api/dropi?a=gest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(GEST)})}catch(e){}}
 function setGest(id,v){if(v)GEST[id]={r:v,t:Date.now()};else delete GEST[id];
