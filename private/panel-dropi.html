@@ -985,7 +985,7 @@ function cpMsg(x,v){
     if(/DEVOLU|RECHAZ/.test(st)){em='↩️';as=ped+' está de regreso con nosotros';cons='lo daremos de baja y ya no podremos reenviarlo';ac='Si aún lo quieres, escríbenos y coordinamos el reenvío'}
     else if(/CANCEL|ANULAD/.test(st)){em='❌';as=ped+' quedó cancelado';cons='ya no podremos reactivarlo';ac='Si aún lo quieres, escríbenos y lo reactivamos'}
     else if(/NOVEDAD/.test(st)){em='⚠️';as=ped+' tiene una novedad pendiente';da=[gl2];cons='pasará a devolución';ac='Escríbenos para coordinar la entrega cuanto antes'}
-    else if(oficina){ofi=true;em='🏢';as=ped+' te espera en la oficina'+(tr?' de '+tr:'');da=[dl2,gl2,inter2?'Plazo para recogerlo: *5 días*':'',val2?(cod2?'Valor a pagar: *'+val2+'*':'Ya está pago'):''];cons='pasará a devolución y no podrás recibirlo';ac='Pásalo a recoger cuanto antes y lleva tu cédula'}
+    else if(oficina){ofi=true;em='🏢';as=ped+' te espera en la oficina'+(tr?' de '+tr:'');da=[dl2,gl2,inter2?'Plazo para recogerlo: *5 días*':'',val2?(cod2?'Valor a pagar: *'+val2+'*':'Ya está pago'):''];cons='pasará a devolución y no podrás recibirlo';ac='Pásalo a recoger cuanto antes'}
     else if(/REPARTO|DISTRIBUCI|SALI. A ENTREGA|EN RUTA|MENSAJERO/.test(st)){em='🛵';as=ped+' está en reparto hoy';da=[gl2,val2&&cod2?'Pagas: *'+val2+'*':''];cons='pasará a devolución';ac='Ten el teléfono a la mano y el pago listo si es contra entrega'}
     else if(/CONFIRMACI/.test(st)){em='⏳';as=ped+' está por confirmar';cons='se cancelará y no saldrá';ac='Confírmanos tu nombre, ciudad y dirección'}
     else{em='🚚';as=ped+' va en camino';da=[RI];cons='pasará a devolución';ac='Que alguien pueda recibirlo; si cambias de dirección, avísanos hoy'}
@@ -1030,14 +1030,14 @@ function cpMsg(x,v){
     const inter=/INTERRAP/i.test(tr),val=+x.total>0?m0(x.total):'',cod=!/SIN RECAUDO/i.test(x.pago||'');
     const dl=D('Dirección',dir||'escríbenos y te la damos'),gl=D('Guía',gu,1),pl=inter?D('Plazo para recogerlo','5 días',1):'Plazo para recogerlo: pocos días, pasa pronto',
       vl=val?(cod?D('Valor a pagar',val,1):'Valor: el pedido ya está pago, no debes pagar nada'):'';
-    const ini=(dir?'Dirección: '+dir+'. ':'Dirección: escríbenos y te la damos. ')+(gu?'Guía *'+gu+'*. ':'')+(inter?'Tienes *5 días* para recogerlo':'Pasa pronto a recogerlo')+(val?(cod?' y pagas *'+val+'*':' (ya está pago)'):'')+'. Lleva tu cédula.';
-    const corto=(gu?' Guía *'+gu+'*,':'')+(inter?' *5 días*':' pasa pronto')+(val?(cod?', pagas *'+val+'*':', ya pago'):'')+'. Lleva tu cédula.';
+    const ini=(dir?'Dirección: '+dir+'. ':'Dirección: escríbenos y te la damos. ')+(gu?'Guía *'+gu+'*. ':'')+(inter?'Tienes *5 días* para recogerlo':'Pasa pronto a recogerlo')+(val?(cod?' y pagas *'+val+'*':' (ya está pago)'):'')+'.';
+    const corto=(gu?' Guía *'+gu+'*,':'')+(inter?' *5 días*':' pasa pronto')+(val?(cod?', pagas *'+val+'*':', ya pago'):'')+'.';
     return pick([
-      M(ped+' está en la oficina'+(tr?' de '+tr:'')+' 🏢',[dl,gl,pl,vl],'Lleva tu cédula.'),
-      M(ped+' ya llegó a la oficina'+(tr?' de '+tr:'')+' 🏢',[dl,gl,pl,vl],'Recuerda llevar tu cédula.'),
+      M(ped+' está en la oficina'+(tr?' de '+tr:'')+' 🏢',[dl,gl,pl,vl],''),
+      M(ped+' ya llegó a la oficina'+(tr?' de '+tr:'')+' 🏢',[dl,gl,pl,vl],'Pásalo a recoger cuanto antes.'),
       M(ped+' ya está en la oficina'+(tr?' de '+tr:'')+' 🏢',null,ini),
       S3(ped+' ya está en la oficina'+(tr?' de '+tr:'')+(dir?' ('+dir+')':'')+' 🏢'+corto),
-      S4(['Estado: en la oficina'+(tr?' de '+tr:'')+' 🏢',dl,gl,pl,vl],'Lleva tu cédula.')]);
+      S4(['Estado: en la oficina'+(tr?' de '+tr:'')+' 🏢',dl,gl,pl,vl],'')]);
   }
   if(/REPARTO|DISTRIBUCI|SALI. A ENTREGA|EN RUTA|MENSAJERO/.test(st))return pick([
     M(ped+' salió hoy a reparto 🛵',ruta,'Ten el teléfono a la mano y el pago listo si es contra entrega.'),
