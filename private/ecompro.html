@@ -1132,6 +1132,14 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
       var LK={};try{LK=JSON.parse(localStorage.getItem("ec_camplink")||"{}")||{}}catch(e){LK={}}
       var VM={};try{VM=JSON.parse(localStorage.getItem("ec_campventas")||"{}")||{}}catch(e){VM={}}
       function vK(k){return k+"|"+md.value+"|"+mh.value}
+      /* Las ventas anotadas se guardan con su rango, pero se ven en cualquier rango que las contenga (como las compras de Meta): se suman las anotadas que caen dentro del rango visto, sin contar dos veces las que se pisan */
+      var VX=null;
+      function vIdx(){if(VX)return VX;VX={};Object.keys(VM).forEach(function(key){var p=key.split("|");if(p.length<3)return;var h=p.pop(),d=p.pop(),k=p.join("|");(VX[k]=VX[k]||[]).push([d,h,+VM[key]])});return VX}
+      function vGet(k){var L=vIdx()[k];if(!L)return null;var a=md.value,b=mh.value;if(a>b){var t=a;a=b;b=t}
+        var C=L.filter(function(x){return x[0]>=a&&x[1]<=b&&!isNaN(x[2])});if(!C.length)return null;
+        C.sort(function(x,y){return (y[1]>y[0]?Date.parse(y[1])-Date.parse(y[0]):0)-(x[1]>x[0]?Date.parse(x[1])-Date.parse(x[0]):0)});
+        var ok=[],sum=0;C.forEach(function(x){for(var i=0;i<ok.length;i++)if(x[0]<=ok[i][1]&&x[1]>=ok[i][0])return;ok.push(x);sum+=x[2]});return sum}
+      function vDel(k){var a=md.value,b=mh.value;if(a>b){var t=a;a=b;b=t}Object.keys(VM).forEach(function(key){var p=key.split("|");if(p.length<3)return;var h=p.pop(),d=p.pop();if(p.join("|")===k&&d>=a&&h<=b)delete VM[key]})}
       /* Ventas escritas a nivel ANUNCIO: se suman solas al conjunto y a la campaña a los que pertenecen (los anuncios sin dato propio aportan las compras que dice Meta). Si escribes a mano en el conjunto o la campaña, manda lo tuyo. */
       function idxAnun(){
         if(S._ix&&S._ixd===S.d)return S._ix;var ix={conj:{},camp:{}};
@@ -1140,11 +1148,11 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
         S._ix=ix;S._ixd=S.d;return ix}
       function vAuto(m){var T=S.tab;if((T!=="conj"&&T!=="camp")||!m.id)return null;
         var L=(T==="conj"?idxAnun().conj:idxAnun().camp)[m.id];if(!L||!L.length)return null;
-        var any=false,sum=0;L.forEach(function(a){var v=VM[vK(a.id)];if(v!=null){any=true;sum+=+v}else sum+=(a.compras||0)});return any?sum:null}
-      function vPropia(m){var v=VM[vK(m.id||m.nombre)];return v==null?null:+v}
+        var any=false,sum=0;L.forEach(function(a){var v=vGet(a.id);if(v!=null){any=true;sum+=+v}else sum+=(a.compras||0)});return any?sum:null}
+      function vPropia(m){var v=vGet(m.id||m.nombre);return v==null?null:+v}
       function vMan(m){var v=vPropia(m);return v!=null?v:vAuto(m)}
       function vEf(m){var v=vMan(m);return v==null?(m.compras||0):v}
-      box.addEventListener("change",function(e){var i=e.target.closest(".mx-vm");if(!i)return;var v=i.value.replace(/[^\d]/g,"");if(v==="")delete VM[vK(i.dataset.k)];else VM[vK(i.dataset.k)]=+v;try{localStorage.setItem("ec_campventas",JSON.stringify(VM))}catch(x){}render()});
+      box.addEventListener("change",function(e){var i=e.target.closest(".mx-vm");if(!i)return;var v=i.value.replace(/[^\d]/g,"");if(v==="")vDel(i.dataset.k);else VM[vK(i.dataset.k)]=+v;VX=null;try{localStorage.setItem("ec_campventas",JSON.stringify(VM))}catch(x){}render()});
       function saveLK(){try{localStorage.setItem("ec_camplink",JSON.stringify(LK))}catch(e){}}
       window.ecMetaIr=function(nombre,id){
         S.tab="anun";S.q=String(nombre||"");S.est="todos";S.solo=false;render();
