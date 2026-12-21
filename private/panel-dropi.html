@@ -973,19 +973,35 @@ function cpMsg(x,v){
   const RI=[tr,gu?'guía *'+gu+'*':''].filter(Boolean).join(', ');
   const G=gu?' Guía *'+gu+'*.':'';
   const pick=a=>a[v]||a[0];
-  /* Recordatorios (v=5 y v=6): para cuando el cliente no responde o no ha recogido. El 1 es amable; el 2 es el último aviso, más directo. */
-  if(v>=5){const k=v-5,oficina=/OFICINA|AGENCIA|RECLAM|PUNTO DE (ENTREGA|ATENCI)|DISPONIBLE EN/.test(st),inter2=/INTERRAP/i.test(tr),val2=+x.total>0?m0(x.total):'',cod2=!/SIN RECAUDO/i.test(x.pago||'');
-    const dl2=dir?'Dirección: '+dir:'',gl2=gu?'Guía: *'+gu+'*':'';
-    if(/ENTREGAD/.test(st))return k===0?M('¿cómo te fue con '+ped+'? 😊',null,'Cuéntanos si todo llegó bien. Tu opinión nos ayuda mucho.'):M('gracias de nuevo por '+ped+' 🙌',null,'Si te gustó, recomiéndanos con quien lo necesite. Aquí estamos para lo que necesites.');
-    if(/DEVOLU|RECHAZ/.test(st))return k===0?M('te recordamos que '+ped+' está de regreso con nosotros ↩️',null,'Si aún lo quieres, escríbenos y coordinamos el reenvío.'):M('último aviso sobre '+ped,null,'Si no nos confirmas hoy que lo quieres, lo damos de baja y no podremos reenviarlo. Escríbenos 😢');
-    if(/CANCEL|ANULAD/.test(st))return k===0?M('tu pedido de '+(pr||'producto')+' quedó cancelado ❌',null,'Si aún lo quieres, escríbenos y lo reactivamos sin problema.'):M('última oportunidad para '+ped,null,'Si lo quieres, avísanos hoy y lo creamos de nuevo; después ya no podremos 😢');
-    if(/NOVEDAD/.test(st))return k===0?M('seguimos con una novedad pendiente en '+ped+' ⚠️',[gl2],'Respóndenos para coordinar la entrega cuanto antes.'):M('último aviso: '+ped+' sigue con novedad',[gl2],'Si no tenemos tu respuesta hoy, pasará a devolución. Escríbenos ya 😢');
-    if(oficina)return k===0
-      ?M('te recordamos que '+ped+' te espera en la oficina'+(tr?' de '+tr:'')+' 🏢',[dl2,gl2,inter2?'Plazo: *5 días* desde que llegó':'',val2?(cod2?'Valor a pagar: *'+val2+'*':'Ya está pago'):''],'Pasa cuando puedas y lleva tu cédula.')
-      :M('último aviso: el plazo para recoger '+ped+' está por vencer',[gl2,dl2,val2?(cod2?'Pagas: *'+val2+'*':'Ya está pago'):''],'Si no lo recoges a tiempo, pasará a devolución y no podrás recibirlo. Lleva tu cédula y pásalo a recoger cuanto antes 😢');
-    if(/REPARTO|DISTRIBUCI|SALI. A ENTREGA|EN RUTA|MENSAJERO/.test(st))return k===0?M('te recordamos que '+ped+' está en reparto hoy 🛵',[gl2],'Mantente atento al teléfono y ten el pago listo si es contra entrega.'):M('último aviso: el mensajero va hacia tu dirección con '+ped,[gl2,val2&&cod2?'Pagas: *'+val2+'*':''],'Si nadie lo recibe, pasará a devolución. Avísanos hoy si necesitas reprogramar la entrega 😢');
-    if(/CONFIRMACI/.test(st))return k===0?M('¿pudiste revisar '+ped+'? ⏳',null,'Confírmanos tu nombre, ciudad y dirección para despacharlo.'):M('último aviso: si hoy no confirmas '+ped+', lo cancelamos',null,'Si no respondes, tu pedido no saldrá y se cancelará. Respóndenos con tus datos completos y lo enviamos de inmediato 😢');
-    return k===0?M('te recordamos que '+ped+' va en camino 🚚',[RI?RI:''],'Estate pendiente: puedes seguirlo en la página de la transportadora.'):M('último aviso: '+ped+' llega muy pronto',[RI?RI:''],'Que alguien pueda recibirlo: si nadie lo recibe, pasará a devolución. Si cambias de dirección, avísanos hoy 😢')}
+  /* Recordatorios: v=5..9 son 5 versiones del recordatorio 1 (amable) y v=10..14 son 5 del recordatorio 2 (último aviso, con 😢 al final). Las versiones 1 a 3 del recordatorio 2 avisan que nos descuentan un porcentaje del pago; la 4 y la 5 no lo mencionan. */
+  if(v>=5){const R2=v>=10,k=(R2?v-10:v-5)%5,oficina=/OFICINA|AGENCIA|RECLAM|PUNTO DE (ENTREGA|ATENCI)|DISPONIBLE EN/.test(st),inter2=/INTERRAP/i.test(tr),val2=+x.total>0?m0(x.total):'',cod2=!/SIN RECAUDO/i.test(x.pago||'');
+    const dl2=dir?'Dirección: '+dir:'',gl2=gu?'Guía: *'+gu+'*':'',nm=n?n+', ':'';
+    const DESC=['Además, nos descuentan un porcentaje de nuestro pago por cada pedido que no se recibe.','Ojo: cada pedido que se devuelve nos descuenta un porcentaje de nuestro pago.','Y cuando un pedido se devuelve, nos descuentan un porcentaje de lo que nos pagan.'];
+    let em='',as='',da=[],cons='',ac='',ofi=false;
+    if(/ENTREGAD/.test(st)){
+      const e1=[ped+' ya está contigo. ¿Cómo te fue?','¿llegó todo bien con '+ped+'?','¿qué tal te pareció '+ped+'?','queremos saber si '+ped+' cumplió lo que esperabas.','¿cómo va todo con '+ped+'?'];
+      const e2=['si '+ped+' te gustó, recomiéndanos con quien lo necesite.','tu opinión sobre '+ped+' nos ayuda a seguir mejorando.','gracias por '+ped+'; si te sirvió, cuéntale a un conocido.','si algo de '+ped+' no estuvo bien, escríbenos y lo resolvemos.','nos encantaría leer tu opinión sobre '+ped+'.'];
+      return R2?(sal+e2[k]+(k<2?' 🙌':'')):(sal+e1[k]+(k===0?' 😊':''))}
+    if(/DEVOLU|RECHAZ/.test(st)){em='↩️';as=ped+' está de regreso con nosotros';cons='lo daremos de baja y ya no podremos reenviarlo';ac='Si aún lo quieres, escríbenos y coordinamos el reenvío'}
+    else if(/CANCEL|ANULAD/.test(st)){em='❌';as=ped+' quedó cancelado';cons='ya no podremos reactivarlo';ac='Si aún lo quieres, escríbenos y lo reactivamos'}
+    else if(/NOVEDAD/.test(st)){em='⚠️';as=ped+' tiene una novedad pendiente';da=[gl2];cons='pasará a devolución';ac='Escríbenos para coordinar la entrega cuanto antes'}
+    else if(oficina){ofi=true;em='🏢';as=ped+' te espera en la oficina'+(tr?' de '+tr:'');da=[dl2,gl2,inter2?'Plazo para recogerlo: *5 días*':'',val2?(cod2?'Valor a pagar: *'+val2+'*':'Ya está pago'):''];cons='pasará a devolución y no podrás recibirlo';ac='Pásalo a recoger cuanto antes y lleva tu cédula'}
+    else if(/REPARTO|DISTRIBUCI|SALI. A ENTREGA|EN RUTA|MENSAJERO/.test(st)){em='🛵';as=ped+' está en reparto hoy';da=[gl2,val2&&cod2?'Pagas: *'+val2+'*':''];cons='pasará a devolución';ac='Ten el teléfono a la mano y el pago listo si es contra entrega'}
+    else if(/CONFIRMACI/.test(st)){em='⏳';as=ped+' está por confirmar';cons='se cancelará y no saldrá';ac='Confírmanos tu nombre, ciudad y dirección'}
+    else{em='🚚';as=ped+' va en camino';da=[RI];cons='pasará a devolución';ac='Que alguien pueda recibirlo; si cambias de dirección, avísanos hoy'}
+    const D2=da.filter(Boolean),blk=D2.length?'\n\n'+D2.join('\n'):'',lin=D2.length?' '+D2.join('. ')+'.':'',cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+    if(!R2)return [
+      sal+'te recordamos que '+as+' '+em+blk+'\n\n'+ac+'.',
+      sal+'solo pasamos a recordarte: '+as+' '+em+blk+'\n\nCualquier duda, escríbenos.',
+      (n?n+', recordatorio:':'Recordatorio:')+' '+as+'.'+lin+' '+ac+'. '+em,
+      (n?n+', sobre':'Sobre')+' tu pedido:\n• '+cap(as)+' '+em+D2.map(d=>'\n• '+d).join('')+'\n\n'+ac+'.',
+      sal+'¿pudiste revisar esto? '+cap(as)+' '+em+blk+'\n\n'+ac+'.'][k];
+    return [
+      sal+'último aviso: '+as+blk+'\n\nSi no hay respuesta, '+cons+'. '+DESC[0]+' '+ac+' 😢',
+      sal+'esto es urgente: '+as+blk+'\n\nDe lo contrario '+cons+'. '+DESC[1]+' '+ac+' 😢',
+      sal+'importante: '+as+'.'+lin+' Si hoy no hay respuesta, '+cons+'. '+DESC[2]+' '+ac+' 😢',
+      (n?n+', último':'Último')+' aviso: '+as+'.'+lin+' Si no lo atiendes hoy, '+cons+'. '+ac+' 😢',
+      (n?n+', último aviso:':'Último aviso:')+'\n• '+cap(as)+D2.map(d=>'\n• '+d).join('')+'\n• Si no hay respuesta, '+cons+'\n\n'+ac+' 😢'][k]}
   if(/ENTREGAD/.test(st))return pick([
     M(ped+' fue entregado ✅',null,'Gracias por tu compra. Si tienes alguna duda, escríbenos.'),
     M(ped+' ya fue entregado ✅',null,'Gracias por confiar en nosotros. Cualquier duda con el producto, aquí estamos.'),
@@ -1066,7 +1082,7 @@ function cpIA(id,fuente){
   w.innerHTML='<div style="background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:18px;width:100%;max-width:620px;padding:18px 20px">'+
    '<h3 style="margin:0 0 4px;font-size:19px">Mensaje para el cliente</h3><div class="small" style="margin-bottom:8px">Estado: <b>'+E(x.estado||'—')+'</b>'+(x.guia?' · guía '+E(x.guia):'')+'. Elige una de las 5 variaciones, edítala a mano o pídele a la IA que la mejore.</div>'+
    '<div style="background:#e7efe3;border-radius:14px;padding:12px;margin-bottom:8px"><div id="cp-v" style="background:#dcf8c6;color:#111;border-radius:12px 12px 12px 3px;padding:9px 11px;max-width:430px;font-size:14.5px;line-height:1.4;white-space:pre-wrap;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div><div class="small" style="margin-bottom:4px">Así lo verá tu cliente · puedes editarlo aquí:</div>'+
-   '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><span class="small">Variación:</span>'+[0,1,2,3,4].map(k=>'<button type="button" class="ghost cp-v" data-v="'+k+'" style="padding:4px 12px;font-size:13px;font-weight:700">'+(k+1)+'</button>').join('')+'<span class="small" style="margin-left:6px">Recordatorio:</span>'+[5,6].map(k=>'<button type="button" class="ghost cp-v" data-v="'+k+'" title="'+(k===5?'Recordatorio amable':'Último aviso, más directo')+'" style="padding:4px 12px;font-size:13px;font-weight:700">⏰ '+(k-4)+'</button>').join('')+'</div>'+
+   '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><span class="small">Variación:</span>'+[0,1,2,3,4].map(k=>'<button type="button" class="ghost cp-v" data-v="'+k+'" style="padding:4px 12px;font-size:13px;font-weight:700">'+(k+1)+'</button>').join('')+'<span class="small" style="margin-left:8px">Recordatorio 1 (amable):</span>'+[5,6,7,8,9].map(k=>'<button type="button" class="ghost cp-v" data-v="'+k+'" style="padding:4px 11px;font-size:13px;font-weight:700">'+(k-4)+'</button>').join('')+'<span class="small" style="margin-left:8px">Recordatorio 2 (último aviso):</span>'+[10,11,12,13,14].map(k=>'<button type="button" class="ghost cp-v" data-v="'+k+'" title="'+(k<13?'Avisa del descuento en el pago':'Sin mencionar el descuento')+'" style="padding:4px 11px;font-size:13px;font-weight:700">'+(k-9)+'</button>').join('')+'</div>'+
    '<textarea id="cp-t" rows="8" style="width:100%;box-sizing:border-box;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14.5px;line-height:1.45"></textarea>'+
    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'+['Más corto','Más cercano y amable','Más formal','Más claro, con pasos'].map(t=>'<button type="button" class="ghost cp-ch" style="padding:4px 10px;font-size:13px">'+t+'</button>').join('')+'</div>'+
    '<input id="cp-i" placeholder="Instrucción extra (opcional): ej. menciona que escribimos por WhatsApp" style="width:100%;box-sizing:border-box;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px">'+
