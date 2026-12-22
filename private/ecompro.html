@@ -798,7 +798,7 @@ a.gl{color:var(--cel);font-weight:700;text-decoration:underline dotted;text-unde
 <div class="ntp" id="nt-panel" role="dialog" aria-label="Avisos de ventas">
   <div class="nth"><b>Avisos de ventas</b><button type="button" id="nt-perm">Activar avisos del navegador</button><button type="button" id="nt-close" aria-label="Cerrar">✕</button></div>
   <div class="ntx" id="nt-pushrow"><button type="button" class="pri" id="nt-push">Recibir avisos en este celular</button><button type="button" id="nt-test" hidden>Probar aviso</button><button type="button" id="nt-off" hidden>Desactivar</button><button type="button" id="nt-snd">🔊 Sonido: sí</button><p id="nt-pmsg">En iPhone: primero toca Compartir → Añadir a pantalla de inicio y abre ECOMPRO desde ese ícono.</p></div>
-  <div class="ntf" id="nt-f"><button type="button" data-f="" aria-pressed="true">Todas</button><button type="button" data-f="gasto" aria-pressed="false">🔴 Sin ventas</button><button type="button" data-f="conv" aria-pressed="false">🟠 Costo alto</button><button type="button" data-f="ctr" aria-pressed="false">📉 CTR bajo</button><button type="button" data-f="res" aria-pressed="false">📊 Resúmenes</button></div>
+  <div class="ntf" id="nt-f"><button type="button" data-f="" aria-pressed="true">Todas</button><button type="button" data-f="apagar" aria-pressed="false">🛑 Apagar</button><button type="button" data-f="gasto" aria-pressed="false">🔴 Sin ventas</button><button type="button" data-f="conv" aria-pressed="false">🟠 Costo alto</button><button type="button" data-f="ctr" aria-pressed="false">📉 CTR bajo</button><button type="button" data-f="res" aria-pressed="false">📊 Resúmenes</button></div>
   <div class="ntl" id="nt-list"></div>
 </div>
 <div class="aip" id="ai-panel" role="dialog" aria-label="Asistente IA">
@@ -5249,8 +5249,8 @@ nav button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent)
   function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function hora(ts){var d=new Date(ts);return d.toLocaleString("es-GT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false})}
   var FIL="";
-  function kind(a){if(a.kind)return a.kind;var t=String(a.titulo||"");return /sin ventas/i.test(t)?"gasto":/conversaci/i.test(t)?"conv":/CTR/i.test(t)?"ctr":a.tipo==="alerta"?"gasto":"res"}
-  var KI={gasto:["🔴","Gasto sin ventas"],conv:["🟠","Costo por conversación alto"],ctr:["📉","CTR bajo"],res:["📊","Resumen"]};
+  function kind(a){if(a.kind)return a.kind;var t=String(a.titulo||"");return /apaga/i.test(t)?"apagar":/sin ventas/i.test(t)?"gasto":/conversaci/i.test(t)?"conv":/CTR/i.test(t)?"ctr":a.tipo==="alerta"?"gasto":"res"}
+  var KI={apagar:["🛑","Apagar anuncio"],gasto:["🔴","Gasto sin ventas"],conv:["🟠","Costo por conversación alto"],ctr:["📉","CTR bajo"],res:["📊","Resumen"]};
   function hace(ts){var m=Math.round((Date.now()-ts)/60000);return m<1?"ahora":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":hora(ts)}
   function fila(l,ad){
     var m=/^«(.+?)»:\s*(.*)$/.exec(l);if(!m)return '<div class="nr"><div class="nm"><span>'+esc(l)+'</span></div></div>';

@@ -4,16 +4,16 @@ self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim(
 self.addEventListener("push", function (e) {
   var d = {};
   try { d = e.data.json(); } catch (x) { d = { titulo: "ECOMPRO", texto: e.data ? e.data.text() : "" }; }
-  var alerta = d.tipo === "alerta";
+  var alerta = d.tipo === "alerta", apagar = d.kind === "apagar";
   e.waitUntil(Promise.all([
-    self.registration.showNotification((alerta ? "⚠ " : "") + (d.titulo || "ECOMPRO"), {
+    self.registration.showNotification((apagar ? "🛑 " : alerta ? "⚠ " : "") + (d.titulo || "ECOMPRO"), {
       body: d.texto || "",
       icon: "/icon-192.png",
       badge: "/icon-192.png",
-      tag: "ec-" + (d.id || Date.now()),
+      tag: (apagar ? "ec-apagar-" : "ec-") + (d.id || Date.now()),
       renotify: true,
       requireInteraction: alerta,
-      vibrate: alerta ? [400, 150, 400, 150, 700] : [200, 100, 200],
+      vibrate: apagar ? [900, 200, 900, 200, 900, 200, 1400] : alerta ? [400, 150, 400, 150, 700] : [200, 100, 200],
       data: { url: "/" }
     }),
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (l) {

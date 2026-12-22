@@ -65,6 +65,7 @@ async function enviar(aviso) {
   const payload = JSON.stringify({
     id: aviso.id || "",
     tipo: aviso.tipo === "alerta" ? "alerta" : "resumen",
+    kind: String(aviso.kind || "").slice(0, 20),
     titulo: String(aviso.titulo || "ECOMPRO").slice(0, 120),
     texto: String(aviso.texto || (aviso.lineas || []).slice(0, 3).join(" · ")).slice(0, 300),
   });

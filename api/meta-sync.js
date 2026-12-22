@@ -189,6 +189,7 @@ function dinero(v, cur, t) {
   return cur + " " + n;
 }
 // Alertas al celular (montos en la moneda de la cuenta, con su equivalente en soles/quetzales): anuncio ACTIVO con 8 gastados y 0 compras, costo por conversación mayor a 1 y CTR bajo.
+const LIM_APAGAR_Q = 30; // aviso aparte: anuncio ACTIVO que ya gastó 30 quetzales desde que se activó, para decidir si se apaga
 const LIM_GASTO = 8, LIM_CONV = 1, LIM_CTR = 0.8, MIN_IMP = 1000; // CTR de enlace por debajo de 0,8 % con al menos 1.000 impresiones
 async function alertar(cuentas) {
   const visto = {};
@@ -199,12 +200,17 @@ async function alertar(cuentas) {
   await Promise.all(Object.keys(cuentas).map(async (cid) => { MON[cid] = await monedaCta(cid); }));
   Object.keys(cuentas).forEach((cid) => {
     const L = cuentas[cid], cur = (MON[cid] && MON[cid].cur) || "GTQ";
-    const b = B[cid] = { A: [], AA: [], C: [], CA: [], R: [], RA: [] };
+    const b = B[cid] = { A: [], AA: [], C: [], CA: [], R: [], RA: [], P: [], PA: [] };
+    const limP = cur === "GTQ" ? LIM_APAGAR_Q : cur === "PEN" ? LIM_APAGAR_Q * t : 0;
     const activo = {};
     L.anuncios.forEach((a) => { if (a.estado === "ACTIVE") activo[a.id] = a.nombre; });
     (L.acum || []).forEach((x) => {
       const nom = activo[x.id];
       if (!nom) return;
+      if (limP > 0 && x.sp >= limP) {
+        const k = "P:" + x.id;
+        if (visto[k] === undefined || x.sp >= visto[k] + limP) { b.P.push("«" + nom + "»: gastó " + dinero(x.sp, cur, t) + " desde que se activó · " + (x.pu || 0) + (x.pu === 1 ? " compra" : " compras") + " · ¿lo apagas?"); b.PA.push({ id: x.id, cid }); upd.push(k, x.sp); }
+      }
       if (x.pu === 0 && x.sp >= LIM_GASTO) {
         const k = "A:" + x.id;
         if (visto[k] === undefined || x.sp >= visto[k] + 4) { b.A.push("«" + nom + "»: " + dinero(x.sp, cur, t) + " gastados, 0 compras"); b.AA.push({ id: x.id, cid }); upd.push(k, x.sp); }
@@ -222,6 +228,7 @@ async function alertar(cuentas) {
   const avisos = [];
   Object.keys(B).forEach((cid) => {
     const b = B[cid], cuenta = (MON[cid] && MON[cid].nombre) || ("Cuenta " + cid);
+    if (b.P.length) avisos.push({ kind: "apagar", cuenta, titulo: "Apaga: " + b.P.length + (b.P.length === 1 ? " anuncio ya gastó" : " anuncios ya gastaron") + " Q " + LIM_APAGAR_Q + " activos", lineas: b.P, ads: b.PA });
     if (b.A.length) avisos.push({ kind: "gasto", cuenta, titulo: "Meta: gasto sin ventas (" + b.A.length + ")", lineas: b.A, ads: b.AA });
     if (b.C.length) avisos.push({ kind: "conv", cuenta, titulo: "Meta: costo por conversación alto (" + b.C.length + ")", lineas: b.C, ads: b.CA });
     if (b.R.length) avisos.push({ kind: "ctr", cuenta, titulo: "Meta: CTR bajo, menos de 0,8 % (" + b.R.length + ")", lineas: b.R, ads: b.RA });
