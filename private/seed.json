@@ -25024,6 +25024,1426 @@
    ],
    "titulo": "Caza diaria 23 de diciembre",
    "veredicto": "Salieron 5 productos con filtros normales: 3 de bienestar (suero capilar Spectral, crema abdominal GoPure y gotas para oídos) y 2 de deporte y juguetería. Los suplementos más vendidos (alfa lipoico, maca, ácido úrico, berberina) están saturados en GT, y por eso quedaron fuera."
+  },
+  "2026-12-19": {
+   "date": "2026-12-19",
+   "fichas": [
+    {
+     "foto": "https://cdndropkiller.com/products/356ea28e-2277-4b31-94bf-b05e59929b62/751c6160d1de.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       135
+      ],
+      [
+       "Ventas 30d",
+       224
+      ],
+      [
+       "Total",
+       338
+      ],
+      [
+       "Stock",
+       2662
+      ],
+      [
+       "Costo Q",
+       55
+      ],
+      [
+       "PVP sug. Q",
+       150
+      ],
+      [
+       "Creado",
+       "2026-11-06"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=33230&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/356ea28e-2277-4b31-94bf-b05e59929b62"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=gomi+shilajit+30+bre"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=gomi+shilajit+30+bre"
+      }
+     ],
+     "n": 1,
+     "nombre": "Gomi shilajit 30 bre",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "73 de 100. Ventas de la fecha reconstruidas con el historial día por día de DropKiller."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q150)",
+         "Utilidad por pedido Q-14.7"
+        ],
+        [
+         "Oferta 2x a Q279",
+         "Utilidad por pedido Q31.2"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "laboratorio luna",
+         "ID 33230",
+         "stock 2662"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "3 anuncios activos en GT por palabra clave, contados hoy. No se miraron los anuncios uno por uno en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Amarillo: suplemento en gomitas, necesita registro sanitario; no prometer efectos médicos. Otra presentación de shilajit en cápsulas la vende american natural (ID 27368)."
+      }
+     ],
+     "tags": [
+      {
+       "c": "ok",
+       "t": "Bienestar"
+      },
+      {
+       "c": "am",
+       "t": "Amarillo: registro sanitario"
+      },
+      {
+       "c": "ok",
+       "t": "Casi sin anuncios en GT"
+      },
+      {
+       "c": "ok",
+       "t": "Margen: viable"
+      }
+     ],
+     "v": "135 unidades en 7 días, 224 en 30 y 338 en total al 19 de dic, con un solo proveedor y stock de 2662. 3 anuncios activos en GT hoy por palabra clave. Bienestar: se prueba primero."
+    },
+    {
+     "foto": "https://cdndropkiller.com/products/05d329fe-8c2c-4883-aaf2-4307c4108f03/13248b89ce7a.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       83
+      ],
+      [
+       "Ventas 30d",
+       520
+      ],
+      [
+       "Total",
+       595
+      ],
+      [
+       "Stock",
+       1412
+      ],
+      [
+       "Costo Q",
+       56
+      ],
+      [
+       "PVP sug. Q",
+       110
+      ],
+      [
+       "Creado",
+       "2026-11-01"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=32275&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/05d329fe-8c2c-4883-aaf2-4307c4108f03"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=fem+probiotics+gummies"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=fem+probiotics+gummies"
+      }
+     ],
+     "n": 2,
+     "nombre": "Fem probiotics gummies",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "73 de 100. Ventas de la fecha reconstruidas con el historial día por día de DropKiller."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q110)",
+         "Utilidad por pedido Q-40.1"
+        ],
+        [
+         "Oferta 2x a Q289",
+         "Utilidad por pedido Q36.2"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "sicommer lab gt",
+         "ID 32275",
+         "stock 1412"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "10 anuncios activos en GT por palabra clave, contados hoy. No se miraron los anuncios uno por uno en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Amarillo: suplemento, necesita registro sanitario; cuidar el texto de salud íntima en Meta. 7 días en baja (83 contra 520 en 30)."
+      }
+     ],
+     "tags": [
+      {
+       "c": "ok",
+       "t": "Bienestar"
+      },
+      {
+       "c": "am",
+       "t": "Amarillo: registro sanitario"
+      },
+      {
+       "c": "ok",
+       "t": "10 anuncios en GT"
+      },
+      {
+       "c": "ok",
+       "t": "Margen: viable"
+      }
+     ],
+     "v": "83 unidades en 7 días, 520 en 30 y 595 en total al 19 de dic, con un solo proveedor y stock de 1412. 10 anuncios activos en GT hoy por palabra clave. Bienestar: se prueba primero."
+    },
+    {
+     "foto": "https://cdndropkiller.com/products/19a4ad15-3a7c-489e-bd6d-9f39e96afa17/7c871502e737.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       144
+      ],
+      [
+       "Ventas 30d",
+       606
+      ],
+      [
+       "Total",
+       606
+      ],
+      [
+       "Stock",
+       346
+      ],
+      [
+       "Costo Q",
+       80
+      ],
+      [
+       "PVP sug. Q",
+       90
+      ],
+      [
+       "Creado",
+       "2026-11-23"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=33591&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/19a4ad15-3a7c-489e-bd6d-9f39e96afa17"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=max+calm"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=max+calm"
+      }
+     ],
+     "n": 3,
+     "nombre": "Max calm",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "67 de 100. Ventas de la fecha reconstruidas con el historial día por día de DropKiller."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q90)",
+         "Utilidad por pedido Q-67.4"
+        ],
+        [
+         "Oferta 2x a Q409",
+         "Utilidad por pedido Q80.8"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "distribuciones linea verde",
+         "ID 33591",
+         "stock 346"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "31 anuncios activos en GT por palabra clave, contados hoy. No se miraron los anuncios uno por uno en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Amarillo: no se confirmó el tipo de producto (DropKiller lo marca belleza); costo 80 con sugerido 90 deja poco margen. Stock de 346 bajando unas 15 al día."
+      }
+     ],
+     "tags": [
+      {
+       "c": "am",
+       "t": "Amarillo: sin confirmar qué es"
+      },
+      {
+       "c": "ro",
+       "t": "Stock bajo"
+      },
+      {
+       "c": "ok",
+       "t": "Margen: viable"
+      }
+     ],
+     "v": "144 unidades en 7 días, 606 en 30 y 606 en total al 19 de dic, con un solo proveedor y stock de 346. 31 anuncios activos en GT hoy por palabra clave."
+    },
+    {
+     "foto": "https://cdndropkiller.com/products/a0b62dd4-3c56-4eb1-a74a-dbb0b226024c/e371580e8c1b.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       82
+      ],
+      [
+       "Ventas 30d",
+       280
+      ],
+      [
+       "Total",
+       280
+      ],
+      [
+       "Stock",
+       713
+      ],
+      [
+       "Costo Q",
+       128
+      ],
+      [
+       "PVP sug. Q",
+       150
+      ],
+      [
+       "Creado",
+       "2026-11-26"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=33650&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/a0b62dd4-3c56-4eb1-a74a-dbb0b226024c"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=olla+freidora+japonesa+con+termometro"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=olla+freidora+japonesa+con+termometro"
+      }
+     ],
+     "n": 4,
+     "nombre": "Olla freidora japonesa con termometro",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "60 de 100. Ventas de la fecha reconstruidas con el historial día por día de DropKiller."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q150)",
+         "Utilidad por pedido Q-59.9"
+        ],
+        [
+         "Oferta 2x a Q649",
+         "Utilidad por pedido Q170.1"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "distribuidora rocke feller",
+         "ID 33650",
+         "stock 713"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "27 anuncios activos en GT por palabra clave, contados hoy. No se miraron los anuncios uno por uno en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Bajo: utensilio de cocina sin marca. Costo alto (Q128) con sugerido 150: margen casi nulo al precio sugerido."
+      }
+     ],
+     "tags": [
+      {
+       "c": "gr",
+       "t": "27 anuncios en GT"
+      },
+      {
+       "c": "ok",
+       "t": "Margen: viable"
+      }
+     ],
+     "v": "82 unidades en 7 días, 280 en 30 y 280 en total al 19 de dic, con un solo proveedor y stock de 713. 27 anuncios activos en GT hoy por palabra clave."
+    },
+    {
+     "foto": "https://cdndropkiller.com/products/53b9ee8b-a505-4b67-8ab2-e4b5961b1409/ebb813532c63.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       143
+      ],
+      [
+       "Ventas 30d",
+       159
+      ],
+      [
+       "Total",
+       159
+      ],
+      [
+       "Stock",
+       10335
+      ],
+      [
+       "Costo Q",
+       55
+      ],
+      [
+       "PVP sug. Q",
+       100
+      ],
+      [
+       "Creado",
+       "2026-11-24"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=34063&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/53b9ee8b-a505-4b67-8ab2-e4b5961b1409"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=brazier+acanelado+7"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=brazier+acanelado+7"
+      }
+     ],
+     "n": 5,
+     "nombre": "Brazier acanelado 7",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "67 de 100. Ventas de la fecha reconstruidas con el historial día por día de DropKiller."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q100)",
+         "Utilidad por pedido Q-45.7"
+        ],
+        [
+         "Oferta 2x a Q279",
+         "Utilidad por pedido Q31.2"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "chicas empire fajas",
+         "ID 34063",
+         "stock 10335"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "0 anuncios activos en GT por palabra clave, contados hoy. No se miraron los anuncios uno por uno en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Bajo: ropa sin marca. Con 0 anuncios en GT, cuidado: nadie lo anuncia o ya lo probaron. Arranque de 25 días."
+      }
+     ],
+     "tags": [
+      {
+       "c": "ok",
+       "t": "0 anuncios en GT"
+      },
+      {
+       "c": "ok",
+       "t": "Margen: viable"
+      }
+     ],
+     "v": "143 unidades en 7 días, 159 en 30 y 159 en total al 19 de dic, con un solo proveedor y stock de 10335. 0 anuncios activos en GT hoy por palabra clave."
+    }
+   ],
+   "nota": "Corrida de una fecha pasada: las ventas de 7 días, 30 días y totales se reconstruyeron con el historial día por día de DropKiller al 19 de dic; la competencia (anuncios en GT por palabra clave) se contó hoy, 23 de dic, no en esa fecha. Solo se evaluó una lista de unos 30 productos de la cosecha actual, así que pueden faltar productos que vendían ese día y hoy ya no. No se miraron los anuncios uno por uno ni se verificó en la biblioteca de Meta. Amazon y AliExpress quedan como enlaces, sin verificar.",
+   "planb": false,
+   "planc": false,
+   "resumen": "Se evaluaron unos 30 productos de la cosecha; 14 cumplen ventas entre 50 y 800 en 7 días, 30 días y totales al 19 de dic, stock de 80 o más, creados en 2026 y máximo 90 días. Lo que más recortó fue la saturación en suplementos. Hay 5 productos normales, sin Plan B ni Plan C.",
+   "revisar": "Perfumes Diego Store (252 ventas en 7 días, creado el 15 de dic) cumple ventas pero no se revisó su competencia. Max calm: confirmar qué es antes de pautar.",
+   "source": "ia",
+   "sub": "GT · Dropi · hasta 90 días · ventas 50 a 800",
+   "tabla": [
+    {
+     "c": "f",
+     "ct": "2026-11-06",
+     "n": "gomi shilajit 30 bre",
+     "r": "Finalista",
+     "s": "ID 33230 · laboratorio luna",
+     "st": 2662,
+     "v": "135 / 224 / 338"
+    },
+    {
+     "c": "f",
+     "ct": "2026-11-01",
+     "n": "fem probiotics gummies",
+     "r": "Finalista",
+     "s": "ID 32275 · sicommer lab gt",
+     "st": 1412,
+     "v": "83 / 520 / 595"
+    },
+    {
+     "c": "f",
+     "ct": "2026-11-23",
+     "n": "max calm",
+     "r": "Finalista",
+     "s": "ID 33591 · distribuciones linea verde",
+     "st": 346,
+     "v": "144 / 606 / 606"
+    },
+    {
+     "c": "f",
+     "ct": "2026-11-26",
+     "n": "olla freidora japonesa con termometro",
+     "r": "Finalista",
+     "s": "ID 33650 · distribuidora rocke feller",
+     "st": 713,
+     "v": "82 / 280 / 280"
+    },
+    {
+     "c": "f",
+     "ct": "2026-11-24",
+     "n": "brazier acanelado 7",
+     "r": "Finalista",
+     "s": "ID 34063 · chicas empire fajas",
+     "st": 10335,
+     "v": "143 / 159 / 159"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-07",
+     "n": "Nattokinase 90 cápsulas",
+     "r": "Descartado: 3 proveedores del mismo producto (nibresma, natural labs organic y almafit)",
+     "s": "ID 33276 · nibresma",
+     "st": 683,
+     "v": "104 / 287 / 293"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-15",
+     "n": "Perfume YCZ con feromonas activas",
+     "r": "Descartado: perfumes con feromonas, 53 anuncios en GT (saturado)",
+     "s": "ID 33592 · altamira",
+     "st": 5565,
+     "v": "158 / 217 / 255"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-18",
+     "n": "Combo 2x linfático maya",
+     "r": "Descartado: drenaje linfático maya, 72 anuncios en GT (saturado)",
+     "s": "ID 33776 · natural labs organic",
+     "st": 4658,
+     "v": "146 / 344 / 344"
+    },
+    {
+     "c": "d",
+     "ct": "2026-10-24",
+     "n": "Batana oil shampoo 300 ml",
+     "r": "Descartado: ventas totales de 880 ese día, sobre el máximo de 800",
+     "s": "ID 30484 · —",
+     "st": 1643,
+     "v": "169 / 522 / 880"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-26",
+     "n": "4 blusas Time and Tru",
+     "r": "Descartado: solo 38 ventas en 7 días ese día, bajo el mínimo de 50",
+     "s": "ID 34160 · laurean by seong woo",
+     "st": 9267,
+     "v": "38 / 242 / 242"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-15",
+     "n": "Perfumes Diego Store",
+     "r": "Cumple ventas; competencia no revisada en esta corrida",
+     "s": "ID 34956 · importadora el mayorista",
+     "st": 733,
+     "v": "252 / 252 / 252"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-06",
+     "n": "Safebone 60 cápsulas",
+     "r": "Descartado: safebone, 49 anuncios en GT (alto)",
+     "s": "ID 33224 · vitalcom",
+     "st": 3106,
+     "v": "54 / 87 / 118"
+    },
+    {
+     "c": "d",
+     "ct": "2026-10-23",
+     "n": "Multi collagen peptides 2 lb",
+     "r": "Descartado: colágeno, 65 anuncios en GT (saturado)",
+     "s": "ID 28172 · prana",
+     "st": 837,
+     "v": "151 / 163 / 163"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-25",
+     "n": "Creatina Wellah 303 g",
+     "r": "Descartado: creatina, 240 anuncios en GT (saturado)",
+     "s": "ID 34111 · vitalcom",
+     "st": 1229,
+     "v": "82 / 94 / 94"
+    }
+   ],
+   "titulo": "Caza diaria 19 de diciembre (sábado)",
+   "veredicto": "Salieron 5 productos con filtros normales, 2 de bienestar (gomitas de shilajit con apenas 3 anuncios en GT y gomitas probióticas con 10), más Max calm, una olla freidora y un brasier. Los suplementos más vendidos ese día (nattokinasa, feromonas, drenaje linfático, colágeno, creatina) están saturados o tienen 3 proveedores."
+  },
+  "2026-12-21": {
+   "date": "2026-12-21",
+   "fichas": [
+    {
+     "foto": "https://cdndropkiller.com/products/4d1e6c51-a1a1-485d-b2da-a56be794e254/e13a78c73db5.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       88
+      ],
+      [
+       "Ventas 30d",
+       211
+      ],
+      [
+       "Total",
+       211
+      ],
+      [
+       "Stock",
+       185
+      ],
+      [
+       "Costo Q",
+       165
+      ],
+      [
+       "PVP sug. Q",
+       250
+      ],
+      [
+       "Creado",
+       "2026-12-09"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=34725&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/4d1e6c51-a1a1-485d-b2da-a56be794e254"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=set+de+ollas+blancas"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=set+de+ollas+blancas"
+      }
+     ],
+     "n": 1,
+     "nombre": "Set de ollas blancas",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "60 de 100. Ventas de la fecha reconstruidas con el historial día por día de DropKiller."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q250)",
+         "Utilidad por pedido Q-20.9"
+        ],
+        [
+         "Oferta 2x a Q829",
+         "Utilidad por pedido Q235.8"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "grupo luna",
+         "ID 34725",
+         "stock 185"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "22 anuncios activos en GT por palabra clave, contados hoy. No se miraron los anuncios uno por uno en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Bajo: menaje sin marca. Stock de 185 bajando unas 12 al día; costo alto (Q165)."
+      }
+     ],
+     "tags": [
+      {
+       "c": "ro",
+       "t": "Stock bajo"
+      },
+      {
+       "c": "gr",
+       "t": "22 anuncios en GT"
+      },
+      {
+       "c": "ok",
+       "t": "Margen: viable"
+      }
+     ],
+     "v": "88 unidades en 7 días, 211 en 30 y 211 en total al 21 de dic, con un solo proveedor y stock de 185. 22 anuncios activos en GT hoy por palabra clave."
+    },
+    {
+     "foto": "https://cdndropkiller.com/products/1c70e151-9d93-4d17-be98-dc4358f0888a/77439a0822d8.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       102
+      ],
+      [
+       "Ventas 30d",
+       277
+      ],
+      [
+       "Total",
+       277
+      ],
+      [
+       "Stock",
+       723
+      ],
+      [
+       "Costo Q",
+       105
+      ],
+      [
+       "PVP sug. Q",
+       150
+      ],
+      [
+       "Creado",
+       "2026-12-01"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=34401&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/1c70e151-9d93-4d17-be98-dc4358f0888a"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=bocina+mini+reloj+hombre"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=bocina+mini+reloj+hombre"
+      }
+     ],
+     "n": 2,
+     "nombre": "Bocina mini+reloj hombre",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "67 de 100. Ventas de la fecha reconstruidas con el historial día por día de DropKiller."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q150)",
+         "Utilidad por pedido Q-45.7"
+        ],
+        [
+         "Oferta 2x a Q529",
+         "Utilidad por pedido Q124.2"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "grupo luna",
+         "ID 34401",
+         "stock 723"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "0 anuncios activos en GT por palabra clave, contados hoy. No se miraron los anuncios uno por uno en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Medio: electrónico sin marca, devoluciones por falla. Con 0 anuncios por palabra clave, puede que nadie lo anuncie o que el nombre difiera."
+      }
+     ],
+     "tags": [
+      {
+       "c": "ok",
+       "t": "0 anuncios en GT"
+      },
+      {
+       "c": "ok",
+       "t": "Margen: viable"
+      }
+     ],
+     "v": "102 unidades en 7 días, 277 en 30 y 277 en total al 21 de dic, con un solo proveedor y stock de 723. 0 anuncios activos en GT hoy por palabra clave."
+    },
+    {
+     "foto": "https://cdndropkiller.com/products/6602178d-3ad7-4ea1-bd71-a4af203e7738/21a54b4e3992.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       70
+      ],
+      [
+       "Ventas 30d",
+       280
+      ],
+      [
+       "Total",
+       280
+      ],
+      [
+       "Stock",
+       9229
+      ],
+      [
+       "Costo Q",
+       27.5
+      ],
+      [
+       "PVP sug. Q",
+       189
+      ],
+      [
+       "Creado",
+       "2026-11-26"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=34160&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/6602178d-3ad7-4ea1-bd71-a4af203e7738"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=4+blusas+time+and+tru+essentials+x+110"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=4+blusas+time+and+tru+essentials+x+110"
+      }
+     ],
+     "n": 3,
+     "nombre": "4 blusas time and tru essentials x 110",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "60 de 100. Ventas de la fecha reconstruidas con el historial día por día de DropKiller."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q189)",
+         "Utilidad por pedido Q26.6"
+        ],
+        [
+         "Oferta 2x a Q139",
+         "Utilidad por pedido Q-21.5"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "laurean by seong woo",
+         "ID 34160",
+         "stock 9229"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "16 anuncios activos en GT por palabra clave, contados hoy. No se miraron los anuncios uno por uno en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Medio: el nombre Time and Tru es una marca registrada; Meta puede tumbar anuncios. El costo de DropKiller (Q27,5 por 4 blusas) parece bajo: verificar en Dropi."
+      }
+     ],
+     "tags": [
+      {
+       "c": "gr",
+       "t": "16 anuncios en GT"
+      },
+      {
+       "c": "ro",
+       "t": "Margen: no cierra"
+      }
+     ],
+     "v": "70 unidades en 7 días, 280 en 30 y 280 en total al 21 de dic, con un solo proveedor y stock de 9229. 16 anuncios activos en GT hoy por palabra clave."
+    },
+    {
+     "foto": "https://cdndropkiller.com/products/4d108f15-a88e-407c-ad7d-6911e38db261/d2275719f8a9.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       64
+      ],
+      [
+       "Ventas 30d",
+       114
+      ],
+      [
+       "Total",
+       114
+      ],
+      [
+       "Stock",
+       386
+      ],
+      [
+       "Costo Q",
+       65
+      ],
+      [
+       "PVP sug. Q",
+       150
+      ],
+      [
+       "Creado",
+       "2026-12-06"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=34597&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/4d108f15-a88e-407c-ad7d-6911e38db261"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=telescopio"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=telescopio"
+      }
+     ],
+     "n": 4,
+     "nombre": "Telescopio",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "60 de 100. Ventas de la fecha reconstruidas con el historial día por día de DropKiller."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q150)",
+         "Utilidad por pedido Q-20.9"
+        ],
+        [
+         "Oferta 2x a Q329",
+         "Utilidad por pedido Q49.8"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "grupo luna",
+         "ID 34597",
+         "stock 386"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "22 anuncios activos en GT por palabra clave, contados hoy. No se miraron los anuncios uno por uno en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Bajo: producto sin marca. Regalo de temporada: baja después de navidad."
+      }
+     ],
+     "tags": [
+      {
+       "c": "gr",
+       "t": "22 anuncios en GT"
+      },
+      {
+       "c": "ok",
+       "t": "Margen: viable"
+      }
+     ],
+     "v": "64 unidades en 7 días, 114 en 30 y 114 en total al 21 de dic, con un solo proveedor y stock de 386. 22 anuncios activos en GT hoy por palabra clave."
+    },
+    {
+     "foto": "https://cdndropkiller.com/products/5a2c52c8-b004-4b86-b7c7-60b3d2a234e5/6f98372aa57a.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       91
+      ],
+      [
+       "Ventas 30d",
+       91
+      ],
+      [
+       "Total",
+       91
+      ],
+      [
+       "Stock",
+       309
+      ],
+      [
+       "Costo Q",
+       95
+      ],
+      [
+       "PVP sug. Q",
+       180
+      ],
+      [
+       "Creado",
+       "2026-12-16"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=34975&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/5a2c52c8-b004-4b86-b7c7-60b3d2a234e5"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=magicbook+kids+libro+interactivo"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=magicbook+kids+libro+interactivo"
+      }
+     ],
+     "n": 5,
+     "nombre": "Magicbook kids libro interactivo",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "60 de 100. Ventas de la fecha reconstruidas con el historial día por día de DropKiller."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q180)",
+         "Utilidad por pedido Q-20.9"
+        ],
+        [
+         "Oferta 2x a Q479",
+         "Utilidad por pedido Q105.6"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "digital gt",
+         "ID 34975",
+         "stock 309"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "17 anuncios activos en GT por palabra clave, contados hoy. No se miraron los anuncios uno por uno en esta corrida."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Bajo: producto sin marca. Muy nuevo (5 días): las ventas pueden ser un pico de lanzamiento."
+      }
+     ],
+     "tags": [
+      {
+       "c": "am",
+       "t": "Arranque de 5 días"
+      },
+      {
+       "c": "gr",
+       "t": "17 anuncios en GT"
+      },
+      {
+       "c": "ok",
+       "t": "Margen: viable"
+      }
+     ],
+     "v": "91 unidades en 7 días, 91 en 30 y 91 en total al 21 de dic, con un solo proveedor y stock de 309. 17 anuncios activos en GT hoy por palabra clave."
+    }
+   ],
+   "nota": "Corrida de una fecha pasada: las ventas de 7 días, 30 días y totales se reconstruyeron con el historial día por día de DropKiller al 21 de dic; la competencia (anuncios en GT por palabra clave) se contó hoy, 23 de dic, no en esa fecha. Solo se evaluó una lista de unos 30 productos de la cosecha actual, así que pueden faltar productos que vendían ese día y hoy ya no. No se miraron los anuncios uno por uno ni se verificó en la biblioteca de Meta. Amazon y AliExpress quedan como enlaces, sin verificar.",
+   "planb": false,
+   "planc": false,
+   "resumen": "Se evaluaron unos 30 productos de la cosecha; 13 cumplen ventas entre 50 y 800 al 21 de dic, stock de 80 o más, creados en 2026 y máximo 90 días, sin repetir los del sábado 19. Hay 5 productos normales, sin Plan B ni Plan C.",
+   "revisar": "4 blusas Time and Tru: el nombre es marca registrada y el costo de DropKiller parece bajo, verificarlos antes de pautar. Bocina mini con reloj: 0 anuncios por palabra clave, confirmar con otro nombre.",
+   "source": "ia",
+   "sub": "GT · Dropi · hasta 90 días · ventas 50 a 800",
+   "tabla": [
+    {
+     "c": "f",
+     "ct": "2026-12-09",
+     "n": "set de ollas blancas",
+     "r": "Finalista",
+     "s": "ID 34725 · grupo luna",
+     "st": 185,
+     "v": "88 / 211 / 211"
+    },
+    {
+     "c": "f",
+     "ct": "2026-12-01",
+     "n": "bocina mini+reloj hombre",
+     "r": "Finalista",
+     "s": "ID 34401 · grupo luna",
+     "st": 723,
+     "v": "102 / 277 / 277"
+    },
+    {
+     "c": "f",
+     "ct": "2026-11-26",
+     "n": "4 blusas time and tru essentials x 110",
+     "r": "Finalista",
+     "s": "ID 34160 · laurean by seong woo",
+     "st": 9229,
+     "v": "70 / 280 / 280"
+    },
+    {
+     "c": "f",
+     "ct": "2026-12-06",
+     "n": "telescopio",
+     "r": "Finalista",
+     "s": "ID 34597 · grupo luna",
+     "st": 386,
+     "v": "64 / 114 / 114"
+    },
+    {
+     "c": "f",
+     "ct": "2026-12-16",
+     "n": "magicbook kids libro interactivo",
+     "r": "Finalista",
+     "s": "ID 34975 · digital gt",
+     "st": 309,
+     "v": "91 / 91 / 91"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-06",
+     "n": "Gomi shilajit 30 bre",
+     "r": "Salió el sábado 19 de dic (no se repite)",
+     "s": "ID 33230 · laboratorio luna",
+     "st": 2661,
+     "v": "120 / 224 / 339"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-01",
+     "n": "Fem probiotics gummies",
+     "r": "Salió el sábado 19 de dic (no se repite)",
+     "s": "ID 32275 · sicommer lab gt",
+     "st": 1401,
+     "v": "80 / 517 / 608"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-23",
+     "n": "Max calm",
+     "r": "Salió el sábado 19 de dic (no se repite)",
+     "s": "ID 33591 · distribuciones linea verde",
+     "st": 317,
+     "v": "123 / 635 / 635"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-26",
+     "n": "Olla freidora japonesa con termómetro",
+     "r": "Salió el sábado 19 de dic (no se repite)",
+     "s": "ID 33650 · distribuidora rocke feller",
+     "st": 695,
+     "v": "71 / 298 / 298"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-24",
+     "n": "Brazier acanelado 7",
+     "r": "Salió el sábado 19 de dic (no se repite)",
+     "s": "ID 34063 · chicas empire fajas",
+     "st": 10293,
+     "v": "164 / 201 / 201"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-07",
+     "n": "Nattokinase 90 cápsulas",
+     "r": "Descartado: 3 proveedores del mismo producto",
+     "s": "ID 33276 · nibresma",
+     "st": 683,
+     "v": "104 / 287 / 293"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-15",
+     "n": "Perfume YCZ con feromonas activas",
+     "r": "Descartado: perfumes con feromonas, 53 anuncios en GT (saturado)",
+     "s": "ID 33592 · altamira",
+     "st": 5441,
+     "v": "275 / 338 / 379"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-18",
+     "n": "Combo 2x linfático maya",
+     "r": "Descartado: drenaje linfático maya, 72 anuncios en GT (saturado)",
+     "s": "ID 33776 · natural labs organic",
+     "st": 4656,
+     "v": "99 / 316 / 347"
+    },
+    {
+     "c": "d",
+     "ct": "2026-10-24",
+     "n": "Batana oil shampoo 300 ml",
+     "r": "Descartado: ventas totales de 941 ese día, sobre el máximo de 800",
+     "s": "ID 30484 · —",
+     "st": 1582,
+     "v": "184 / 552 / 941"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-06",
+     "n": "Safebone 60 cápsulas",
+     "r": "Descartado: safebone, 49 anuncios en GT (alto)",
+     "s": "ID 33224 · vitalcom",
+     "st": 3018,
+     "v": "133 / 165 / 206"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-25",
+     "n": "Creatina Wellah 303 g",
+     "r": "Descartado: creatina, 240 anuncios en GT (saturado)",
+     "s": "ID 34111 · vitalcom",
+     "st": 1222,
+     "v": "76 / 101 / 101"
+    }
+   ],
+   "titulo": "Caza diaria 21 de diciembre (lunes)",
+   "veredicto": "Salieron 5 productos con filtros normales, ninguno de bienestar: los suplementos que vendían ese día están saturados, tienen 3 proveedores o ya habían salido el sábado. Los cinco son de hogar, tecnología, moda, regalo de navidad y juguetería, con 0 a 22 anuncios activos en GT."
   }
  },
  "settings": {
@@ -36815,6 +38235,586 @@
      "ver": "https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=ALL&id=1187304513728215"
     }
    ]
+  },
+  "2026-12-19_1": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 3,
+   "anWA": 0,
+   "angle": "Gomitas de shilajit para energía y vitalidad diaria, en presentación fácil de tomar.",
+   "cats": "salud-bienestar",
+   "competition": "3 anuncios activos en GT por palabra clave, contados hoy (23 dic), no en la fecha de la caza.",
+   "costo": 55,
+   "ct": "2026-11-06",
+   "date": "2026-12-19",
+   "dk": "https://app.dropkiller.com/dashboard/products/356ea28e-2277-4b31-94bf-b05e59929b62",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=33230&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/356ea28e-2277-4b31-94bf-b05e59929b62/751c6160d1de.webp",
+   "imgs": [],
+   "name": "Gomi shilajit 30 bre",
+   "oferta": {
+    "precio": 279,
+    "u": 2
+   },
+   "provider": "laboratorio luna",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 55,
+     "ct": "2026-11-06",
+     "id": "33230",
+     "nombre": "gomi shilajit 30 bre",
+     "prov": "laboratorio luna",
+     "stock": 2662,
+     "tv": 338,
+     "v30": 224,
+     "v7": 135
+    }
+   ],
+   "pvp": 150,
+   "rank": 1,
+   "risk": "Amarillo: suplemento en gomitas, necesita registro sanitario; no prometer efectos médicos. Otra presentación de shilajit en cápsulas la vende american natural (ID 27368).",
+   "score": 73,
+   "scores": {
+    "competencia": 10,
+    "demanda": 7,
+    "margen": 6,
+    "riesgo": 6,
+    "traccion": 7
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 2662,
+   "tiendas": [],
+   "tv": 338,
+   "v30": 224,
+   "v7": 135,
+   "verdict": "135 unidades en 7 días, 224 en 30 y 338 en total al 19 de dic, con un solo proveedor y stock de 2662. 3 anuncios activos en GT hoy por palabra clave. Bienestar: se prueba primero.",
+   "verificado": true,
+   "vids": []
+  },
+  "2026-12-19_2": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 10,
+   "anWA": 0,
+   "angle": "Gomitas probióticas para la salud íntima y digestiva de la mujer.",
+   "cats": "salud-bienestar",
+   "competition": "10 anuncios activos en GT por palabra clave, contados hoy (23 dic), no en la fecha de la caza.",
+   "costo": 56,
+   "ct": "2026-11-01",
+   "date": "2026-12-19",
+   "dk": "https://app.dropkiller.com/dashboard/products/05d329fe-8c2c-4883-aaf2-4307c4108f03",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=32275&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/05d329fe-8c2c-4883-aaf2-4307c4108f03/13248b89ce7a.webp",
+   "imgs": [],
+   "name": "Fem probiotics gummies",
+   "oferta": {
+    "precio": 289,
+    "u": 2
+   },
+   "provider": "sicommer lab gt",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 56,
+     "ct": "2026-11-01",
+     "id": "32275",
+     "nombre": "fem probiotics gummies",
+     "prov": "sicommer lab gt",
+     "stock": 1412,
+     "tv": 595,
+     "v30": 520,
+     "v7": 83
+    }
+   ],
+   "pvp": 110,
+   "rank": 2,
+   "risk": "Amarillo: suplemento, necesita registro sanitario; cuidar el texto de salud íntima en Meta. 7 días en baja (83 contra 520 en 30).",
+   "score": 73,
+   "scores": {
+    "competencia": 8,
+    "demanda": 7,
+    "margen": 7,
+    "riesgo": 6,
+    "traccion": 7
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 1412,
+   "tiendas": [],
+   "tv": 595,
+   "v30": 520,
+   "v7": 83,
+   "verdict": "83 unidades en 7 días, 520 en 30 y 595 en total al 19 de dic, con un solo proveedor y stock de 1412. 10 anuncios activos en GT hoy por palabra clave. Bienestar: se prueba primero.",
+   "verificado": true,
+   "vids": []
+  },
+  "2026-12-19_3": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 31,
+   "anWA": 0,
+   "angle": "Producto de bienestar de nombre \"Max Calm\": no se revisó qué promete; mirar la ficha del proveedor antes de pautar.",
+   "cats": "belleza",
+   "competition": "31 anuncios activos en GT por palabra clave, contados hoy (23 dic), no en la fecha de la caza.",
+   "costo": 80,
+   "ct": "2026-11-23",
+   "date": "2026-12-19",
+   "dk": "https://app.dropkiller.com/dashboard/products/19a4ad15-3a7c-489e-bd6d-9f39e96afa17",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=33591&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/19a4ad15-3a7c-489e-bd6d-9f39e96afa17/7c871502e737.webp",
+   "imgs": [],
+   "name": "Max calm",
+   "oferta": {
+    "precio": 409,
+    "u": 2
+   },
+   "provider": "distribuciones linea verde",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 80,
+     "ct": "2026-11-23",
+     "id": "33591",
+     "nombre": "max calm",
+     "prov": "distribuciones linea verde",
+     "stock": 346,
+     "tv": 606,
+     "v30": 606,
+     "v7": 144
+    }
+   ],
+   "pvp": 90,
+   "rank": 3,
+   "risk": "Amarillo: no se confirmó el tipo de producto (DropKiller lo marca belleza); costo 80 con sugerido 90 deja poco margen. Stock de 346 bajando unas 15 al día.",
+   "score": 67,
+   "scores": {
+    "competencia": 6,
+    "demanda": 8,
+    "margen": 3,
+    "riesgo": 5,
+    "traccion": 8
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 346,
+   "tiendas": [],
+   "tv": 606,
+   "v30": 606,
+   "v7": 144,
+   "verdict": "144 unidades en 7 días, 606 en 30 y 606 en total al 19 de dic, con un solo proveedor y stock de 346. 31 anuncios activos en GT hoy por palabra clave.",
+   "verificado": false,
+   "vids": []
+  },
+  "2026-12-19_4": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 27,
+   "anWA": 0,
+   "angle": "Olla freidora japonesa con termómetro: cocinar y freír con control de temperatura.",
+   "cats": "cocina",
+   "competition": "27 anuncios activos en GT por palabra clave, contados hoy (23 dic), no en la fecha de la caza.",
+   "costo": 128,
+   "ct": "2026-11-26",
+   "date": "2026-12-19",
+   "dk": "https://app.dropkiller.com/dashboard/products/a0b62dd4-3c56-4eb1-a74a-dbb0b226024c",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=33650&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/a0b62dd4-3c56-4eb1-a74a-dbb0b226024c/e371580e8c1b.webp",
+   "imgs": [],
+   "name": "Olla freidora japonesa con termometro",
+   "oferta": {
+    "precio": 649,
+    "u": 2
+   },
+   "provider": "distribuidora rocke feller",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 128,
+     "ct": "2026-11-26",
+     "id": "33650",
+     "nombre": "olla freidora japonesa con termometro",
+     "prov": "distribuidora rocke feller",
+     "stock": 713,
+     "tv": 280,
+     "v30": 280,
+     "v7": 82
+    }
+   ],
+   "pvp": 150,
+   "rank": 4,
+   "risk": "Bajo: utensilio de cocina sin marca. Costo alto (Q128) con sugerido 150: margen casi nulo al precio sugerido.",
+   "score": 60,
+   "scores": {
+    "competencia": 6,
+    "demanda": 6,
+    "margen": 3,
+    "riesgo": 9,
+    "traccion": 7
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 713,
+   "tiendas": [],
+   "tv": 280,
+   "v30": 280,
+   "v7": 82,
+   "verdict": "82 unidades en 7 días, 280 en 30 y 280 en total al 19 de dic, con un solo proveedor y stock de 713. 27 anuncios activos en GT hoy por palabra clave.",
+   "verificado": false,
+   "vids": []
+  },
+  "2026-12-19_5": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 0,
+   "anWA": 0,
+   "angle": "Brasier acanelado con fajas \"chicas empire\": prenda de uso diario con oferta por pack.",
+   "cats": "moda-ropa",
+   "competition": "0 anuncios activos en GT por palabra clave, contados hoy (23 dic), no en la fecha de la caza.",
+   "costo": 55,
+   "ct": "2026-11-24",
+   "date": "2026-12-19",
+   "dk": "https://app.dropkiller.com/dashboard/products/53b9ee8b-a505-4b67-8ab2-e4b5961b1409",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=34063&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/53b9ee8b-a505-4b67-8ab2-e4b5961b1409/ebb813532c63.webp",
+   "imgs": [],
+   "name": "Brazier acanelado 7",
+   "oferta": {
+    "precio": 279,
+    "u": 2
+   },
+   "provider": "chicas empire fajas",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 55,
+     "ct": "2026-11-24",
+     "id": "34063",
+     "nombre": "brazier acanelado 7",
+     "prov": "chicas empire fajas",
+     "stock": 10335,
+     "tv": 159,
+     "v30": 159,
+     "v7": 143
+    }
+   ],
+   "pvp": 100,
+   "rank": 5,
+   "risk": "Bajo: ropa sin marca. Con 0 anuncios en GT, cuidado: nadie lo anuncia o ya lo probaron. Arranque de 25 días.",
+   "score": 67,
+   "scores": {
+    "competencia": 10,
+    "demanda": 7,
+    "margen": 6,
+    "riesgo": 9,
+    "traccion": 7
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 10335,
+   "tiendas": [],
+   "tv": 159,
+   "v30": 159,
+   "v7": 143,
+   "verdict": "143 unidades en 7 días, 159 en 30 y 159 en total al 19 de dic, con un solo proveedor y stock de 10335. 0 anuncios activos en GT hoy por palabra clave.",
+   "verificado": true,
+   "vids": []
+  },
+  "2026-12-21_1": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 22,
+   "anWA": 0,
+   "angle": "Set de ollas blancas para regalo de navidad o estrenar cocina.",
+   "cats": "cocina",
+   "competition": "22 anuncios activos en GT por palabra clave, contados hoy (23 dic), no en la fecha de la caza.",
+   "costo": 165,
+   "ct": "2026-12-09",
+   "date": "2026-12-21",
+   "dk": "https://app.dropkiller.com/dashboard/products/4d1e6c51-a1a1-485d-b2da-a56be794e254",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=34725&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/4d1e6c51-a1a1-485d-b2da-a56be794e254/e13a78c73db5.webp",
+   "imgs": [],
+   "name": "Set de ollas blancas",
+   "oferta": {
+    "precio": 829,
+    "u": 2
+   },
+   "provider": "grupo luna",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 165,
+     "ct": "2026-12-09",
+     "id": "34725",
+     "nombre": "set de ollas blancas",
+     "prov": "grupo luna",
+     "stock": 185,
+     "tv": 211,
+     "v30": 211,
+     "v7": 88
+    }
+   ],
+   "pvp": 250,
+   "rank": 1,
+   "risk": "Bajo: menaje sin marca. Stock de 185 bajando unas 12 al día; costo alto (Q165).",
+   "score": 60,
+   "scores": {
+    "competencia": 6,
+    "demanda": 6,
+    "margen": 6,
+    "riesgo": 9,
+    "traccion": 7
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 185,
+   "tiendas": [],
+   "tv": 211,
+   "v30": 211,
+   "v7": 88,
+   "verdict": "88 unidades en 7 días, 211 en 30 y 211 en total al 21 de dic, con un solo proveedor y stock de 185. 22 anuncios activos en GT hoy por palabra clave.",
+   "verificado": true,
+   "vids": []
+  },
+  "2026-12-21_2": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 0,
+   "anWA": 0,
+   "angle": "Bocina mini con reloj para hombre: regalo tecnológico de bajo precio.",
+   "cats": "tecnologia",
+   "competition": "0 anuncios activos en GT por palabra clave, contados hoy (23 dic), no en la fecha de la caza.",
+   "costo": 105,
+   "ct": "2026-12-01",
+   "date": "2026-12-21",
+   "dk": "https://app.dropkiller.com/dashboard/products/1c70e151-9d93-4d17-be98-dc4358f0888a",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=34401&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/1c70e151-9d93-4d17-be98-dc4358f0888a/77439a0822d8.webp",
+   "imgs": [],
+   "name": "Bocina mini+reloj hombre",
+   "oferta": {
+    "precio": 529,
+    "u": 2
+   },
+   "provider": "grupo luna",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 105,
+     "ct": "2026-12-01",
+     "id": "34401",
+     "nombre": "bocina mini+reloj hombre",
+     "prov": "grupo luna",
+     "stock": 723,
+     "tv": 277,
+     "v30": 277,
+     "v7": 102
+    }
+   ],
+   "pvp": 150,
+   "rank": 2,
+   "risk": "Medio: electrónico sin marca, devoluciones por falla. Con 0 anuncios por palabra clave, puede que nadie lo anuncie o que el nombre difiera.",
+   "score": 67,
+   "scores": {
+    "competencia": 10,
+    "demanda": 7,
+    "margen": 5,
+    "riesgo": 7,
+    "traccion": 7
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 723,
+   "tiendas": [],
+   "tv": 277,
+   "v30": 277,
+   "v7": 102,
+   "verdict": "102 unidades en 7 días, 277 en 30 y 277 en total al 21 de dic, con un solo proveedor y stock de 723. 0 anuncios activos en GT hoy por palabra clave.",
+   "verificado": true,
+   "vids": []
+  },
+  "2026-12-21_3": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 16,
+   "anWA": 0,
+   "angle": "Paquete de 4 blusas \"Time and Tru\" para renovar el clóset con una sola compra.",
+   "cats": "moda-ropa",
+   "competition": "16 anuncios activos en GT por palabra clave, contados hoy (23 dic), no en la fecha de la caza.",
+   "costo": 27.5,
+   "ct": "2026-11-26",
+   "date": "2026-12-21",
+   "dk": "https://app.dropkiller.com/dashboard/products/6602178d-3ad7-4ea1-bd71-a4af203e7738",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=34160&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/6602178d-3ad7-4ea1-bd71-a4af203e7738/21a54b4e3992.webp",
+   "imgs": [],
+   "name": "4 blusas time and tru essentials x 110",
+   "oferta": {
+    "precio": 139,
+    "u": 2
+   },
+   "provider": "laurean by seong woo",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 27.5,
+     "ct": "2026-11-26",
+     "id": "34160",
+     "nombre": "4 blusas time and tru essentials x 110",
+     "prov": "laurean by seong woo",
+     "stock": 9229,
+     "tv": 280,
+     "v30": 280,
+     "v7": 70
+    }
+   ],
+   "pvp": 189,
+   "rank": 3,
+   "risk": "Medio: el nombre Time and Tru es una marca registrada; Meta puede tumbar anuncios. El costo de DropKiller (Q27,5 por 4 blusas) parece bajo: verificar en Dropi.",
+   "score": 60,
+   "scores": {
+    "competencia": 7,
+    "demanda": 6,
+    "margen": 8,
+    "riesgo": 9,
+    "traccion": 7
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 9229,
+   "tiendas": [],
+   "tv": 280,
+   "v30": 280,
+   "v7": 70,
+   "verdict": "70 unidades en 7 días, 280 en 30 y 280 en total al 21 de dic, con un solo proveedor y stock de 9229. 16 anuncios activos en GT hoy por palabra clave.",
+   "verificado": true,
+   "vids": []
+  },
+  "2026-12-21_4": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 22,
+   "anWA": 0,
+   "angle": "Telescopio de bajo costo como regalo de navidad para niños y aficionados.",
+   "cats": "deportes-outdoor",
+   "competition": "22 anuncios activos en GT por palabra clave, contados hoy (23 dic), no en la fecha de la caza.",
+   "costo": 65,
+   "ct": "2026-12-06",
+   "date": "2026-12-21",
+   "dk": "https://app.dropkiller.com/dashboard/products/4d108f15-a88e-407c-ad7d-6911e38db261",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=34597&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/4d108f15-a88e-407c-ad7d-6911e38db261/d2275719f8a9.webp",
+   "imgs": [],
+   "name": "Telescopio",
+   "oferta": {
+    "precio": 329,
+    "u": 2
+   },
+   "provider": "grupo luna",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 65,
+     "ct": "2026-12-06",
+     "id": "34597",
+     "nombre": "telescopio",
+     "prov": "grupo luna",
+     "stock": 386,
+     "tv": 114,
+     "v30": 114,
+     "v7": 64
+    }
+   ],
+   "pvp": 150,
+   "rank": 4,
+   "risk": "Bajo: producto sin marca. Regalo de temporada: baja después de navidad.",
+   "score": 60,
+   "scores": {
+    "competencia": 6,
+    "demanda": 6,
+    "margen": 6,
+    "riesgo": 9,
+    "traccion": 6
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 386,
+   "tiendas": [],
+   "tv": 114,
+   "v30": 114,
+   "v7": 64,
+   "verdict": "64 unidades en 7 días, 114 en 30 y 114 en total al 21 de dic, con un solo proveedor y stock de 386. 22 anuncios activos en GT hoy por palabra clave.",
+   "verificado": true,
+   "vids": []
+  },
+  "2026-12-21_5": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 17,
+   "anWA": 0,
+   "angle": "Libro interactivo para niños: regalo de navidad educativo.",
+   "cats": "ninos-bebes",
+   "competition": "17 anuncios activos en GT por palabra clave, contados hoy (23 dic), no en la fecha de la caza.",
+   "costo": 95,
+   "ct": "2026-12-16",
+   "date": "2026-12-21",
+   "dk": "https://app.dropkiller.com/dashboard/products/5a2c52c8-b004-4b86-b7c7-60b3d2a234e5",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=34975&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/5a2c52c8-b004-4b86-b7c7-60b3d2a234e5/6f98372aa57a.webp",
+   "imgs": [],
+   "name": "Magicbook kids libro interactivo",
+   "oferta": {
+    "precio": 479,
+    "u": 2
+   },
+   "provider": "digital gt",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 95,
+     "ct": "2026-12-16",
+     "id": "34975",
+     "nombre": "magicbook kids libro interactivo",
+     "prov": "digital gt",
+     "stock": 309,
+     "tv": 91,
+     "v30": 91,
+     "v7": 91
+    }
+   ],
+   "pvp": 180,
+   "rank": 5,
+   "risk": "Bajo: producto sin marca. Muy nuevo (5 días): las ventas pueden ser un pico de lanzamiento.",
+   "score": 60,
+   "scores": {
+    "competencia": 7,
+    "demanda": 6,
+    "margen": 6,
+    "riesgo": 9,
+    "traccion": 8
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 309,
+   "tiendas": [],
+   "tv": 91,
+   "v30": 91,
+   "v7": 91,
+   "verdict": "91 unidades en 7 días, 91 en 30 y 91 en total al 21 de dic, con un solo proveedor y stock de 309. 17 anuncios activos en GT hoy por palabra clave.",
+   "verificado": false,
+   "vids": []
   }
  }
 }
