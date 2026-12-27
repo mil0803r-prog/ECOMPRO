@@ -123,6 +123,8 @@ async function salud(chequeos) {
   const r = Object.assign({}, chequeos);
   r.meta = { token: !!MTOKEN() };
   if (MTOKEN()) { try { const L = await graph("me/adaccounts", { fields: "id", limit: "1" }); r.meta.ok = Array.isArray(L); } catch (e) { r.meta.ok = false; r.meta.motivo = String(e.message || e).slice(0, 120); } }
+  // ¿El token puede pausar y activar anuncios? Pide a Meta la lista de permisos concedidos (solo los nombres, nunca el token).
+  if (r.meta.ok) { try { const P = await graph("me/permissions", {}, MTOKEN(), true); const lista = Array.isArray(P) ? P : (P && P.data) || []; r.meta.permisos = lista.filter((x) => x && x.status === "granted").map((x) => x.permission); r.meta.puedeCambiar = r.meta.permisos.includes("ads_management"); } catch (e) { r.meta.puedeCambiar = null; r.meta.permisosMotivo = String(e.message || e).slice(0, 120); } }
   r.blob = { token: !!process.env.BLOB_READ_WRITE_TOKEN };
   r.iaKey = { token: !!process.env.GOLDEN_IA_KEY };
   r.waba = { id: !!process.env.WABA_ID, token: !!(process.env.WABA_TOKEN || MTOKEN()) };
