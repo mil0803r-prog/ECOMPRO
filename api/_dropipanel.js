@@ -605,6 +605,21 @@ let st_ciu = null;
 const CIU_OBJ = new Map();
 const DEPT_CO = [{ id: 81, nombre: "AMAZONAS" }, { id: 13, nombre: "ANTIOQUIA" }, { id: 39, nombre: "ARAUCA" }, { id: 91, nombre: "ARCHIPIELAGO DE SAN ANDRES" }, { id: 22, nombre: "ATLANTICO" }, { id: 18, nombre: "BOLIVAR" }, { id: 15, nombre: "BOYACA" }, { id: 5, nombre: "CALDAS" }, { id: 38, nombre: "CAQUETA" }, { id: 7, nombre: "CASANARE" }, { id: 28, nombre: "CAUCA" }, { id: 4, nombre: "CESAR" }, { id: 54, nombre: "CHOCO" }, { id: 20, nombre: "CORDOBA" }, { id: 3, nombre: "CUNDINAMARCA" }, { id: 92, nombre: "GUAINIA" }, { id: 51, nombre: "GUAVIARE" }, { id: 49, nombre: "HUILA" }, { id: 9, nombre: "LA GUAJIRA" }, { id: 16, nombre: "MAGDALENA" }, { id: 1, nombre: "META" }, { id: 40, nombre: "NARIÑO" }, { id: 17, nombre: "NORTE DE SANTANDER" }, { id: 67, nombre: "PUTUMAYO" }, { id: 19, nombre: "QUINDIO" }, { id: 21, nombre: "RISARALDA" }, { id: 8, nombre: "SANTANDER" }, { id: 34, nombre: "SUCRE" }, { id: 11, nombre: "TOLIMA" }, { id: 12, nombre: "VALLE" }, { id: 64, nombre: "VAUPES" }, { id: 70, nombre: "VICHADA" }];
 const spLimpia = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
+// Departamentos de la cuenta: Colombia usa la lista guardada; las demás (Guatemala, Panamá...) los leen de Dropi y los guardan 12 h.
+async function deptList() {
+  if (esCO()) return DEPT_CO;
+  const st = S();
+  if (st.DEPS && Date.now() - st.DEPS.t < 12 * 3600 * 1000) return st.DEPS.v;
+  for (const path of ["/integrations/department", "/integrations/departments", "/integrations/department/index"]) {
+    try {
+      const j = await dropi(path, 9000, true);
+      const o = Array.isArray(j) ? j : j && (j.objects || j.data || j.departments || j.items);
+      const L = (Array.isArray(o) ? o : o && Array.isArray(o.data) ? o.data : []).map((x) => ({ id: parseInt(x && x.id) || 0, nombre: spLimpia(x && (x.name || x.nombre), 60).toUpperCase() })).filter((x) => x.id && x.nombre);
+      if (L.length) { L.sort((a, b) => a.nombre.localeCompare(b.nombre, "es")); st.DEPS = { t: Date.now(), v: L }; return L; }
+    } catch (e) {}
+  }
+  return (st.DEPS && st.DEPS.v) || [];
+}
 const SP_VISTOS = new Map(); // evita subir dos veces el mismo pedido por un doble toque
 // Nombre legible de una variación (COLOR: DORADO, TALLA: M...): Dropi lo manda en distintos campos según la cuenta.
 function varAttrs(v) {
@@ -662,7 +677,8 @@ async function subir(req, send, u) {
     for (const path of ["/integrations/distribution_companies", "/integrations/distribution-companies", "/integrations/carriers"]) {
       try { const j = await dropi(path, 6000, true); const L = j && (j.objects || j.data || j.items || (Array.isArray(j) ? j : null)); if (Array.isArray(L) && L.length && L[0] && (L[0].name || L[0].nombre)) { carr = L.map((x) => [x.id, x.name || x.nombre]).filter((x) => x[0] && x[1]); break; } } catch (e) {}
     }
-    return send(200, { transportadoras: (carr || CARR_CO).map((x) => ({ id: x[0], nombre: x[1] })), deLaApi: !!carr, departamentos: DEPT_CO, pais: esCO() ? "CO" : "OTRO" });
+    const deps = await deptList();
+    return send(200, { transportadoras: (carr || (esCO() ? CARR_CO : [])).map((x) => ({ id: x[0], nombre: x[1] })), deLaApi: !!carr, departamentos: deps, pais: esCO() ? "CO" : "OTRO", sinDeptos: !deps.length });
   }
   if (op === "huella") {
     // Huella digital del COMPRADOR (4 datos, sin datos personales). NO es en vivo: se actualiza solo cuando el dueño pide "actualiza las huellas" (se leen con el MCP de Dropi y se guardan en private/huellas.json, con el teléfono convertido en un código que no se puede revertir a número).
@@ -681,12 +697,13 @@ async function subir(req, send, u) {
   if (op === "ciu") {
     // Municipios de un departamento (para el desplegable). Si Dropi no responde, el panel deja escribir la ciudad.
     const dep = parseInt(u.searchParams.get("dep")) || 0;
-    if (!DEPT_CO.some((d) => d.id === dep)) return send(400, { error: "Departamento no válido." });
-    // Lista fija con los municipios que Dropi tiene (api/_ciudades_co.js): carga al instante y no depende de ninguna ruta de Dropi.
-    const fija = require("./_ciudades_co.js").POR_DEP[String(dep)];
+    if (!(await deptList()).some((d) => d.id === dep)) return send(400, { error: "Departamento no válido." });
+    // Colombia: lista fija con los municipios que Dropi tiene (api/_ciudades_co.js). Otros países: se leen de Dropi.
+    const fija = esCO() ? require("./_ciudades_co.js").POR_DEP[String(dep)] : null;
     if (fija && fija.length) { const dm0 = {}; fija.forEach((c) => { dm0[c.n] = c.d; }); return send(200, { ciudades: fija.map((c) => c.n), dane: dm0 }); }
     st_ciu = st_ciu || new Map();
-    if (st_ciu.has(dep) && Date.now() - st_ciu.get(dep).t < 6 * 3600 * 1000) return send(200, { ciudades: st_ciu.get(dep).v, dane: st_ciu.get(dep).d || {} });
+    const kc = S().n + ":" + dep;
+    if (st_ciu.has(kc) && Date.now() - st_ciu.get(kc).t < 6 * 3600 * 1000) return send(200, { ciudades: st_ciu.get(kc).v, dane: st_ciu.get(kc).d || {} });
     let lista = null, motivo = "";
     // Según la documentación de Dropi: POST /trajectory/bycity { rate_type, department_id } (ciudades con cobertura). Respaldo: GET /department/{id}/cities.
     const nomC = (x) => spLimpia(x && (x.name || x.nombre || x.city_name || (x.city && (x.city.name || x.city)) || x.destination_city), 80).toUpperCase();
@@ -701,24 +718,24 @@ async function subir(req, send, u) {
         const o = Array.isArray(j) ? j : j && (j.objects || j.data || j.cities || j.items);
         const L = Array.isArray(o) ? o : o && Array.isArray(o.data) ? o.data : [];
         const nombres = [...new Set(L.map(nomC).filter(Boolean))].sort((x, y) => x.localeCompare(y, "es"));
-        if (nombres.length) { lista = nombres; CIU_OBJ.set(dep, L.filter((x) => nomC(x)).map((x) => ({ id: x.id != null ? x.id : x.city_id, n: nomC(x), dane: daneC(x), zip: x.zip_code != null ? String(x.zip_code) : "" }))); break; }
+        if (nombres.length) { lista = nombres; CIU_OBJ.set(S().n + ":" + dep, L.filter((x) => nomC(x)).map((x) => ({ id: x.id != null ? x.id : x.city_id, n: nomC(x), dane: daneC(x), zip: x.zip_code != null ? String(x.zip_code) : "" }))); break; }
       } catch (e) { motivo = String(e.message || e).slice(0, 120); }
     }
     if (!lista) return send(200, { ciudades: [], motivo: motivo || "Dropi no devolvió los municipios de este departamento." });
-    const dm = {}; (CIU_OBJ.get(dep) || []).forEach((c) => { if (c.dane) dm[c.n] = c.dane; });
-    st_ciu.set(dep, { t: Date.now(), v: lista, d: dm });
+    const dm = {}; (CIU_OBJ.get(S().n + ":" + dep) || []).forEach((c) => { if (c.dane) dm[c.n] = c.dane; });
+    st_ciu.set(kc, { t: Date.now(), v: lista, d: dm });
     return send(200, { ciudades: lista, dane: dm });
   }
   if (op === "cotiza" && req.method === "POST") {
     // Cotiza el envío por transportadora como el formulario de Dropi. Si Dropi no deja cotizar, se devuelve la lista sin precios.
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-    const dep = DEPT_CO.find((d) => d.nombre === spLimpia(b.departamento, 60).toUpperCase());
+    const dep = (await deptList()).find((d) => d.nombre === spLimpia(b.departamento, 60).toUpperCase());
     const ciudad = spLimpia(b.ciudad, 80).toUpperCase();
     const prods = (Array.isArray(b.productos) ? b.productos : []).slice(0, 20).map((x) => ({ id: parseInt(x.id), type: x.variacion ? "VARIABLE" : "SIMPLE", quantity: parseInt(x.cantidad) || 1, price: num(x.precio), variation_id: x.variacion ? parseInt(x.variacion) || null : undefined }));
-    const sinPrecio = (motivo) => send(200, { ok: false, motivo, carriers: CARR_CO.map((x) => ({ id: x[0], nombre: x[1], costo: null, error: null })) });
+    const sinPrecio = (motivo) => send(200, { ok: false, motivo, carriers: (esCO() ? CARR_CO : []).map((x) => ({ id: x[0], nombre: x[1], costo: null, error: null })) });
     if (!dep || !ciudad || !prods.length) return sinPrecio("Faltan departamento, ciudad o productos.");
-    const fijaC = (require("./_ciudades_co.js").POR_DEP[String(dep.id)] || []).find((c) => c.n === ciudad);
-    const ciu = (CIU_OBJ.get(dep.id) || []).find((c) => c.n === ciudad) || (fijaC ? { id: null, n: ciudad, dane: fijaC.d, zip: "" } : null) || (b.dane ? { id: null, n: ciudad, dane: String(b.dane), zip: "" } : null);
+    const fijaC = esCO() ? (require("./_ciudades_co.js").POR_DEP[String(dep.id)] || []).find((c) => c.n === ciudad) : null;
+    const ciu = (CIU_OBJ.get(S().n + ":" + dep.id) || []).find((c) => c.n === ciudad) || (fijaC ? { id: null, n: ciudad, dane: fijaC.d, zip: "" } : null) || (b.dane ? { id: null, n: ciudad, dane: String(b.dane), zip: "" } : null);
     if (!ciu) return sinPrecio("No tengo el código de esa ciudad para cotizar.");
     const cod = b.pago !== "SIN RECAUDO";
     const danne = (t) => String(parseInt(String(t || "").replace(/\D/g, "")) || "");

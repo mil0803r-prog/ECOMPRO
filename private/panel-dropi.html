@@ -1240,13 +1240,13 @@ const api=p=>fetch('/api/dropi?'+p,{cache:'no-store'}).then(r=>r.json().then(j=>
 const post=(p,body)=>fetch('/api/dropi?'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json().then(j=>{dpCuenta(j,p);if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));return j}));
 /* ---- Subir pedidos a Dropi ---- */
 const SUB={cat:null,items:[],csv:[],msg:'',rev:null,favs:null,res:[],ciu:{},carr:'',pago:'CON RECAUDO',cot:null,cotBusy:false,notas:false};
-const m0=n=>'$ '+Math.round(Number(n||0)).toLocaleString('es-CO');
+const PFX=CO?'57':PAN?'507':'502',FLAG=CO?'🇨🇴':PAN?'🇵🇦':'🇬🇹';
+const m0=n=>CO?'$ '+Math.round(Number(n||0)).toLocaleString('es-CO'):PAN?'$ '+Number(n||0).toLocaleString('es-PA',{minimumFractionDigits:2,maximumFractionDigits:2}):'Q '+Number(n||0).toLocaleString('es-GT',{minimumFractionDigits:2,maximumFractionDigits:2});
 function subCat(){if(SUB.cat)return Promise.resolve(SUB.cat);return api('a=sp&op=cat').then(j=>SUB.cat=j).catch(()=>SUB.cat={transportadoras:[],departamentos:[],deLaApi:false})}
 function subCarrSel(id,cls){const c=SUB.cat||{transportadoras:[]};return '<select id="'+id+'" class="'+(cls||'')+'"><option value="">Automática (Dropi elige)</option>'+c.transportadoras.map(t=>'<option value="'+E(t.id)+'">'+E(t.nombre)+'</option>').join('')+'</select>'}
 function tSub(){
-  if(!CO){$('#tab-sub').innerHTML='<div class="card"><h2 style="margin:0">📤 Subir pedidos</h2><div class="small" style="margin-top:6px">Esta función es solo para Dropi Colombia. Cambia a esa cuenta para subir pedidos.</div></div>';return}
   $('#tab-sub').innerHTML='<div class="card"><div class="small">Cargando transportadoras…</div></div>';
-  subCat().then(()=>subPinta());
+  subCat().then(()=>{if(SUB.cat&&!(SUB.cat.departamentos||[]).length){subPinta();$('#s-msg').textContent='Dropi no devolvió los departamentos de esta cuenta. Cambia de pestaña y vuelve a entrar para reintentar.';SUB.cat=null;return}subPinta()});
 }
 function subPinta(){
   const c=SUB.cat,dep=c.departamentos||[];
@@ -1257,7 +1257,7 @@ function subPinta(){
     '<div class="sfcard sfpaste"><div class="sft">Pegar datos del cliente</div><div class="small">Pega el mensaje completo del cliente (WhatsApp, formulario, hoja) y se lee y se coloca en cada campo. Se procesa aquí mismo, no se envía a ningún lado. Revisa antes de enviar.</div><textarea id="s-paste" rows="5" placeholder="Ej.&#10;Nombre: Juan Pérez López&#10;Cel: 300 123 4567&#10;Dirección: Calle 10 # 20-30&#10;Medellín, Antioquia"></textarea><div class="sfbtns"><button class="sfbtn or sm" id="s-pleer" type="button">Leer y rellenar</button><button class="sfbtn sm" id="s-ppeg" type="button">Pegar del portapapeles</button><button class="sfbtn sm" id="s-plim" type="button">Limpiar</button></div></div>'+
     '<div class="sfcard"><div class="sft">Información del cliente:</div>'+
      '<div class="sub2">'+fld('s-nom','Nombres',1,'autocomplete="off"')+fld('s-ape','Apellidos',1,'autocomplete="off"')+'</div>'+
-     '<div class="fld"><span class="flb">Número de teléfono <i>*</i></span><div class="subph"><span class="subpf"><span class="flag">🇨🇴</span><span>57</span><i class="chev"></i></span><input id="s-tel" placeholder="Número de teléfono" aria-label="Número de teléfono" inputmode="tel" autocomplete="off"><button type="button" id="s-hue" class="subhue" title="Huella digital del comprador" aria-label="Huella digital del comprador"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v3.5c0 2-.5 3.6-1.5 5"/><path d="M8.5 14c0-2 .7-3.5 3.5-3.5s3.5 1.6 3.5 3.5c0 2.4-.4 4.4-1.4 6.2"/><path d="M5.6 17c.5-1 .9-2.5.9-4 0-3.3 2.4-5.5 5.5-5.5s5.5 2.2 5.5 5.5c0 1.5-.1 2.8-.4 4"/><path d="M3.5 9.5C4.9 6.3 8 4.5 12 4.5s7.1 1.8 8.5 5"/></svg></button></div></div><div id="s-hv"></div>'+
+     '<div class="fld"><span class="flb">Número de teléfono <i>*</i></span><div class="subph"><span class="subpf"><span class="flag">'+FLAG+'</span><span>'+PFX+'</span><i class="chev"></i></span><input id="s-tel" placeholder="Número de teléfono" aria-label="Número de teléfono" inputmode="tel" autocomplete="off"><button type="button" id="s-hue" class="subhue" title="Huella digital del comprador" aria-label="Huella digital del comprador"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v3.5c0 2-.5 3.6-1.5 5"/><path d="M8.5 14c0-2 .7-3.5 3.5-3.5s3.5 1.6 3.5 3.5c0 2.4-.4 4.4-1.4 6.2"/><path d="M5.6 17c.5-1 .9-2.5.9-4 0-3.3 2.4-5.5 5.5-5.5s5.5 2.2 5.5 5.5c0 1.5-.1 2.8-.4 4"/><path d="M3.5 9.5C4.9 6.3 8 4.5 12 4.5s7.1 1.8 8.5 5"/></svg></button></div></div><div id="s-hv"></div>'+
      '<div class="sub2"><label class="fld"><span class="flb">Departamento <i>*</i></span><select id="s-dep" aria-label="Departamento"><option value="">Departamento</option>'+dep.map(d=>'<option value="'+E(d.nombre)+'" data-id="'+E(d.id)+'">'+E(d.nombre)+'</option>').join('')+'</select></label>'+
      '<label class="fld"><span class="flb">Ciudad <i>*</i></span><span id="s-ciuw"><select id="s-ciu" aria-label="Ciudad" disabled><option value="">Ciudad</option></select></span></label></div>'+
      '<div id="s-ofiw" style="display:none"></div>'+
@@ -1319,12 +1319,12 @@ async function subPegar(){
   const ciu=lab(/^(?:ciudad|municipio|poblaci[oó]n)\s*[:\-]\s*(.+)$/i);
   const dep=lab(/^(?:departamento|depto|dpto|estado)\s*[:\-]\s*(.+)$/i);
   const mail=(txt.match(/[\w.+-]+@[\w-]+\.[\w.-]+/)||[''])[0];
-  if(!tel){const m=txt.match(/(?:\+?57[\s-]*)?(3\d{2}[\s-]?\d{3}[\s-]?\d{4})/);if(m)tel=m[1]}
+  if(!tel){const m=CO?txt.match(/(?:\+?57[\s-]*)?(3\d{2}[\s-]?\d{3}[\s-]?\d{4})/):txt.match(/(?:\+?(?:502|507)[\s-]*)?([2-7]\d{3}[\s-]?\d{4})/);if(m)tel=m[1]}
   if(!nombre){const l=lines.find(x=>!/\d|@|:/.test(x)&&x.split(/\s+/).length>=2&&x.split(/\s+/).length<=5);if(l)nombre=l}
   if(!dir){const l=lines.find(x=>/\b(calle|cll|cl|carrera|cra|kr|cr|avenida|av|diagonal|dg|transversal|tv|manzana|mz|barrio|conjunto|casa|apto|apartamento)\b/i.test(x)&&!/@/.test(x));if(l)dir=l}
   const set=(id,v)=>{const e=$(id);if(e&&v!=null&&!e.readOnly)e.value=v};
   if(nombre){const t=nombre.replace(/\s+/g,' ').trim().split(' ');let n,a='';if(t.length>=4){n=t.slice(0,2).join(' ');a=t.slice(2).join(' ')}else if(t.length===3){n=t[0];a=t.slice(1).join(' ')}else if(t.length===2){n=t[0];a=t[1]}else n=t[0];set('#s-nom',n);set('#s-ape',a)}
-  if(tel){let d=tel.replace(/\D/g,'');if(d.length===12&&d.startsWith('57'))d=d.slice(2);set('#s-tel',d)}
+  if(tel){let d=tel.replace(/\D/g,'');if(d.length===PFX.length+(CO?10:8)&&d.startsWith(PFX))d=d.slice(PFX.length);set('#s-tel',d)}
   if(dir)set('#s-dir',dir.replace(/^(?:direcci[oó]n|dir)\s*[:\-]\s*/i,''));
   if(mail)set('#s-mail',mail);
   const T=' '+norm(txt).replace(/[^a-z0-9 ]/g,' ')+' ';
@@ -1375,7 +1375,7 @@ function subHuella(auto){
 }
 function subFaltaLista(){
   const d=subDatos(),f=[];
-  let t=d.telefono.replace(/\D/g,'');if(t.length===12&&t.startsWith('57'))t=t.slice(2);
+  let t=d.telefono.replace(/\D/g,'');if(t.length===PFX.length+(CO?10:8)&&t.startsWith(PFX))t=t.slice(PFX.length);
   if(!d.nombre)f.push('Falta el nombre');if(!d.apellido)f.push('Falta el apellido');
   if(t.length!==10)f.push('Teléfono inválido (10 dígitos)');
   if(!d.departamento)f.push('Falta el departamento');if(!d.ciudad)f.push('Falta la ciudad');if(!d.direccion)f.push('Falta la dirección');
@@ -1532,7 +1532,7 @@ function subEnviar(revisar){
   const btn=revisar?$('#s-rev'):$('#s-ok');if(btn)btn.disabled=true;
   return post('a=sp&op=crear',Object.assign({},d,revisar?{soloRevisar:true}:{confirmo:true})).then(j=>{
     if(revisar){SUB.rev=j;
-      $('#s-rv').innerHTML='<div class="subrv"><b>Esto se enviará a Dropi</b><div class="small">'+E(d.nombre+' '+d.apellido)+' · +57 '+E(d.telefono)+'<br>'+E(d.direccion)+', '+E(d.ciudad)+', '+E(d.departamento)+'<br>'+SUB.items.map(x=>E(x.cant+' × '+x.nombre+' a '+m0(x.precio))).join('<br>')+'<br>Pago: <b>'+E(d.pago)+'</b> · Transportadora: <b>'+E(d.transportadora?((SUB.cat.transportadoras.find(t=>String(t.id)===String(d.transportadora))||{}).nombre||d.transportadora):'Automática')+'</b><br>Total productos: <b>'+m0(j.total)+'</b></div><label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="s-cf"> Revisé los datos y confirmo que quiero crear este pedido real en Dropi.</label><button class="btn gold" id="s-ok" type="button" disabled>Subir pedido a Dropi</button></div>';
+      $('#s-rv').innerHTML='<div class="subrv"><b>Esto se enviará a Dropi</b><div class="small">'+E(d.nombre+' '+d.apellido)+' · +'+PFX+' '+E(d.telefono)+'<br>'+E(d.direccion)+', '+E(d.ciudad)+', '+E(d.departamento)+'<br>'+SUB.items.map(x=>E(x.cant+' × '+x.nombre+' a '+m0(x.precio))).join('<br>')+'<br>Pago: <b>'+E(d.pago)+'</b> · Transportadora: <b>'+E(d.transportadora?((SUB.cat.transportadoras.find(t=>String(t.id)===String(d.transportadora))||{}).nombre||d.transportadora):'Automática')+'</b><br>Total productos: <b>'+m0(j.total)+'</b></div><label class="small" style="display:block;margin:8px 0"><input type="checkbox" id="s-cf"> Revisé los datos y confirmo que quiero crear este pedido real en Dropi.</label><button class="btn gold" id="s-ok" type="button" disabled>Subir pedido a Dropi</button></div>';
       $('#s-cf').onchange=ev=>{$('#s-ok').disabled=!ev.target.checked};
       $('#s-ok').onclick=()=>subEnviar(false);
       $('#s-msg').textContent='Falta tu confirmación para subirlo.';if(btn)btn.disabled=false;
