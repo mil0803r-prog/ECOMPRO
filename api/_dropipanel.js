@@ -716,7 +716,7 @@ async function subir(req, send, u) {
       try {
         const j = await ir();
         const o = Array.isArray(j) ? j : j && (j.objects || j.data || j.cities || j.items);
-        const L = Array.isArray(o) ? o : o && Array.isArray(o.data) ? o.data : [];
+        const L = Array.isArray(o) ? o : o && Array.isArray(o.cities) ? o.cities : o && Array.isArray(o.data) ? o.data : [];
         const nombres = [...new Set(L.map(nomC).filter(Boolean))].sort((x, y) => x.localeCompare(y, "es"));
         if (nombres.length) { lista = nombres; CIU_OBJ.set(S().n + ":" + dep, L.filter((x) => nomC(x)).map((x) => ({ id: x.id != null ? x.id : x.city_id, n: nomC(x), dane: daneC(x), zip: x.zip_code != null ? String(x.zip_code) : "" }))); break; }
       } catch (e) { motivo = String(e.message || e).slice(0, 120); }
