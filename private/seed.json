@@ -27356,6 +27356,992 @@
    ],
    "titulo": "Caza diaria 29 de diciembre",
    "veredicto": "Salieron 5 productos con filtros normales, solo 1 de bienestar (gomitas Heighterner, con 0 anuncios en GT): los demás suplementos que vendían bien están saturados, con 3 o más proveedores o ya salieron antes. Cuatro de los cinco tienen arranque corto o ventas bajando, hay que mirarlos antes de pautar."
+  },
+  "2027-01-01": {
+   "date": "2027-01-01",
+   "fichas": [
+    {
+     "foto": "https://cdndropkiller.com/products/4cd6975b-fe9f-48ad-a8e6-4f7b80909718/fd7558a0ff8a.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       107
+      ],
+      [
+       "Ventas 30d",
+       201
+      ],
+      [
+       "Total",
+       201
+      ],
+      [
+       "Stock",
+       260
+      ],
+      [
+       "Costo Q",
+       55
+      ],
+      [
+       "PVP sug. Q",
+       75
+      ],
+      [
+       "Creado",
+       "2026-10-10"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=27648&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/4cd6975b-fe9f-48ad-a8e6-4f7b80909718"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=sérum+antiarrugas+caviar+24k"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=sérum+antiarrugas+caviar+24k"
+      }
+     ],
+     "n": 1,
+     "nombre": "Sérum antiarrugas caviar 24k",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "72 de 100. Ventas verificadas con el historial día por día de DropKiller (sin ajustes de stock)."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q75)",
+         "Utilidad por pedido Q-61.2"
+        ],
+        [
+         "Oferta 2x a Q279",
+         "Utilidad por pedido Q31.2"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "importadora el mayorista",
+         "ID 27648",
+         "stock 260"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "0 anuncios activos en GT por la palabra clave \"serum antiarrugas caviar\", contados hoy 2 ene. Puede que nadie lo pauta o que lo anuncien con otro nombre. No se miraron los anuncios uno por uno."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Amarillo: cosmético facial, necesita registro sanitario; no prometer borrar arrugas. Stock de 260 bajando unas 15 al día. Casi todas sus ventas son de las últimas semanas (82 en 30 días el 22 de dic)."
+      }
+     ],
+     "tags": [
+      {
+       "c": "am",
+       "t": "Amarillo: cosmético"
+      },
+      {
+       "c": "ok",
+       "t": "0 anuncios en GT"
+      },
+      {
+       "c": "ok",
+       "t": "Margen: viable"
+      }
+     ],
+     "v": "107 unidades en 7 días y 201 en 30 y en total, con ventas todos los días de la última semana y subiendo. Un solo proveedor, stock 260."
+    },
+    {
+     "foto": "https://cdndropkiller.com/products/16667d2d-c9e2-4d13-b63e-bb6ba22012d0/3ae12aae1017.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       196
+      ],
+      [
+       "Ventas 30d",
+       360
+      ],
+      [
+       "Total",
+       360
+      ],
+      [
+       "Stock",
+       100
+      ],
+      [
+       "Costo Q",
+       44
+      ],
+      [
+       "PVP sug. Q",
+       94
+      ],
+      [
+       "Creado",
+       "2026-12-10"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=34769&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/16667d2d-c9e2-4d13-b63e-bb6ba22012d0"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=sierra+de+mano"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=sierra+de+mano"
+      }
+     ],
+     "n": 2,
+     "nombre": "Sierra de mano",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "66 de 100. Ventas verificadas con el historial día por día de DropKiller (sin ajustes de stock)."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q94)",
+         "Utilidad por pedido Q-42.6"
+        ],
+        [
+         "Oferta 2x a Q229",
+         "Utilidad por pedido Q13.9"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "60 segundos",
+         "ID 34769",
+         "stock 100"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "9 anuncios activos en GT por la palabra clave \"sierra de mano\", contados hoy 2 ene. No se miraron los anuncios uno por uno."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Alto: el stock bajó a entre 5 y 9 unidades varias veces en dos semanas y el proveedor lo repone a 100, así que se vende lo que hay y se corta. Pedir garantía de reposición antes de pautar. Proveedor no verificado."
+      }
+     ],
+     "tags": [
+      {
+       "c": "ro",
+       "t": "Stock bajo: 100 y se agota casi a diario"
+      },
+      {
+       "c": "ok",
+       "t": "9 anuncios en GT"
+      },
+      {
+       "c": "gr",
+       "t": "Margen: repreciable"
+      }
+     ],
+     "v": "196 unidades en 7 días y 360 en 30 y en total, desde que se creó el 10 de dic. Un solo proveedor con stock de 100 que se repone a cada rato."
+    },
+    {
+     "foto": "https://cdndropkiller.com/products/9ee08090-7e73-4b8d-838e-267f59a530bb/ba8937fec31f.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       54
+      ],
+      [
+       "Ventas 30d",
+       592
+      ],
+      [
+       "Total",
+       764
+      ],
+      [
+       "Stock",
+       945
+      ],
+      [
+       "Costo Q",
+       80
+      ],
+      [
+       "PVP sug. Q",
+       150
+      ],
+      [
+       "Creado",
+       "2026-11-28"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=34300&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/9ee08090-7e73-4b8d-838e-267f59a530bb"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=careta+de+soldadura+automática"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=careta+de+soldadura+automática"
+      }
+     ],
+     "n": 3,
+     "nombre": "Careta de soldadura automática",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "68 de 100. Ventas verificadas con el historial día por día de DropKiller (sin ajustes de stock)."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q150)",
+         "Utilidad por pedido Q-30.2"
+        ],
+        [
+         "Oferta 2x a Q409",
+         "Utilidad por pedido Q80.8"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "grupo luna",
+         "ID 34300",
+         "stock 945"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "2 anuncios activos en GT por la palabra clave \"careta de soldadura automática\", contados hoy 2 ene. No se miraron los anuncios uno por uno."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Medio: producto de seguridad, cuidar no prometer protección certificada. Tuvo el stock en 10 unidades del 20 al 27 de dic (0 ventas) y se repuso a 999: las ventas de 7 días (54) son las del reinicio, por debajo del ritmo de antes (710 en 30 días)."
+      }
+     ],
+     "tags": [
+      {
+       "c": "am",
+       "t": "Ventas frenadas por stock"
+      },
+      {
+       "c": "ok",
+       "t": "2 anuncios en GT"
+      },
+      {
+       "c": "ok",
+       "t": "Margen: viable"
+      }
+     ],
+     "v": "54 unidades en 7 días, 592 en 30 y 764 en total, 1 proveedor y stock de 945 tras reponerse el 28 de dic. Vendía fuerte antes de quedarse sin stock."
+    },
+    {
+     "foto": "https://cdndropkiller.com/products/f3c7eacf-fa09-493c-9bb5-5ee13f9a52de/95e24655a84e.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       57
+      ],
+      [
+       "Ventas 30d",
+       139
+      ],
+      [
+       "Total",
+       233
+      ],
+      [
+       "Stock",
+       10329
+      ],
+      [
+       "Costo Q",
+       99
+      ],
+      [
+       "PVP sug. Q",
+       159
+      ],
+      [
+       "Creado",
+       "2026-10-18"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=28942&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/f3c7eacf-fa09-493c-9bb5-5ee13f9a52de"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=pantalón+june+premium"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=pantalón+june+premium"
+      }
+     ],
+     "n": 4,
+     "nombre": "Pantalón June premium",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "72 de 100. Ventas verificadas con el historial día por día de DropKiller (sin ajustes de stock)."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q159)",
+         "Utilidad por pedido Q-36.4"
+        ],
+        [
+         "Oferta 2x a Q499",
+         "Utilidad por pedido Q113.1"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "laurean by seong woo",
+         "ID 28942",
+         "stock 10329"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "0 anuncios activos en GT por la palabra clave \"pantalón june premium\", contados hoy 2 ene. No se miraron los anuncios uno por uno."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Bajo: ropa sin marca. Ventas estables de 1 a 17 por día, sin picos. Costo alto (Q99) frente al sugerido de 159."
+      }
+     ],
+     "tags": [
+      {
+       "c": "ok",
+       "t": "0 anuncios en GT"
+      },
+      {
+       "c": "ok",
+       "t": "Margen: viable"
+      }
+     ],
+     "v": "57 unidades en 7 días, 139 en 30 y 233 en total, con venta todos los días. Un solo proveedor, stock 10.329."
+    },
+    {
+     "foto": "https://cdndropkiller.com/products/d2be5692-1dcf-4ac9-92e4-944494096164/946f36522ba3.webp",
+     "kv": [
+      [
+       "Ventas 7d",
+       55
+      ],
+      [
+       "Ventas 30d",
+       70
+      ],
+      [
+       "Total",
+       71
+      ],
+      [
+       "Stock",
+       298
+      ],
+      [
+       "Costo Q",
+       25.2
+      ],
+      [
+       "PVP sug. Q",
+       45.2
+      ],
+      [
+       "Creado",
+       "2026-10-10"
+      ],
+      [
+       "Proveedores",
+       1
+      ]
+     ],
+     "links": [
+      {
+       "t": "Dropi",
+       "u": "https://app.dropi.gt/dashboard/search?search=27526&search_type=id"
+      },
+      {
+       "t": "DropKiller",
+       "u": "https://app.dropkiller.com/dashboard/products/d2be5692-1dcf-4ac9-92e4-944494096164"
+      },
+      {
+       "t": "Amazon",
+       "u": "https://www.amazon.com/s?k=máscara+de+pestañas+lash+without+limits"
+      },
+      {
+       "t": "AliExpress",
+       "u": "https://www.aliexpress.com/wholesale?SearchText=máscara+de+pestañas+lash+without+limits"
+      }
+     ],
+     "n": 5,
+     "nombre": "Máscara de pestañas Lash Without Limits",
+     "secs": [
+      {
+       "h": "Puntaje",
+       "p": "68 de 100. Ventas verificadas con el historial día por día de DropKiller (sin ajustes de stock)."
+      },
+      {
+       "h": "Margen (informativo)",
+       "rows": [
+        [
+         "Precio sugerido x1 (Q45.2)",
+         "Utilidad por pedido Q-61.2"
+        ],
+        [
+         "Oferta 2x a Q129",
+         "Utilidad por pedido Q-24.8"
+        ],
+        [
+         "Base del cálculo",
+         "Flete 68, devolución 30, entrega 62 %, CPA 20"
+        ]
+       ]
+      },
+      {
+       "h": "Proveedores en Dropi",
+       "rows": [
+        [
+         "importadora el mayorista",
+         "ID 27526",
+         "stock 298"
+        ]
+       ]
+      },
+      {
+       "h": "Competencia en GT",
+       "p": "0 anuncios activos en GT por la palabra clave \"lash without limits\", contados hoy 2 ene. No se miraron los anuncios uno por uno."
+      },
+      {
+       "h": "Riesgos",
+       "p": "Amarillo: cosmético, necesita registro sanitario. Producto de 83 días que empezó a vender el 22 de dic: 70 de sus 71 ventas son de los últimos 10 días. Precio sugerido de solo Q45."
+      }
+     ],
+     "tags": [
+      {
+       "c": "am",
+       "t": "Amarillo: cosmético"
+      },
+      {
+       "c": "am",
+       "t": "Arranque reciente: vende desde el 22 dic"
+      },
+      {
+       "c": "ok",
+       "t": "0 anuncios en GT"
+      },
+      {
+       "c": "ro",
+       "t": "Margen: no cierra"
+      }
+     ],
+     "v": "55 unidades en 7 días, 70 en 30 y 71 en total, todo desde el 22 de dic y en subida. Un solo proveedor, stock 298."
+    }
+   ],
+   "nota": "Corrida del 1 de enero hecha el 2 de enero: las ventas de 7 y 30 días y totales son las del último día con datos (31 de dic), reconstruidas con el historial día por día de DropKiller. La competencia (anuncios activos en GT por palabra clave, no anunciantes distintos) se midió el 2 de enero. No se miraron los anuncios uno por uno ni se verificó en la biblioteca de Meta. Amazon y AliExpress quedan como enlaces, sin verificar. Se midió la competencia de los finalistas y de los más vendidos; el resto de la tabla dice «competencia no revisada».",
+   "planb": false,
+   "planc": false,
+   "resumen": "La búsqueda trajo 76 productos activos con stock de 80 o más y ventas de 7 días de 40 o más, creados desde el 3 de oct; 45 quedan tras quitar los de 2025, los que pasan de 90 días, los de ajuste de stock y los de los últimos 20 días (son los que se listan). Lo que más recortó fue la saturación en suplementos y cosméticos, con entre 27 y 213 anuncios en GT. Hay 5 productos normales, sin Plan B ni Plan C.",
+   "revisar": "Trampa para ratones (59 / 287 / 287, 2 anuncios) cumple todo pero su stock de 84 cae de 80 mañana. Perfumes Diego Store (142 / 605 / 605) y Combo mas (134 / 200 / 277) cumplen ventas pero no se midió su competencia.",
+   "source": "ia",
+   "sub": "GT · Dropi · hasta 90 días · ventas 50 a 800",
+   "tabla": [
+    {
+     "c": "f",
+     "ct": "2026-10-10",
+     "n": "serum antiarrugas caviar 24k",
+     "r": "Finalista",
+     "s": "ID 27648 · importadora el mayorista",
+     "st": 260,
+     "v": "107 / 201 / 201"
+    },
+    {
+     "c": "f",
+     "ct": "2026-12-10",
+     "n": "sierra de mano",
+     "r": "Finalista",
+     "s": "ID 34769 · 60 segundos",
+     "st": 100,
+     "v": "196 / 360 / 360"
+    },
+    {
+     "c": "f",
+     "ct": "2026-11-28",
+     "n": "careta de soldadura automática",
+     "r": "Finalista",
+     "s": "ID 34300 · grupo luna",
+     "st": 945,
+     "v": "54 / 592 / 764"
+    },
+    {
+     "c": "f",
+     "ct": "2026-10-18",
+     "n": "1 pantalón june premium x 99",
+     "r": "Finalista",
+     "s": "ID 28942 · laurean by seong woo",
+     "st": 10329,
+     "v": "57 / 139 / 233"
+    },
+    {
+     "c": "f",
+     "ct": "2026-10-10",
+     "n": "mascara pestañas lash without limits",
+     "r": "Finalista",
+     "s": "ID 27526 · importadora el mayorista",
+     "st": 298,
+     "v": "55 / 70 / 71"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-18",
+     "n": "dr. melaxin tx-cream 50g",
+     "r": "Descartado: melaxin, 122 anuncios en GT (saturado)",
+     "s": "ID 35032 · american natural",
+     "st": 1264,
+     "v": "595 / 736 / 736"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-12",
+     "n": "amua vitaldrops * 60 ml",
+     "r": "Descartado: ventas totales de 831, sobre el máximo de 800; además Amua vitaldrops tiene 213 anuncios en GT",
+     "s": "ID 34893 · vitalcom",
+     "st": 523,
+     "v": "564 / 831 / 831"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-18",
+     "n": "nida 100ml",
+     "r": "Descartado: misma familia que crema nida, 27 anuncios en GT y casi todas sus ventas de una semana",
+     "s": "ID 35034 · american natural",
+     "st": 1643,
+     "v": "271 / 357 / 357"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-15",
+     "n": "perfume ycz con feromonas activas",
+     "r": "Descartado: perfumes con feromonas, 53 anuncios en GT (saturado)",
+     "s": "ID 33592 · altamira",
+     "st": 5132,
+     "v": "237 / 624 / 693"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-27",
+     "n": "acido urico * 60 capsulas",
+     "r": "Descartado: ácido úrico, 162 anuncios en GT (saturado)",
+     "s": "ID 34221 · vitalcom",
+     "st": 550,
+     "v": "210 / 756 / 768"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-03",
+     "n": "glucora berberina liquida, glucora berbe",
+     "r": "Descartado: berberina, 179 anuncios en GT (saturado)",
+     "s": "ID 34465 · auré",
+     "st": 1366,
+     "v": "199 / 619 / 619"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-06",
+     "n": "safebone * 60 capsulas",
+     "r": "Descartado: safebone, 49 anuncios en GT (alto)",
+     "s": "ID 33224 · vitalcom",
+     "st": 2747,
+     "v": "167 / 440 / 493"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-28",
+     "n": "enjuague bucal hismile id stain 237ml",
+     "r": "Descartado: Hismile, 77 anuncios en GT (saturado)",
+     "s": "ID 34166 · american natural",
+     "st": 1569,
+     "v": "161 / 421 / 431"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-15",
+     "n": "perfumes diego store",
+     "r": "Cumple ventas; perfumes sin revisar competencia por categoría amplia",
+     "s": "ID 34956 · importadora el mayorista",
+     "st": 567,
+     "v": "142 / 605 / 605"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-10",
+     "n": "amua vitaldrops",
+     "r": "Descartado: Amua vitaldrops, 213 anuncios en GT (saturado)",
+     "s": "ID 34721 · altamira",
+     "st": 4395,
+     "v": "136 / 501 / 501"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-18",
+     "n": "amua vitaldrops advanced formula",
+     "r": "Descartado: Amua vitaldrops, 213 anuncios en GT (saturado)",
+     "s": "ID 34572 · ecom supply",
+     "st": 1866,
+     "v": "134 / 134 / 134"
+    },
+    {
+     "c": "d",
+     "ct": "2026-10-29",
+     "n": "combo mas",
+     "r": "Cumple ventas; competencia no revisada en esta corrida",
+     "s": "ID 31251 · importadora el mayorista",
+     "st": 171,
+     "v": "134 / 200 / 277"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-16",
+     "n": "milk thistle * 90 caps",
+     "r": "Descartado: cardo mariano (milk thistle), 77 anuncios en GT (saturado)",
+     "s": "ID 34967 · vitalcom",
+     "st": 2122,
+     "v": "127 / 197 / 197"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-04",
+     "n": "blumer diario",
+     "r": "Descartado: vendió 53 en un solo día tras 8 días en cero con el stock congelado (parece ajuste)",
+     "s": "ID 34546 · chicas empire fajas",
+     "st": 1463,
+     "v": "125 / 337 / 337"
+    },
+    {
+     "c": "d",
+     "ct": "2026-10-10",
+     "n": "shampoo tinte 3 en 1",
+     "r": "Descartado: shampoo tinte, 19 anuncios en GT (saturado)",
+     "s": "ID 27521 · importadora el mayorista",
+     "st": 222,
+     "v": "114 / 262 / 262"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-07",
+     "n": "nattokinase 90 capsulas",
+     "r": "Descartado: 3 proveedores del mismo producto",
+     "s": "ID 33276 · nibresma",
+     "st": 570,
+     "v": "91 / 377 / 412"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-11",
+     "n": "forge skin for men 50g",
+     "r": "Descartado: 7 o más proveedores del mismo producto",
+     "s": "ID 34819 · american natural",
+     "st": 1288,
+     "v": "89 / 212 / 212"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-18",
+     "n": "combo 2x linfatico maya",
+     "r": "Descartado: drenaje linfático maya, 72 anuncios en GT (saturado)",
+     "s": "ID 33776 · natural labs organic",
+     "st": 4562,
+     "v": "83 / 334 / 441"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-12",
+     "n": "milk thistle – cardo mariano",
+     "r": "Descartado: cardo mariano (milk thistle), 77 anuncios en GT (saturado)",
+     "s": "ID 34878 · altamira",
+     "st": 4405,
+     "v": "75 / 75 / 75"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-09",
+     "n": "wart remover crema",
+     "r": "Descartado: el wart remover lo venden 7 proveedores distintos",
+     "s": "ID 33338 · natural labs organic",
+     "st": 4933,
+     "v": "67 / 67 / 67"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-21",
+     "n": "cortador de ceramica y vidrio",
+     "r": "Descartado: cortador de cerámica, 17 anuncios en GT (saturado)",
+     "s": "ID 33653 · distribuidora rocke feller",
+     "st": 351,
+     "v": "66 / 199 / 249"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-19",
+     "n": "set de marcadores de colores con brillan",
+     "r": "Descartado: 43 de sus 89 ventas fueron un solo día y el stock se repuso de golpe",
+     "s": "ID 35048 · nuvora",
+     "st": 187,
+     "v": "66 / 89 / 89"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-12",
+     "n": "trampa para ratones",
+     "r": "Reserva: cumple todo pero el stock es 84 y baja unas 8 por día, cae de 80 mañana",
+     "s": "ID 34882 · 60 segundos",
+     "st": 84,
+     "v": "59 / 287 / 287"
+    },
+    {
+     "c": "d",
+     "ct": "2026-10-28",
+     "n": "pack de 4 camisetas so x q. 82",
+     "r": "Cumple ventas; competencia no revisada en esta corrida",
+     "s": "ID 30995 · laurean by seong woo",
+     "st": 9907,
+     "v": "56 / 80 / 98"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-18",
+     "n": "milk thistle uvola - 90 cáp",
+     "r": "Descartado: cardo mariano (milk thistle), 77 anuncios en GT (saturado)",
+     "s": "ID 34569 · ecom supply",
+     "st": 1445,
+     "v": "55 / 55 / 55"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-19",
+     "n": "faja short cintura fit",
+     "r": "Descartado: faja short, 53 anuncios en GT (saturado)",
+     "s": "ID 35087 · chicas empire fajas",
+     "st": 1062,
+     "v": "55 / 138 / 138"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-10",
+     "n": "3 unidades totaria.vt",
+     "r": "Descartado: totaria magnesio, 14 anuncios y 6 proveedores distintos",
+     "s": "ID 22514 · vitalcom",
+     "st": 3807,
+     "v": "53 / 164 / 164"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-01",
+     "n": "cayenne pepper x2",
+     "r": "Descartado: cayenne, 97 anuncios en GT (saturado)",
+     "s": "ID 34054 · kura labs",
+     "st": 537,
+     "v": "53 / 161 / 163"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-10",
+     "n": "dr melaxin x2",
+     "r": "Descartado: melaxin, 122 anuncios en GT (saturado)",
+     "s": "ID 33403 · natural labs organic",
+     "st": 4737,
+     "v": "53 / 177 / 267"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-03",
+     "n": "cayenne pepper 60caps",
+     "r": "Descartado: cayenne, 97 anuncios en GT (saturado)",
+     "s": "ID 34453 · corporacion g&c",
+     "st": 421,
+     "v": "51 / 79 / 79"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-16",
+     "n": "spectral men´s 60ml",
+     "r": "Descartado: línea Spectral, que ya salió el 23 de dic (no se repite)",
+     "s": "ID 34683 · american natural",
+     "st": 1922,
+     "v": "50 / 78 / 78"
+    },
+    {
+     "c": "d",
+     "ct": "2026-10-17",
+     "n": "nattokina micro ingredientes 60 caps",
+     "r": "Descartado: ventas de 7 días bajo el mínimo de 50",
+     "s": "ID 28622 · natural labs organic",
+     "st": 4558,
+     "v": "45 / 124 / 432"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-16",
+     "n": "lentes tr pro",
+     "r": "Descartado: lentes, 105 anuncios en GT (saturado)",
+     "s": "ID 33624 · grupo luna",
+     "st": 546,
+     "v": "45 / 522 / 543"
+    },
+    {
+     "c": "d",
+     "ct": "2026-10-28",
+     "n": "6 t-shirt sky blue x 120",
+     "r": "Descartado: ventas de 7 días bajo el mínimo de 50",
+     "s": "ID 23828 · laurean by seong woo",
+     "st": 4315,
+     "v": "44 / 76 / 87"
+    },
+    {
+     "c": "d",
+     "ct": "2026-10-16",
+     "n": "renovia 15 in 1",
+     "r": "Descartado: ventas de 7 días bajo el mínimo de 50",
+     "s": "ID 28447 · nexus",
+     "st": 3404,
+     "v": "43 / 239 / 406"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-02",
+     "n": "salud acida",
+     "r": "Descartado: ventas de 7 días bajo el mínimo de 50",
+     "s": "ID 34431 · laboratorio luna",
+     "st": 647,
+     "v": "43 / 338 / 338"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-22",
+     "n": "crema neuropathy",
+     "r": "Descartado: ventas de 7 días bajo el mínimo de 50",
+     "s": "ID 34011 · nibresma",
+     "st": 1024,
+     "v": "43 / 183 / 277"
+    },
+    {
+     "c": "d",
+     "ct": "2026-12-01",
+     "n": "sopladora turbo",
+     "r": "Descartado: ventas de 7 días bajo el mínimo de 50",
+     "s": "ID 34393 · 60 segundos",
+     "st": 85,
+     "v": "42 / 131 / 131"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-10",
+     "n": "renovia 15 in 1",
+     "r": "Descartado: ventas de 7 días bajo el mínimo de 50",
+     "s": "ID 33425 · natural labs organic",
+     "st": 4513,
+     "v": "40 / 209 / 487"
+    },
+    {
+     "c": "d",
+     "ct": "2026-11-24",
+     "n": "uric acid x2 combo",
+     "r": "Descartado: ventas de 7 días bajo el mínimo de 50",
+     "s": "ID 34052 · natural labs organic",
+     "st": 4860,
+     "v": "40 / 136 / 140"
+    }
+   ],
+   "titulo": "Caza diaria 1 de enero",
+   "veredicto": "Salieron 5 productos con filtros normales, ninguno de bienestar: los suplementos que vendían bien están saturados, con 3 o más proveedores o ya salieron antes. Son dos cosméticos (sérum y máscara de pestañas), dos herramientas y un pantalón. Ojo con la sierra de mano (stock de 100 que se agota a diario) y con la careta de soldadura (vendía más antes de quedarse sin stock)."
   }
  },
  "settings": {
@@ -40015,6 +41001,296 @@
    "v30": 61,
    "v7": 61,
    "verdict": "61 unidades en 7, 30 días y en total, creado hace 5 días y en subida (17, 20 y 22 por día). Un solo proveedor, stock 239.",
+   "verificado": true,
+   "vids": []
+  },
+  "2027-01-01_1": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 0,
+   "anWA": 0,
+   "angle": "Sérum de caviar para líneas de expresión: rutina de 4 semanas con fotos de antes y después.",
+   "cats": "otros",
+   "competition": "0 anuncios activos en GT por la palabra clave \"serum antiarrugas caviar\", contados hoy 2 ene. Puede que nadie lo pauta o que lo anuncien con otro nombre.",
+   "costo": 55,
+   "ct": "2026-10-10",
+   "date": "2027-01-01",
+   "dk": "https://app.dropkiller.com/dashboard/products/4cd6975b-fe9f-48ad-a8e6-4f7b80909718",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=27648&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/4cd6975b-fe9f-48ad-a8e6-4f7b80909718/fd7558a0ff8a.webp",
+   "imgs": [],
+   "name": "Sérum antiarrugas caviar 24k",
+   "oferta": {
+    "precio": 279,
+    "u": 2
+   },
+   "provider": "importadora el mayorista",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 55,
+     "ct": "2026-10-10",
+     "id": "27648",
+     "nombre": "serum antiarrugas caviar 24k",
+     "prov": "importadora el mayorista",
+     "stock": 260,
+     "tv": 201,
+     "v30": 201,
+     "v7": 107
+    }
+   ],
+   "pvp": 75,
+   "rank": 1,
+   "risk": "Amarillo: cosmético facial, necesita registro sanitario; no prometer borrar arrugas. Stock de 260 bajando unas 15 al día. Casi todas sus ventas son de las últimas semanas (82 en 30 días el 22 de dic).",
+   "score": 72,
+   "scores": {
+    "competencia": 10,
+    "demanda": 7,
+    "margen": 5,
+    "riesgo": 6,
+    "traccion": 8
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 260,
+   "tiendas": [],
+   "tv": 201,
+   "v30": 201,
+   "v7": 107,
+   "verdict": "107 unidades en 7 días y 201 en 30 y en total, con ventas todos los días de la última semana y subiendo. Un solo proveedor, stock 260.",
+   "verificado": true,
+   "vids": []
+  },
+  "2027-01-01_2": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 9,
+   "anWA": 0,
+   "angle": "Sierra de mano para trabajos de casa y jardín: corte rápido de ramas y madera.",
+   "cats": "herramientas",
+   "competition": "9 anuncios activos en GT por la palabra clave \"sierra de mano\", contados hoy 2 ene.",
+   "costo": 44,
+   "ct": "2026-12-10",
+   "date": "2027-01-01",
+   "dk": "https://app.dropkiller.com/dashboard/products/16667d2d-c9e2-4d13-b63e-bb6ba22012d0",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=34769&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/16667d2d-c9e2-4d13-b63e-bb6ba22012d0/3ae12aae1017.webp",
+   "imgs": [],
+   "name": "Sierra de mano",
+   "oferta": {
+    "precio": 229,
+    "u": 2
+   },
+   "provider": "60 segundos",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 44,
+     "ct": "2026-12-10",
+     "id": "34769",
+     "nombre": "sierra de mano",
+     "prov": "60 segundos",
+     "stock": 100,
+     "tv": 360,
+     "v30": 360,
+     "v7": 196
+    }
+   ],
+   "pvp": 94,
+   "rank": 2,
+   "risk": "Alto: el stock bajó a entre 5 y 9 unidades varias veces en dos semanas y el proveedor lo repone a 100, así que se vende lo que hay y se corta. Pedir garantía de reposición antes de pautar. Proveedor no verificado.",
+   "score": 66,
+   "scores": {
+    "competencia": 7,
+    "demanda": 8,
+    "margen": 6,
+    "riesgo": 4,
+    "traccion": 8
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 100,
+   "tiendas": [],
+   "tv": 360,
+   "v30": 360,
+   "v7": 196,
+   "verdict": "196 unidades en 7 días y 360 en 30 y en total, desde que se creó el 10 de dic. Un solo proveedor con stock de 100 que se repone a cada rato.",
+   "verificado": false,
+   "vids": []
+  },
+  "2027-01-01_3": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 2,
+   "anWA": 0,
+   "angle": "Careta de soldadura que oscurece sola: más seguridad y cero levantar la careta para cada soldada.",
+   "cats": "herramientas",
+   "competition": "2 anuncios activos en GT por la palabra clave \"careta de soldadura automática\", contados hoy 2 ene.",
+   "costo": 80,
+   "ct": "2026-11-28",
+   "date": "2027-01-01",
+   "dk": "https://app.dropkiller.com/dashboard/products/9ee08090-7e73-4b8d-838e-267f59a530bb",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=34300&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/9ee08090-7e73-4b8d-838e-267f59a530bb/ba8937fec31f.webp",
+   "imgs": [],
+   "name": "Careta de soldadura automática",
+   "oferta": {
+    "precio": 409,
+    "u": 2
+   },
+   "provider": "grupo luna",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 80,
+     "ct": "2026-11-28",
+     "id": "34300",
+     "nombre": "careta de soldadura automática",
+     "prov": "grupo luna",
+     "stock": 945,
+     "tv": 764,
+     "v30": 592,
+     "v7": 54
+    }
+   ],
+   "pvp": 150,
+   "rank": 3,
+   "risk": "Medio: producto de seguridad, cuidar no prometer protección certificada. Tuvo el stock en 10 unidades del 20 al 27 de dic (0 ventas) y se repuso a 999: las ventas de 7 días (54) son las del reinicio, por debajo del ritmo de antes (710 en 30 días).",
+   "score": 68,
+   "scores": {
+    "competencia": 9,
+    "demanda": 8,
+    "margen": 6,
+    "riesgo": 6,
+    "traccion": 5
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 945,
+   "tiendas": [],
+   "tv": 764,
+   "v30": 592,
+   "v7": 54,
+   "verdict": "54 unidades en 7 días, 592 en 30 y 764 en total, 1 proveedor y stock de 945 tras reponerse el 28 de dic. Vendía fuerte antes de quedarse sin stock.",
+   "verificado": true,
+   "vids": []
+  },
+  "2027-01-01_4": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 0,
+   "anWA": 0,
+   "angle": "Pantalón premium de corte cómodo para oficina y diario: venta por unidad con oferta de 2.",
+   "cats": "moda-ropa",
+   "competition": "0 anuncios activos en GT por la palabra clave \"pantalón june premium\", contados hoy 2 ene.",
+   "costo": 99,
+   "ct": "2026-10-18",
+   "date": "2027-01-01",
+   "dk": "https://app.dropkiller.com/dashboard/products/f3c7eacf-fa09-493c-9bb5-5ee13f9a52de",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=28942&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/f3c7eacf-fa09-493c-9bb5-5ee13f9a52de/95e24655a84e.webp",
+   "imgs": [],
+   "name": "Pantalón June premium",
+   "oferta": {
+    "precio": 499,
+    "u": 2
+   },
+   "provider": "laurean by seong woo",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 99,
+     "ct": "2026-10-18",
+     "id": "28942",
+     "nombre": "1 pantalón june premium x 99",
+     "prov": "laurean by seong woo",
+     "stock": 10329,
+     "tv": 233,
+     "v30": 139,
+     "v7": 57
+    }
+   ],
+   "pvp": 159,
+   "rank": 4,
+   "risk": "Bajo: ropa sin marca. Ventas estables de 1 a 17 por día, sin picos. Costo alto (Q99) frente al sugerido de 159.",
+   "score": 72,
+   "scores": {
+    "competencia": 10,
+    "demanda": 6,
+    "margen": 5,
+    "riesgo": 9,
+    "traccion": 6
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 10329,
+   "tiendas": [],
+   "tv": 233,
+   "v30": 139,
+   "v7": 57,
+   "verdict": "57 unidades en 7 días, 139 en 30 y 233 en total, con venta todos los días. Un solo proveedor, stock 10.329.",
+   "verificado": true,
+   "vids": []
+  },
+  "2027-01-01_5": {
+   "anLand": 0,
+   "anNota": "Anuncios activos en GT contados hoy por palabra clave en DropKiller, no son anunciantes distintos. No se pudo separar WhatsApp de landing ni verificar en la biblioteca de Meta.",
+   "anTotal": 0,
+   "anWA": 0,
+   "angle": "Máscara de pestañas que alarga y da volumen sin grumos: demostración en video corto.",
+   "cats": "otros",
+   "competition": "0 anuncios activos en GT por la palabra clave \"lash without limits\", contados hoy 2 ene.",
+   "costo": 25.2,
+   "ct": "2026-10-10",
+   "date": "2027-01-01",
+   "dk": "https://app.dropkiller.com/dashboard/products/d2be5692-1dcf-4ac9-92e4-944494096164",
+   "dropi": "https://app.dropi.gt/dashboard/search?search=27526&search_type=id",
+   "fav": false,
+   "foto": "https://cdndropkiller.com/products/d2be5692-1dcf-4ac9-92e4-944494096164/946f36522ba3.webp",
+   "imgs": [],
+   "name": "Máscara de pestañas Lash Without Limits",
+   "oferta": {
+    "precio": 129,
+    "u": 2
+   },
+   "provider": "importadora el mayorista",
+   "provs": [
+    {
+     "alt": "",
+     "costo": 25.2,
+     "ct": "2026-10-10",
+     "id": "27526",
+     "nombre": "mascara pestañas lash without limits",
+     "prov": "importadora el mayorista",
+     "stock": 298,
+     "tv": 71,
+     "v30": 70,
+     "v7": 55
+    }
+   ],
+   "pvp": 45.2,
+   "rank": 5,
+   "risk": "Amarillo: cosmético, necesita registro sanitario. Producto de 83 días que empezó a vender el 22 de dic: 70 de sus 71 ventas son de los últimos 10 días. Precio sugerido de solo Q45.",
+   "score": 68,
+   "scores": {
+    "competencia": 10,
+    "demanda": 6,
+    "margen": 4,
+    "riesgo": 6,
+    "traccion": 8
+   },
+   "source": "ia",
+   "status": "nuevo",
+   "stock": 298,
+   "tiendas": [],
+   "tv": 71,
+   "v30": 70,
+   "v7": 55,
+   "verdict": "55 unidades en 7 días, 70 en 30 y 71 en total, todo desde el 22 de dic y en subida. Un solo proveedor, stock 298.",
    "verificado": true,
    "vids": []
   }
